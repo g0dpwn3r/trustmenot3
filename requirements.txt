@@ -1,0 +1,9 @@
+pyperclip
+pynput
+mysql-connector-python
+pandas
+pyautogui
+numpy
+pytesseract
+mouse
+openpyxl

@@ -1,0 +1,56 @@
+#!/bin/python
+
+import argparse
+import sys
+from pynput import keyboard
+
+from Inc import Bot
+
+def on_press(key):
+    if key == key.space:
+        print(['Hij is aan het werk zarghim', 'FF kutje klappen'][Bot.Bot.running])
+        Bot.Bot.running = not Bot.Bot.running
+    elif key == key.esc:
+        sys.exit()
+
+def main():
+    parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")
+    parser.add_argument('-H', '--host', required=False, type=str, help='Host van je MYSQL database')
+    parser.add_argument('-u', '--user', required=False, type=str, help='Gebruikersnaam van je MYSQL database')
+    parser.add_argument('-p', '--password', required=False, type=str, help='Wachtwoord van je MYSQL database')
+    parser.add_argument('-db', '--database', required=False, type=str, help='Database van je MYSQL database')
+    parser.add_argument('-dt', '--datatype', required=True, type=str, help='Het data type E.G. excel mysql')
+    parser.add_argument('-ec', '--excelcol', required=False, type=str,
+                        help='De collom waaruit de zinnen gepakt moeten worden')
+    parser.add_argument('-sf', '--savefile', required=True, type=str, help='Het pad van je save bestand')
+    parser.add_argument('-ef', '--excelfile', required=False, type=str, help="Pad naar je excel bestand")
+    parser.add_argument('-wf', '--walletfile', required=False, type=str,
+                        help='Pad naar het bestand wat de wallets die vol zijn bijhoud')
+    parser.add_argument('-t', '--timer', required=True, type=float,
+                        help='De tijd dat het programma moet wachten bij het clicken van een nieuwe wallet')
+    parser.add_argument('-r', '--resume', required=False, type=str, help="Het bestand waarvan je wilt hervatten")
+    parser.add_argument('-rn', '--resumenumber', required=False, type=int, help="Het nummer waarvan je wilt beginnen")
+    parser.add_argument('-l', '--limit', required=False, type=int, help="Hoeveel zinnen moet hij verwerken")
+    parser.add_argument('-pin', '--pin', required=True, type=str, help="De pincode van je wallet")
+    parser.add_argument('-it', '--imagetreshold', required=False, type=int,
+                        help="De hoeveelheid verschill tussen plaatjes")
+    parser.add_argument('-cf', '--configfile', required=False, type=str,
+                        help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
+    args = parser.parse_args()
+
+    Bot.Bot(args.datatype, args.host, args.user, args.password, args.database, args.savefile, args.excelcol,
+            args.timer, args.excelfile, args.resume, args.walletfile, args.limit, args.resumenumber, args.pin,
+            args.imagetreshold, args.configfile)
+
+if __name__ == '__main__':
+    main()
+
+
+
+
+
+
+
+
+
+
