@@ -7,10 +7,10 @@ class Graphics:
 
     im = None
     tesseract = None
-    window_region = []
-    error_region = []
-    check_coins = []
-    check_wallet_name = []
+    window_region = ()
+    error_region = ()
+    check_coins = ()
+    check_wallet_name = ()
     cash = ""
 
     def __init__(self):

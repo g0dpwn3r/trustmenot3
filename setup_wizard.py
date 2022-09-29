@@ -1,8 +1,8 @@
 import configparser
 
-import pynput.mouse
-import os, sys
-import json
+import sys
+import pyautogui
+from matplotlib import pyplot as plt
 from pynput import mouse
 from pynput import keyboard
 from pynput.keyboard import Key
@@ -18,10 +18,10 @@ class SetupWizard:
     cashList = []
     okList = []
     pasteList = []
-    window_region = []
-    error_region = [81, 465, 291, 489]
-    check_coins = [779, 77, 300, 50]
-    check_wallet_name = [695, 167, 1215, 222]
+    window_region = ()
+    error_region = ()
+    check_coins = ()
+    check_wallet_name = ()
     running = False
     configDict = {'mainList': [], 'resetList': [], 'startList': [], 'appList': [], 'pincodeList': [], 'cashList': [], 'okList': [], 'pasteList': []}
     max = 1
@@ -62,23 +62,24 @@ class SetupWizard:
         self.max = 2
         self.key_confirm()
         self.setup()
-        self.window_region = self.cordinateList
+        self.window_region = (self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1])
         print("Selecteer de error boodschap")
         self.max = 2
         self.key_confirm()
         self.setup()
-        print(self.cordinateList)
-        self.error_region = self.cordinateList
+        self.error_region = (self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1])
         print("Selecteer waar de prijs komt te staan")
         self.max = 2
         self.key_confirm()
         self.setup()
-        self.check_coins = self.cordinateList
+        self.check_coins = (self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1])
+        im = pyautogui.screenshot(region=self.check_coins)
+        plt.imshow(im)
         print("Selecteer de wallet naam")
         self.max = 2
         self.key_confirm()
         self.setup()
-        self.check_wallet_name = self.cordinateList
+        self.check_wallet_name = (self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1])
         self.config['region'] = {'window_region': self.window_region, 'error_region': self.error_region, 'check_coins': self.check_coins, 'check_wallet_name': self.check_wallet_name}
         with open('config.ini', 'w') as configfile:
             self.config.write(configfile)
@@ -107,6 +108,7 @@ class SetupWizard:
     def on_click(self, x, y, button, pressed):
         if pressed and button == mouse.Button.left:
             if self.i <= self.max and self.running:
+                print([x, y])
                 self.cordinateList.append([x, y])
                 self.i += 1
             else:

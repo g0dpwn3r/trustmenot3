@@ -2,6 +2,7 @@ pyperclip
 pynput
 mysql-connector-python
 pandas
+matplotlib
 pyautogui
 numpy
 pytesseract
