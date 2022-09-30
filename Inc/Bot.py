@@ -11,6 +11,8 @@ from Inc import Database
 from Inc import Excel
 from Inc import Mouse
 from Inc import Graphics
+from Inc import SetupWizard
+from Inc import GenDB
 
 class Bot:
 
@@ -43,7 +45,7 @@ class Bot:
 
 
 
-    def __init__(self, dataType, host, user, password, database, saveFile, collum, t, filename, res, walletfile, limit, resumenumber, pin, it, configfile):
+    def __init__(self, dataType, host, user, password, database, saveFile, collum, t, filename, res, walletfile, limit, resumenumber, pin, it, configfile, ft, ndb):
         self.dataType = dataType
         self.m = Mouse.Mouse()
         self.saveFile = saveFile
@@ -51,6 +53,14 @@ class Bot:
         self.t = t
         self.pin = list(pin)
         self.g = Graphics.Graphics()
+        if dataType == "mysql":
+            if ndb:
+                if filename:
+                    self.gendb = GenDB.GenDB(host, user, password, database, filename, res)
+                else:
+                    print("You must provide a excelfile")
+        if ft:
+            self.setup = SetupWizard.SetupWizard()
         if it:
             self.it = it
         if limit:
@@ -168,8 +178,9 @@ class Bot:
                             print("Config corupted")
                 elif section == 'region':
                     for k, v in self.config.items(section):
-                        v = json.loads(v)
-                        if k == 'error_region':
+                        if k == 'window_region':
+                            self.g.window_region = v
+                        elif k == 'error_region':
                             self.g.error_region = v
                         elif k == 'check_coins':
                             self.g.check_coins = v

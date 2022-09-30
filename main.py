@@ -36,11 +36,15 @@ def main():
                         help="De hoeveelheid verschill tussen plaatjes")
     parser.add_argument('-cf', '--configfile', required=False, type=str,
                         help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
+    parser.add_argument('-F', '--firsttime', required=False, action='store_true',
+                        help="Voegt de nieuwe cooordinaten toe via de setup wizzard")
+    parser.add_argument('-D', '--newdatabase', required=False, action='store_true',
+                        help="Creeert een nieuwe database dit kan heel lang duren")
     args = parser.parse_args()
 
     Bot.Bot(args.datatype, args.host, args.user, args.password, args.database, args.savefile, args.excelcol,
             args.timer, args.excelfile, args.resume, args.walletfile, args.limit, args.resumenumber, args.pin,
-            args.imagetreshold, args.configfile)
+            args.imagetreshold, args.configfile, args.firsttime, args.newdatabase)
 
 if __name__ == '__main__':
     main()

@@ -13,4 +13,3 @@ class Excel:
     def loadXL(self):
         self.data = pd.read_excel(self.filename, usecols=self.collum).values.tolist()
 
-        

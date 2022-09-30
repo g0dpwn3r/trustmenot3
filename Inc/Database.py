@@ -30,3 +30,6 @@ class Database:
         self.cursor.execute("SELECT COUNT(id) FROM zinnen")
         self.count = self.cursor.fetchone()
 
+    def __del__(self):
+        self.cursor.close()
+        self.mysql.close()
