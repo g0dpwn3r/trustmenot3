@@ -19,15 +19,15 @@ class Database:
         self.cursor = self.mysql.cursor()
 
     def get_data_row(self, id):
-        self.cursor.execute("SELECT data FROM zinnen WHERE id = %s LIMIT 1", (str(id),))
+        self.cursor.execute("SELECT data FROM zinnen WHERE zinnenID = %s LIMIT 1", (str(id),))
         return self.cursor.fetchone()
 
-    def save_wallet(self, walletName):
-        self.cursor.execute("INSERT INTO wallets (wallet) VALUE(%s)", (walletName,))
+    def save_wallet(self, walletName, walletAmount):
+        self.cursor.execute("INSERT INTO wallets (walletName, walletAmount) VALUE(%s, %s)", (walletName, walletAmount))
         self.mysql.commit()
 
     def get_data_count(self):  
-        self.cursor.execute("SELECT COUNT(id) FROM zinnen")
+        self.cursor.execute("SELECT COUNT(zinnenID) FROM zinnen")
         self.count = self.cursor.fetchone()
 
     def __del__(self):

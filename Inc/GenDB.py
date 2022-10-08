@@ -1,4 +1,5 @@
 import itertools
+import json
 
 import mysql.connector
 from itertools import combinations
@@ -8,13 +9,13 @@ class GenDB:
 
     mysql = None
     cursor = None
-    woorden = None
     host = ""
     user = ""
     password = ""
     database = ""
     excelfile = ""
     zinnen = []
+    woorden = []
 
     def __init__(self, host, user, password, database, excelfile, resume):
         self.host = host
@@ -68,7 +69,11 @@ class GenDB:
                     ");")
 
     def fetch_woorder(self, excelfile):
-        self.woorden = pd.read_excel(excelfile, usecols="Q:AB").values.tolist()
+        woorden = pd.read_excel(excelfile, usecols="Q:AB").values.tolist()
+        for w in woorden:
+            self.woorden.append([str(r) for r in w])
+            print(type(w))
+        print(type(self.woorden))
 
     def create_woorden(self, woorden):
         sql = "INSERT INTO woorden(woord1, woord2, woord3, woord4, woord5, woord6, woord7, woord8, woord9, woord10, woord11, woord12) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
@@ -82,10 +87,9 @@ class GenDB:
     def create_zinnen(self, woorden):
         sql = "INSERT INTO zinnen(data) VALUES(%s)"
         check_sql = "SELECT data FROM zinnen WHERE data = %s LIMIT 1"
-        combo = list(combinations(woorden, 12))
-        for i in enumerate(itertools.islice(combo, self.resume, None)):
+        for i in combinations(woorden, 12):
             for x in i:
-                x = str(x)
+                print(x)
                 self.cursor.execute(check_sql, (' '.join(x),))
                 check_val = str(self.cursor.fetchone())
                 if check_val:
@@ -105,4 +109,6 @@ class GenDB:
         self.mysql.close()
 
 
+if __name__ == '__main__':
+    GenDB('10.0.5.100', 'root', '5NWYaOyPcbhx3x4gPNp3', 'trustmenot3', '../2.xls', True)
 

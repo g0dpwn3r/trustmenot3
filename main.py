@@ -41,10 +41,11 @@ def main():
     parser.add_argument('-D', '--newdatabase', required=False, action='store_true',
                         help="Creeert een nieuwe database dit kan heel lang duren")
     args = parser.parse_args()
-
-    Bot.Bot(args.datatype, args.host, args.user, args.password, args.database, args.savefile, args.excelcol,
-            args.timer, args.excelfile, args.resume, args.walletfile, args.limit, args.resumenumber, args.pin,
-            args.imagetreshold, args.configfile, args.firsttime, args.newdatabase)
+    with keyboard.Listener(on_press=on_press) as k:
+        Bot.Bot(args.datatype, args.host, args.user, args.password, args.database, args.savefile, args.excelcol,
+                args.timer, args.excelfile, args.resume, args.walletfile, args.limit, args.resumenumber, args.pin,
+                args.imagetreshold, args.configfile, args.firsttime, args.newdatabase)
+        k.join()
 
 if __name__ == '__main__':
     main()

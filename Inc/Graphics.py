@@ -13,13 +13,16 @@ class Graphics:
     check_wallet_name = ()
     cash = ""
 
-    def __init__(self):
-        self.im = np.array(pyautogui.screenshot())
+    def __init__(self, window_region, error_region, check_coins, check_wallet_name):
+        self.window_region = window_region
+        self.error_region = error_region
+        self.check_coins = check_coins
+        self.check_wallet_name = check_wallet_name
+        self.im = np.array(pyautogui.screenshot('test.jpg', region=self.window_region))
         pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 
-
     def compareImage(self):
-        imcomp = np.array(pyautogui.screenshot(region=self.window_region))
+        imcomp = np.array(pyautogui.screenshot('compare.jpg', region=self.window_region))
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
         # return the MSE, the lower the error, the more "similar"

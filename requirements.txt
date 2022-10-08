@@ -8,3 +8,4 @@ numpy
 pytesseract
 mouse
 openpyxl
+xlrd
