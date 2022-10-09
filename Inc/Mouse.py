@@ -7,6 +7,5 @@ class Mouse:
     y = 0
 
     def mouseAction(self):
-        pass
-        #mouse.move(self.x, self.y, 0.2)
-        #mouse.click('left')
+        mouse.move(self.x, self.y, 0.2)
+        mouse.click('left')
