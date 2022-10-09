@@ -105,7 +105,7 @@ class Bot:
                     sys.exit()
                 if self.l:
                     if self.i >= self.l:
-                        break
+                        sys.exit()
                 if not self.g.checkCrashed():
                     if self.running:
                         self.m.x = cor[0]
@@ -114,7 +114,10 @@ class Bot:
                             pc.copy(str(self.db.get_data_row(self.i)).replace(',' , '').replace('(', '').replace(')', '').replace("'", ''))
                         elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
                             print(self.g.compareImage())
-                            print("Checking passphrase {0} out of {1}".format(self.i, self.db.count[0]))
+                            if not self.l:
+                                print("Checking passphrase {0} out of {1}".format(self.i, self.db.count[0]))
+                            else:
+                                print("Checking passphrase {0} out of {1}".format(self.i, self.l))
                             self.i += 1
                             time.sleep(self.t1)
                             if "Error:" not in self.g.checkError():
@@ -131,20 +134,22 @@ class Bot:
         for i, d in enumerate(self.xl.data[self.i:]):
             if self.l:
                 if self.i >= self.l:
-                    break
+                    sys.exit()
             for cor in self.corList:
                 if self.exiting:
                     sys.exit()
                 if not self.g.checkCrashed():
                     if self.running:
-                        print(cor[0])
                         self.m.x = cor[0]
                         self.m.y = cor[1]
                         if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.pasteList), True):
                             pc.copy(str(d).replace("'", '').replace('[', '').replace(']', ''))
                         elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
                             print(self.g.compareImage())
-                            print("Checking passphrase {0} out of {1}".format(self.i, len(self.xl.data)))
+                            if not self.l:
+                                print("Checking passphrase {0} out of {1}".format(self.i, len(self.xl.data)))
+                            else:
+                                print("Checking passphrase {0} out of {1}".format(self.i, self.l))
                             self.i += 1
                             time.sleep(self.t1)
                             if "Error:" not in self.g.checkError():

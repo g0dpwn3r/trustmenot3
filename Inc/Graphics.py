@@ -34,7 +34,6 @@ class Graphics:
         pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 
     def compareImage(self):
-        print(self.window_region)
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.window_region))
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
