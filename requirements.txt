@@ -9,3 +9,4 @@ pytesseract
 mouse
 openpyxl
 xlrd
+mss

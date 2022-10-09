@@ -1,6 +1,4 @@
-import itertools
-import json
-
+import argparse
 import mysql.connector
 from itertools import combinations
 import pandas as pd
@@ -72,8 +70,6 @@ class GenDB:
         woorden = pd.read_excel(excelfile, usecols="Q:AB").values.tolist()
         for w in woorden:
             self.woorden.append([str(r) for r in w])
-            print(type(w))
-        print(type(self.woorden))
 
     def create_woorden(self, woorden):
         sql = "INSERT INTO woorden(woord1, woord2, woord3, woord4, woord5, woord6, woord7, woord8, woord9, woord10, woord11, woord12) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
@@ -110,5 +106,14 @@ class GenDB:
 
 
 if __name__ == '__main__':
-    GenDB('10.0.5.100', 'root', '5NWYaOyPcbhx3x4gPNp3', 'trustmenot3', '../2.xls', True)
+    parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")
+    parser.add_argument('-H', '--host', required=True, type=str, help='Host van je MYSQL database')
+    parser.add_argument('-u', '--user', required=True, type=str, help='Gebruikersnaam van je MYSQL database')
+    parser.add_argument('-p', '--password', required=True, type=str, help='Wachtwoord van je MYSQL database ')
+    parser.add_argument('-db', '--database', required=True, type=str, help='Database van je MYSQL database')
+    parser.add_argument('-ef', '--excelfile', required=True, type=str, help="Pad naar je excel bestand")
+    parser.add_argument('-r', '--resume', required=True, action='store_true', help='Hervatten van database vullen')
+    args = parser.parse_args()
+    GenDB(args.host, args.user, args.password, args.database, args.excelfile, args.resume)
+
 

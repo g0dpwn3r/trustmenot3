@@ -6,12 +6,17 @@ from pynput import keyboard
 
 from Inc import Bot
 
+
 def on_press(key):
     if key == key.space:
+        print(Bot.Bot.running)
         print(['Hij is aan het werk zarghim', 'FF kutje klappen'][Bot.Bot.running])
         Bot.Bot.running = not Bot.Bot.running
     elif key == key.esc:
-        sys.exit()
+        print(Bot.Bot.exiting)
+        print("escape gedrukt")
+        Bot.Bot.exiting = True
+        return False
 
 def main():
     parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")
@@ -26,8 +31,10 @@ def main():
     parser.add_argument('-ef', '--excelfile', required=False, type=str, help="Pad naar je excel bestand")
     parser.add_argument('-wf', '--walletfile', required=False, type=str,
                         help='Pad naar het bestand wat de wallets die vol zijn bijhoud')
-    parser.add_argument('-t', '--timer', required=True, type=float,
+    parser.add_argument('-t1', '--timer1', required=True, type=float,
                         help='De tijd dat het programma moet wachten bij het clicken van een nieuwe wallet')
+    parser.add_argument('-t2', '--timer2', required=True, type=float,
+                        help='De tijd voor nieuwe vensters te openen')
     parser.add_argument('-r', '--resume', required=False, type=str, help="Het bestand waarvan je wilt hervatten")
     parser.add_argument('-rn', '--resumenumber', required=False, type=int, help="Het nummer waarvan je wilt beginnen")
     parser.add_argument('-l', '--limit', required=False, type=int, help="Hoeveel zinnen moet hij verwerken")
@@ -43,8 +50,10 @@ def main():
     args = parser.parse_args()
     with keyboard.Listener(on_press=on_press) as k:
         Bot.Bot(args.datatype, args.host, args.user, args.password, args.database, args.savefile, args.excelcol,
-                args.timer, args.excelfile, args.resume, args.walletfile, args.limit, args.resumenumber, args.pin,
-                args.imagetreshold, args.configfile, args.firsttime, args.newdatabase)
+                    args.timer1, args.timer2, args.excelfile, args.resume, args.walletfile, args.limit,
+                    args.resumenumber,
+                    args.pin,
+                    args.imagetreshold, args.configfile, args.firsttime, args.newdatabase)
         k.join()
 
 if __name__ == '__main__':

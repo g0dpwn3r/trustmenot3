@@ -2,7 +2,6 @@ import configparser
 
 import sys
 import pyautogui
-from matplotlib import pyplot as plt
 from pynput import mouse
 from pynput import keyboard
 from pynput.keyboard import Key
@@ -65,25 +64,21 @@ class SetupWizard:
         self.setup()
         self.window_region = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
         print(type(self.window_region ))
-        pyautogui.screenshot(self.absolutePath+"check_window.jpg", region=self.window_region)
         print("Selecteer de error boodschap")
         self.max = 2
         self.key_confirm()
         self.setup()
         self.error_region = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
-        pyautogui.screenshot(self.absolutePath+"check_error.jpg", region=self.error_region)
         print("Selecteer waar de prijs komt te staan")
         self.max = 2
         self.key_confirm()
         self.setup()
         self.check_coins = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
-        pyautogui.screenshot(self.absolutePath+"check_coins.jpg", region=tuple(self.check_coins))
         print("Selecteer de wallet naam")
         self.max = 2
         self.key_confirm()
         self.setup()
         self.check_wallet_name = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
-        pyautogui.screenshot(self.absolutePath+"check_wallet.jpg", region=tuple(self.check_wallet_name))
         self.config['region'] = {'window_region': self.window_region, 'error_region': self.error_region, 'check_coins': self.check_coins, 'check_wallet_name': self.check_wallet_name}
         with open(self.absolutePath+'config.ini', 'w') as configfile:
             self.config.write(configfile)

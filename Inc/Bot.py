@@ -4,8 +4,6 @@ import time
 import configparser
 import pyperclip as pc
 import functools
-import pyautogui
-from pynput import keyboard
 
 from Inc import Database
 from Inc import Excel
@@ -49,12 +47,13 @@ class Bot:
 
 
 
-    def __init__(self, dataType, host, user, password, database, saveFile, collum, t, filename, res, walletfile, limit, resumenumber, pin, it, configfile, ft, ndb):
+    def __init__(self, dataType, host, user, password, database, saveFile, collum, t1, t2, filename, res, walletfile, limit, resumenumber, pin, it, configfile, ft, ndb):
         self.dataType = dataType
         self.m = Mouse.Mouse()
         self.saveFile = saveFile
         self.res = res
-        self.t = t
+        self.t1 = t1
+        self.t2 = t2
         self.pin = list(pin)
         if ft:
             self.setup = SetupWizard.SetupWizard()
@@ -85,9 +84,7 @@ class Bot:
             self.db = Database.Database(host, user, password, database)
             self.db.get_data_count()
             self.startApp()
-            with keyboard.Listener(on_press=self.on_press) as l:
-                self.mainMysql()
-                l.join()
+            self.mainMysql()
         elif self.dataType == 'excel':
             self.walletfile = walletfile
             if not self.walletfile:
@@ -95,40 +92,39 @@ class Bot:
                 sys.exit()
             self.xl = Excel.Excel(filename, collum)
             self.xl.loadXL()
-            time.sleep(2)
+            time.sleep(self.t2)
             self.startApp()
-            with keyboard.Listener(on_press=self.on_press) as l:
-                self.mainXL()
-                l.join()
+            self.mainXL()
         else:
             print("Geen geldig data type")
 
     def mainMysql(self):
-        j = 1
         while self.i <= int(self.db.count[0]):
-            if self.l:
-                if self.i >= self.l:
-                    break
             for cor in self.corList:
+                if self.exiting:
+                    sys.exit()
+                if self.l:
+                    if self.i >= self.l:
+                        break
                 if not self.g.checkCrashed():
-                    if self.running and not self.exiting:
+                    if self.running:
                         self.m.x = cor[0]
                         self.m.y = cor[1]
                         if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.pasteList), True):
                             pc.copy(str(self.db.get_data_row(self.i)).replace(',' , '').replace('(', '').replace(')', '').replace("'", ''))
                         elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
                             print(self.g.compareImage())
-                            print("Checking passphrase {0} out of {1}".format(j, self.db.count[0]))
+                            print("Checking passphrase {0} out of {1}".format(self.i, self.db.count[0]))
                             self.i += 1
-                            j += 1
+                            time.sleep(self.t1)
                             if "Error:" not in self.g.checkError():
                                 if self.g.compareImage() > self.it:
                                     self.resetWallet()
-                                    time.sleep(self.t)
+                                    time.sleep(self.t1)
                         self.m.mouseAction()
                         self.save_data()
                 else:
-                    time.sleep(5)
+                    time.sleep(self.t2)
                     self.startApp()
 
     def mainXL(self):
@@ -137,8 +133,11 @@ class Bot:
                 if self.i >= self.l:
                     break
             for cor in self.corList:
+                if self.exiting:
+                    sys.exit()
                 if not self.g.checkCrashed():
-                    if self.running and not self.exiting:
+                    if self.running:
+                        print(cor[0])
                         self.m.x = cor[0]
                         self.m.y = cor[1]
                         if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.pasteList), True):
@@ -147,15 +146,15 @@ class Bot:
                             print(self.g.compareImage())
                             print("Checking passphrase {0} out of {1}".format(self.i, len(self.xl.data)))
                             self.i += 1
+                            time.sleep(self.t1)
                             if "Error:" not in self.g.checkError():
                                 if self.g.compareImage() > self.it:
                                     self.resetWallet()
-                                    time.sleep(self.t)
+                                    time.sleep(self.t2)
                         self.m.mouseAction()
                         self.save_data()
-
                 else:
-                    time.sleep(5)
+                    time.sleep(self.t2)
                     self.startApp()
 
     def read_config(self, file):
@@ -227,9 +226,11 @@ class Bot:
     def resetWallet(self):
         print("Hij reset de wallet")
         print(self.resetList)
-        time.sleep(self.t)
+        time.sleep(self.t1)
         for cor in self.resetList:
-            if self.running and not self.exiting:
+            if self.exiting:
+                break
+            if self.running:
                 self.m.x = cor[0]
                 self.m.y = cor[1]
                 if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.cashList), True):
@@ -243,26 +244,28 @@ class Bot:
                             self.savewallet()
                 self.m.mouseAction()
             else:
-                time.sleep(1)
+                time.sleep(self.t2)
 
     def startApp(self):
         self.m.x = self.appList[0]
         self.m.y = self.appList[1]
         self.m.mouseAction()
-        time.sleep(10)
+        time.sleep(self.t2)
         self.enterPin()
         print(self.g.compareImage())
         if self.g.compareImage() > self.it:
-            time.sleep(5)
+            time.sleep(self.t2)
             self.enterPin()
-        time.sleep(self.t)
+        time.sleep(self.t1)
         for cor in self.startList:
-            if self.running and not self.exiting:
+            if self.exiting:
+                break
+            if self.running:
                 self.m.x = cor[0]
                 self.m.y = cor[1]
                 print(self.m.x, self.m.y)
                 self.m.mouseAction()
-                time.sleep(self.t)
+                time.sleep(self.t1)
 
     def enterPin(self):
         for p in self.pin:
@@ -271,5 +274,5 @@ class Bot:
                 self.m.x = self.pincodeList[i][0]
                 self.m.y = self.pincodeList[i][1]
                 self.m.mouseAction()
-                time.sleep(self.t)
+                time.sleep(self.t1)
 
