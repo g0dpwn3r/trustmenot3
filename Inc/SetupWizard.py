@@ -1,7 +1,7 @@
 import configparser
 
 import sys
-import pyautogui
+import argparse
 from pynput import mouse
 from pynput import keyboard
 from pynput.keyboard import Key
@@ -27,7 +27,7 @@ class SetupWizard:
     max = 1
     i = 1
 
-    def __init__(self):
+    def __init__(self, config):
         print("Select app")
         self.max = 1
         self.key_confirm()
@@ -80,7 +80,7 @@ class SetupWizard:
         self.setup()
         self.check_wallet_name = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
         self.config['region'] = {'window_region': self.window_region, 'error_region': self.error_region, 'check_coins': self.check_coins, 'check_wallet_name': self.check_wallet_name}
-        with open(self.absolutePath+'config.ini', 'w') as configfile:
+        with open(self.absolutePath+config, 'w') as configfile:
             self.config.write(configfile)
         configfile.close()
         print("Setup is nu klaar")
@@ -116,4 +116,8 @@ class SetupWizard:
                 return False
 
 if __name__ == '__main__':
-    SetupWizard()
+    parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")
+    parser.add_argument('-cf', '--configfile', required=True, type=str,
+                        help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
+    args = parser.parse_args()
+    SetupWizard(args.configfile)
