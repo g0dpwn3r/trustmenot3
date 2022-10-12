@@ -1,4 +1,7 @@
 import mouse
+import time
+
+from Inc import Bot
 
 class Mouse:
 
@@ -6,6 +9,7 @@ class Mouse:
     x = 0
     y = 0
 
-    def mouseAction(self):
-        mouse.move(self.x, self.y, 0.2)
+    def mouseAction(self, t1):
+        mouse.move(self.x, self.y, t1)
         mouse.click('left')
+        time.sleep(t1)

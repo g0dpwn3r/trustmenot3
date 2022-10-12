@@ -1,12 +1,13 @@
-import mss
+from PIL import Image
 import pyautogui
 import numpy as np
 import pytesseract
 import math
 import mss
 
-class Graphics:
+from Inc import Bot
 
+class Graphics:
     im = None
     tesseract = None
     window_region = ()
@@ -18,34 +19,52 @@ class Graphics:
     def __init__(self, window_region, error_region, check_coins, check_wallet_name):
         self.window_region = window_region
         self.get_box = window_region
-        self.window_region = {'top': self.window_region[0], 'left': self.window_region[1],
-                             'width': self.window_region[2], 'height': self.window_region[3]}
-        self.error_region = error_region
-        self.error_region = {'top': self.error_region[0], 'left': self.error_region[1], 'width': self.error_region[2],
-                             'height': self.error_region[3]}
-        self.check_coins = check_coins
-        self.check_coins = {'top': self.check_coins[0], 'left': self.check_coins[1],
-                            'width': self.check_coins[2], 'height': self.check_coins[3]}
-        self.check_wallet_name = check_wallet_name
-        self.check_wallet_name = {'top': self.check_wallet_name[0], 'left': self.check_wallet_name[1],
-                                  'width': self.check_wallet_name[2], 'height': self.check_wallet_name[3]}
+        self.window_region = tuple(window_region)
+        self.error_region = tuple(error_region)
+        self.check_coins = tuple(check_coins)
+        self.check_wallet_name = tuple(check_wallet_name)
+        pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+
+    def testSchreenshot(self, name, region):
+        with mss.mss() as sct:
+            test = sct.grab(tuple(region))
+            mss.tools.to_png(test.rgb, test.size, output=name)
+
+    def checkImage(self):
         with mss.mss() as sct:
             self.im = np.array(sct.grab(self.window_region))
-        pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+            self.testSchreenshot('check_image.png', self.window_region)
 
     def compareImage(self):
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.window_region))
+
+        self.testSchreenshot('compre_image.png', self.window_region)
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
-        # return the MSE, the lower the error, the more "similar"
-        # the two images are
+        return err
+
+    def  checkPin(self):
+        pin = np.array(Image.open("img/pin.png").convert("RGBA"))
+        with mss.mss() as sct:
+            imcomp = np.array(sct.grab(self.window_region))
+        err = np.sum((pin.astype("float") - imcomp.astype("float")) ** 2)
+        err /= float(pin.shape[0] * pin.shape[1])
         return err
 
     def checkCrashed(self):
+        crashed = np.array(Image.open("img/chrashed.png").convert("RGBA"))
+        crashed2 = np.array(Image.open('img/chrashed2.png').convert("RGBA"))
+
         with mss.mss() as sct:
-            im = pyautogui.screenshot(region=self.get_box)
-        if not im.getbbox():
+           imcomp = np.array(sct.grab(self.window_region))
+           self.testSchreenshot('check_crashed.png', self.window_region)
+
+        err1 = np.sum((crashed.astype("float") - imcomp.astype("float")) ** 2)
+        err1 /= float(crashed.shape[0] * crashed.shape[1])
+        err2 = np.sum((crashed2.astype("float") - imcomp.astype("float")) ** 2)
+        err2 /= float(crashed2.shape[0] * crashed2.shape[1])
+        if err1 > Bot.Bot.it or err2 < Bot.Bot.it:
             return True
         else:
             return False

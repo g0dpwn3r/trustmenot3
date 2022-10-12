@@ -15,8 +15,9 @@ class Database:
         self.user = user
         self.password = password
         self.database = database
-        self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password, database=self.database)
+        self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password)
         self.cursor = self.mysql.cursor()
+        self.cursor.execute("USE {}".format(self.database))
 
     def get_data_row(self, id):
         self.cursor.execute("SELECT data FROM zinnen WHERE zinnenID = %s LIMIT 1", (str(id),))

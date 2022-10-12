@@ -1,19 +1,17 @@
 #!/bin/python
 
 import argparse
-import sys
+from pynput.keyboard import Key
 from pynput import keyboard
 
 from Inc import Bot
 
 
 def on_press(key):
-    if key == key.space:
-        print(Bot.Bot.running)
+    if key == Key.space:
         print(['Hij is aan het werk zarghim', 'FF kutje klappen'][Bot.Bot.running])
         Bot.Bot.running = not Bot.Bot.running
-    elif key == key.esc:
-        print(Bot.Bot.exiting)
+    elif key == Key.esc:
         print("escape gedrukt")
         Bot.Bot.exiting = True
         return False
@@ -38,22 +36,30 @@ def main():
     parser.add_argument('-r', '--resume', required=False, type=str, help="Het bestand waarvan je wilt hervatten")
     parser.add_argument('-rn', '--resumenumber', required=False, type=int, help="Het nummer waarvan je wilt beginnen")
     parser.add_argument('-l', '--limit', required=False, type=int, help="Hoeveel zinnen moet hij verwerken")
-    parser.add_argument('-pin', '--pin', required=True, type=str, help="De pincode van je wallet")
+    parser.add_argument('-pin', '--pin', required=False, type=str, help="De pincode van je wallet")
     parser.add_argument('-it', '--imagetreshold', required=False, type=int,
                         help="De hoeveelheid verschill tussen plaatjes")
     parser.add_argument('-cf', '--configfile', required=False, type=str,
                         help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
     parser.add_argument('-F', '--firsttime', required=False, action='store_true',
                         help="Voegt de nieuwe cooordinaten toe via de setup wizzard")
-    parser.add_argument('-D', '--newdatabase', required=False, action='store_true',
+    parser.add_argument('-Np', '--newphone', required=False, action='store_true',
                         help="Creeert een nieuwe database dit kan heel lang duren")
+    parser.add_argument('-S', '--secure', required=False, action='store_true',
+                        help="Als hij niet kan plakken gebruik deze optie")
+    parser.add_argument('-gDB', '--genDB', required=False, action='store_true',
+                        help="Genereer meer wachtwoorden van excelfile -ef is hierbij verplich als je de -Np optie gebruikt maakt hij een nieuwe database aan ")
+    parser.add_argument('-D', '--direct', required=False, action='store_true',
+                        help="Begin meteen met wachtwoorden cracken !")
+    parser.add_argument('-C', '--countdown', required=False, action='store_true',
+                        help="Begin programma met aftellen")
     args = parser.parse_args()
     with keyboard.Listener(on_press=on_press) as k:
         Bot.Bot(args.datatype, args.host, args.user, args.password, args.database, args.savefile, args.excelcol,
                     args.timer1, args.timer2, args.excelfile, args.resume, args.walletfile, args.limit,
-                    args.resumenumber,
-                    args.pin,
-                    args.imagetreshold, args.configfile, args.firsttime, args.newdatabase)
+                    args.resumenumber, args.pin, args.imagetreshold, args.configfile, args.firsttime, args.newphone,
+                    args.secure, args.genDB, args.direct, args.countdown
+                )
         k.join()
 
 if __name__ == '__main__':

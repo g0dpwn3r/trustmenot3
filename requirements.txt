@@ -10,3 +10,4 @@ mouse
 openpyxl
 xlrd
 mss
+Pillow

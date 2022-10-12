@@ -30,27 +30,21 @@ class DynamicSetup:
 
     def __init__(self, config):
         print("Select app")
-        self.start_setup()
-        self.appList = self.cordinateList[0]
+        self.confirm_key()
+        self.appList = self.cordinateList
         print("Select all the numbers on the pincode aapp")
-        self.start_setup()
         self.pincodeList = self.cordinateList
         print("navigate to passphrase window")
-        self.start_setup()
         self.startList = self.cordinateList
         self.resetList.insert(0, self.pincodeList[0])
         self.resetList.append(self.startList)
         print("Select the passphrase field, paste button, and confirm button")
-        self.start_setup()
         self.mainList = self.cordinateList
         print("Stel het cashnummer in")
-        self.start_setup()
         self.cashList = self.cordinateList
         print("Stel het nummer voor de plakknop in")
-        self.start_setup()
         self.pasteList = self.cordinateList
         print("Stel het nummer voor de bevestegingsknop in")
-        self.start_setup()
         self.okList = self.cordinateList
         self.config = configparser.ConfigParser()
         self.configDict = {'mainList': self.mainList, 'resetList': self.resetList, 'startList': self.startList,
@@ -58,20 +52,16 @@ class DynamicSetup:
         self.config['cord'] = self.configDict
         print("Selecteer de linker boven hoek en de rechter onderhoek van het volgende")
         print("Selecteer de hoeken van het venster")
-        self.start_setup()
         self.window_region = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
         print(type(self.window_region ))
         pyautogui.screenshot(self.absolutePath+"check_window.jpg", region=self.window_region)
         print("Selecteer de hoeken van de error boodschap")
-        self.start_setup()
         self.error_region = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
         pyautogui.screenshot(self.absolutePath+"check_error.jpg", region=self.error_region)
         print("Selecteer de hoeken waar de prijs staat")
-        self.start_setup()
         self.check_coins = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
         pyautogui.screenshot(self.absolutePath+"check_coins.jpg", region=tuple(self.check_coins))
         print("Selecteer de hoeken van de wallet naam")
-        self.start_setup()
         self.check_wallet_name = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
         pyautogui.screenshot(self.absolutePath+"check_wallet.jpg", region=tuple(self.check_wallet_name))
         self.config['region'] = {'window_region': self.window_region, 'error_region': self.error_region, 'check_coins': self.check_coins, 'check_wallet_name': self.check_wallet_name}
@@ -84,7 +74,7 @@ class DynamicSetup:
         with mouse.Listener(on_click=self.on_click) as m:
              m.join()
 
-    def start_setup(self):
+    def confirm_key(self):
         with keyboard.Listener(on_press=self.on_press) as k:
             self.setup()
             k.join()
@@ -93,21 +83,21 @@ class DynamicSetup:
         if key == Key.space:
             self.running = True
             self.cordinateList = []
-        elif key == Key.tab:
+            return False
+        if key == Key.ctrl_l :
+            print("pressing ctrl ")
             self.running = False
             return False
-        elif key == Key.esc:
+        if key == Key.esc:
             sys.exit()
-        else:
-            print("Please press the space button !")
 
     def on_click(self, x, y, button, pressed):
         if pressed and button == mouse.Button.left:
+            print(self.running )
             if self.running:
                 print([x, y])
                 self.cordinateList.append([x, y])
-            else:
-                return False
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")
