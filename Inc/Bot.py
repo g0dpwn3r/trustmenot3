@@ -360,12 +360,14 @@ class Bot:
                 time.sleep(self.t2)
                 if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[1]),
                                     True):
-                    pc.copy(self.defaultWallet.strip(',').strip('(').strip(')'))
+                    pc.copy(self.defaultWallet.strip(',()'))
                     pyautogui.hotkey('ctrl', 'a')
                     time.sleep(self.t2)
                     pyautogui.hotkey('ctrl', 'v')
+                    self.g.testSchreenshot('img/crashed.png', self.window_region)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                     True):
+                    self.g.testSchreenshot('img/crashed2.png', self.window_region)
                     time.sleep(7)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[4]),
                                       True):

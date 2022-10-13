@@ -53,8 +53,8 @@ class Graphics:
         return err
 
     def checkCrashed(self):
-        crashed = np.array(Image.open("img/chrashed.png").convert("RGBA"))
-        crashed2 = np.array(Image.open('img/chrashed2.png').convert("RGBA"))
+        crashed = np.array(Image.open("img/crashed.png").convert("RGBA"))
+        crashed2 = np.array(Image.open('img/crashed2.png').convert("RGBA"))
 
         with mss.mss() as sct:
            imcomp = np.array(sct.grab(self.window_region))
