@@ -44,7 +44,7 @@ class Graphics:
         err /= float(self.im.shape[0] * self.im.shape[1])
         return err
 
-    def  checkPin(self):
+    def checkPin(self):
         pin = np.array(Image.open("img/pin.png").convert("RGBA"))
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.window_region))

@@ -23,8 +23,21 @@ class Database:
         self.cursor.execute("SELECT data FROM zinnen WHERE zinnenID = %s LIMIT 1", (str(id),))
         return self.cursor.fetchone()
 
-    def save_wallet(self, walletName, walletAmount):
-        self.cursor.execute("INSERT INTO wallets (walletName, walletAmount) VALUE(%s, %s)", (walletName, walletAmount))
+    def get_word_id(self, data):
+        data = data.split()
+        self.cursor.execute("SELECT woordenID FROM woorden "
+                            "WHERE woord1 = %s AND woord2 = %s AND woord3 = %s AND woord4 = %s AND woord5 = %s "
+                            "AND woord6 = %s AND woord7 = %s AND woord8 = %s AND woord9 = %s AND woord10 = %s AND woord11 = %s AND woord12 = %s LIMIT 1",
+                            (data[0], data[1], data[2], data[3], data[4], data[5], data[6], data[7], data[8], data[9],
+                             data[10], data[11]))
+        return self.cursor.fetchone()
+
+    def get_sent_id(self, data):
+        self.cursor.execute("SELECT zinnenID FROM zinnen WHERE data = %s LIMIT 1", (data,))
+        return self.cursor.fetchone()
+
+    def save_wallet(self, walletName, walletAmount, woordenID, zinnenID):
+        self.cursor.execute("INSERT INTO wallets (walletName, walletAmount, woordenID, zinnenID) VALUE(%s, %s, %s, %s)", (walletName, walletAmount, woordenID, zinnenID))
         self.mysql.commit()
 
     def get_data_count(self):  

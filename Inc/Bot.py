@@ -40,6 +40,7 @@ class Bot:
     error_region = [653, 904, 1587, 989]
     check_coins = [1510, 517, 1717, 579]
     check_wallet_name = [1517, 585, 1718, 633]
+    sentence = ""
     running = True
     exiting = False
     dataType = ""
@@ -135,15 +136,15 @@ class Bot:
                     if not self.secure:
                         if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.pasteList), True):
                             if(not i and not d):
+                                self.sentence = self.db.get_data_row(self.i)
+                                self.sentence = str(self.sentence).strip(",()'")
                                 time.sleep(self.t1)
                                 pc.copy(
-                                    str(self.db.get_data_row(self.i)).replace(",", "").strip('(').strip(')').replace("'", ""))
+                                    str(self.sentence))
                             else:
+                                self.sentence = str(d).strip("[]'")
                                 time.sleep(self.t1)
-                                print(d)
-                                pc.copy(
-                                    str(d).replace(",", "").strip('(').strip(')').replace(
-                                        "'", "").strip('[]'))
+                                pc.copy(self.sentence)
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
                         if not self.l and not i and not d:
                             print("Checking passphrase {0} out of {1}".format(self.i, self.db.count[0]))
@@ -166,12 +167,10 @@ class Bot:
                                             True):
                             if not i and not d:
                                 pyautogui.hotkey('ctrl', 'a')
-                                pc.copy(str(self.db.get_data_row(self.i)).replace(",", "").strip('(').strip(
-                                    ')').replace("'", ""))
+                                pc.copy(self.sentence)
                                 pyautogui.hotkey('ctrl', 'v')
                             else:
-                                pc.copy(str(d).replace(",", "").strip('(').strip(
-                                    ')').replace("'", ""))
+                                pc.copy(self.sentence)
                                 pyautogui.hotkey('ctrl', 'v')
                     self.save_data()
                 else:
@@ -265,20 +264,22 @@ class Bot:
             if self.exiting:
                 break
             if self.running:
-                if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.cashList), True):
-                    print(self.g.checkCoins())
+                if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                     if self.g.checkCoins() != 0:
                         print("Hij heeft buit !")
                         winsound.Beep(1200, 500)
                         self.walletname = self.g.checkwalletName()
-                        self.walletamount = self.g.check_coins()
+                        self.walletamount = self.g.checkCoins()
                         if self.dataType == "mysql":
-                            self.db.save_wallet(self.walletname, self.walletamount)
+                            woordenID = ''.join(map(str, self.db.get_word_id(self.sentence)))
+                            zinnenID = ''.join(map(str, self.db.get_sent_id(self.sentence)))
+                            self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
                         else:
                             self.savewallet()
                 self.m.x = cor[0]
                 self.m.y = cor[1]
                 self.m.mouseAction(self.t1)
+                self.g.checkImage()
                 time.sleep(self.t2)
             else:
                 time.sleep(self.t2)
@@ -291,7 +292,6 @@ class Bot:
     def closeApp(self):
         time.sleep(self.t2)
         print("CLosing app")
-        print(self.closeList)
         for cor in self.closeList:
             if self.exiting:
                 sys.exit()
@@ -310,7 +310,6 @@ class Bot:
             self.initPhone()
         else:
             time.sleep(self.t2)
-        print(self.g.checkPin())
         if self.g.checkPin() < self.it:
             self.enterPin()
         for cor in self.startList:
