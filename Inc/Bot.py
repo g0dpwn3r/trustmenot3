@@ -157,9 +157,15 @@ class Bot:
                         self.i += 1
                         if "Error:" in self.g.checkError() or "Invalid mnemonic phrase" in self.g.checkError():
                             self.m.y = self.okError
-                        if self.g.compareImage() > self.it:
-                            self.resetWallet()
-                            break
+                        if not "Error importing keystore" in self.g.checkError():
+                            if self.g.compareImage() > self.it:
+                                if self.g.checkCrashed():
+                                    self.resetWallet()
+                                    time.sleep(self.t2)
+                                    self.g.checkImage()
+                                    break
+                        else:
+                            self.resetApp()
                     self.m.mouseAction(self.t1)
                     if self.secure:
                         if functools.reduce(lambda x, y: x and y,
@@ -174,11 +180,13 @@ class Bot:
                                 pyautogui.hotkey('ctrl', 'v')
                     self.save_data()
                 else:
-                    time.sleep(self.t2)
-                    self.closeApp()
-                    time.sleep(self.t2)
-                    self.startApp()
+                    self.resetApp()
 
+    def resetApp(self):
+        time.sleep(self.t2)
+        self.closeApp()
+        time.sleep(self.t2)
+        self.startApp()
 
     def mainMysql(self):
         if self.newphone:
@@ -257,7 +265,7 @@ class Bot:
 
     def resetWallet(self):
         print("Hij reset de wallet")
-        time.sleep(2.2)
+        time.sleep(self.t2+3)
         if self.pin and self.g.checkPin() < self.it:
             self.enterPin()
         for cor in self.startList:
@@ -309,6 +317,9 @@ class Bot:
         if self.newphone:
             self.initPhone()
         else:
+            time.sleep(self.t2)
+        if self.g.checkPin() < self.it:
+            self.enterPin()
             time.sleep(self.t2)
         if self.g.checkPin() < self.it:
             self.enterPin()

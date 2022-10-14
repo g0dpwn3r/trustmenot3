@@ -94,7 +94,7 @@ class SetupWizard:
                 self.cashList = self.notsoFreshList[4]
             self.pasteList = self.mainList[0]
             self.okList = self.mainList[2]
-            self.okError = self.mainList[2][1] + (self.mainList[2][1]/100)*5
+            self.okError = self.mainList[2][1] + (self.mainList[2][1]/100)*10
             self.config = configparser.ConfigParser()
             if not fresh:
                 self.configDict = {'mainList': self.mainList, 'startList': self.startList,

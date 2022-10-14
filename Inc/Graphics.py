@@ -64,6 +64,10 @@ class Graphics:
         err1 /= float(crashed.shape[0] * crashed.shape[1])
         err2 = np.sum((crashed2.astype("float") - imcomp.astype("float")) ** 2)
         err2 /= float(crashed2.shape[0] * crashed2.shape[1])
+
+        if err1 > Bot.Bot.it and err2 < Bot.Bot.it:
+            return False
+
         if err1 > Bot.Bot.it or err2 < Bot.Bot.it:
             return True
         else:
@@ -72,6 +76,7 @@ class Graphics:
     def checkError(self):
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.error_region))
+            self.testSchreenshot('check_error.png', self.error_region)
         data = pytesseract.image_to_string(imcomp, config="--psm 6")
         return data
 
