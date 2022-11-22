@@ -6,6 +6,7 @@ import pyautogui
 import functools
 import threading
 import winsound
+import logging
 
 import pyperclip as pc
 
@@ -61,7 +62,7 @@ class Bot:
 
 
     def __init__(self, dataType, host,
-                 user, password, database, saveFile, collum, t1, t2, filename, res, walletfile,
+                 user, password, database, port, saveFile, collum, t1, t2, filename, res, walletfile,
                  limit, resumenumber, pin, it, configfile, ft, newphone, secure, gendb, direct,
                  countdown):
         self.dataType = dataType
@@ -76,7 +77,7 @@ class Bot:
         if ft:
             self.setup = SetupWizard.SetupWizard(configfile, newphone)
         if gendb:
-            thread = threading.Thread(target=GenDB.GenDB, args=(host, user, password, database, filename, not self.newphone))
+            thread = threading.Thread(target=GenDB.GenDB, args=(host, user, password, database, port, filename, not self.newphone))
             thread.daemon = True
             thread.start()
             time.sleep(self.t2)
@@ -92,12 +93,12 @@ class Bot:
             self.config = configparser.ConfigParser()
             self.read_config(configfile)
         else:
-            print("Using default cordinates")
+            logging.info("Using default cordinates")
         if self.secure:
             del(self.corList[1])
         self.g = Graphics.Graphics(self.window_region, self.error_region, self.check_coins, self.check_wallet_name)
         if self.dataType == "mysql":
-            self.db = Database.Database(host, user, password, database)
+            self.db = Database.Database(host, user, password, database, port)
             if countdown:
                 self.countdown()
             if not direct:
@@ -108,7 +109,7 @@ class Bot:
         elif self.dataType == 'excel':
             self.walletfile = walletfile
             if not self.walletfile:
-                print("Voor excel wallet file geven")
+                logging.info("Voor excel wallet file geven")
                 sys.exit()
             self.xl = Excel.Excel(filename, collum)
             self.xl.loadXL()
@@ -120,7 +121,7 @@ class Bot:
             self.g.checkImage()
             self.mainXL()
         else:
-            print("Geen geldig data type")
+            logging.info("Geen geldig data type")
 
     def mainLoop(self, i=False, d=False):
         for cor in self.corList:
@@ -147,25 +148,22 @@ class Bot:
                                 pc.copy(self.sentence)
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
                         if not self.l and not i and not d:
-                            print("Checking passphrase {0} out of {1}".format(self.i, self.db.count[0]))
+                            logging.info("Checking passphrase {0} out of {1}".format(self.i, self.db.count[0]))
                         elif not self.l and i and d:
-                            print("Checking passphrase {0} out of {1}".format(i, len(self.xl.data)))
+                            logging.info("Checking passphrase {0} out of {1}".format(i, len(self.xl.data)))
                         elif self.l and not i and not d:
-                            print("Checking passphrase {0} out of {1}".format(self.i, self.l))
+                            logging.info("Checking passphrase {0} out of {1}".format(self.i, self.l))
                         else:
-                            print("Checking passphrase {0} out of {1}".format(i, len(self.xl.data)))
+                            logging.info("Checking passphrase {0} out of {1}".format(i, len(self.xl.data)))
                         self.i += 1
                         if "Error:" in self.g.checkError() or "Invalid mnemonic phrase" in self.g.checkError():
                             self.m.y = self.okError
                         if not "Error importing keystore" in self.g.checkError():
                             if self.g.compareImage() > self.it:
-                                if self.g.checkCrashed():
-                                    self.resetWallet()
-                                    time.sleep(self.t2)
-                                    self.g.checkImage()
-                                    break
-                        else:
-                            self.resetApp()
+                                self.resetWallet()
+                                time.sleep(self.t2)
+                                self.g.checkImage()
+                                break
                     self.m.mouseAction(self.t1)
                     if self.secure:
                         if functools.reduce(lambda x, y: x and y,
@@ -231,7 +229,7 @@ class Bot:
                         elif k == 'closelist':
                             self.closeList = v
                         else:
-                            print("Config corupted key {0}".format(k))
+                            logging.info("Config corupted key {0}".format(k))
                 elif section == 'region':
                     for k, v in self.config.items(section):
                         v = json.loads(v)
@@ -244,7 +242,7 @@ class Bot:
                         elif k == 'check_wallet_name':
                             self.check_wallet_name = v
                         else:
-                            print("Corupted config file !")
+                            logging.info("Corupted config file !")
         else:
             return False
 
@@ -264,7 +262,7 @@ class Bot:
         f.close()
 
     def resetWallet(self):
-        print("Hij reset de wallet")
+        logging.info("Hij reset de wallet")
         time.sleep(self.t2+3)
         if self.pin and self.g.checkPin() < self.it:
             self.enterPin()
@@ -274,7 +272,7 @@ class Bot:
             if self.running:
                 if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                     if self.g.checkCoins() != 0:
-                        print("Hij heeft buit !")
+                        logging.info("Hij heeft buit !")
                         winsound.Beep(1200, 500)
                         self.walletname = self.g.checkwalletName()
                         self.walletamount = self.g.checkCoins()
@@ -299,7 +297,7 @@ class Bot:
 
     def closeApp(self):
         time.sleep(self.t2)
-        print("CLosing app")
+        logging.info("CLosing app")
         for cor in self.closeList:
             if self.exiting:
                 sys.exit()
@@ -309,7 +307,7 @@ class Bot:
                 self.m.mouseAction(self.t1)
 
     def startApp(self):
-        print("starting app")
+        logging.info("starting app")
         self.m.x = self.appList[0]
         self.m.y = self.appList[1]
         self.m.mouseAction(self.t1)
@@ -346,7 +344,7 @@ class Bot:
                 time.sleep(self.t1)
 
     def initPhone(self):
-        print("De telefoon nu opnieuw instellen")
+        logging.info("De telefoon nu opnieuw instellen")
         for cor in self.freshList:
             if self.exiting:
                 sys.exit()

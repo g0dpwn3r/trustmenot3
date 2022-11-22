@@ -8,14 +8,16 @@ class Database:
     user = ""
     password = ""
     database = ""
+    port = 3306
     count = 0
 
-    def __init__(self, host, user, password, database):
+    def __init__(self, host, user, password, database, port):
         self.host = host
         self.user = user
         self.password = password
         self.database = database
-        self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password)
+        self.port = port
+        self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password, port=self.port)
         self.cursor = self.mysql.cursor()
         self.cursor.execute("USE {}".format(self.database))
 

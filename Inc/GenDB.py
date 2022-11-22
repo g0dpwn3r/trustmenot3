@@ -18,7 +18,7 @@ class GenDB:
     woorden = []
     tables = {}
 
-    def __init__(self, host, user, password, database, excelfile, resume):
+    def __init__(self, host, user, password, database, port, excelfile, resume):
         format = "%(asctime)s: %(message)s"
         logging.basicConfig(format=format, level=logging.INFO,
                             datefmt="%H:%M:%S")
@@ -27,9 +27,10 @@ class GenDB:
         self.user = user
         self.password = password
         self.database = database
+        self.port = port
         self.excelfile = excelfile
         self.resume = resume
-        self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password)
+        self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password, port=self.port)
         self.cursor = self.mysql.cursor(buffered=True)
         if not self.resume:
             self.create_tables()
@@ -39,10 +40,10 @@ class GenDB:
         self.create_zinnen(self.woorden)
 
     def create_tables(self):
-        self.cursor.execute("CREATE DATABASE IF NOT EXISTS {}".format(self.database))
-        self.cursor.execute("USE {}".format(self.database))
+        self.cursor.execute("CREATE DATABASE IF NOT EXISTS {};".format(self.database))
+        self.cursor.execute("USE {};".format(self.database))
         logging.info("Hij doet het %s", self.database)
-        self.tables['woorden'] = ( "CREATE TABLE IF NOT EXISTS woorden("
+        self.tables['woorden'] = ("CREATE TABLE IF NOT EXISTS woorden("
                             "woordenID int AUTO_INCREMENT PRIMARY KEY,"
                             "woord1 varchar(255),"
                             "woord2 varchar(255),"
@@ -60,19 +61,19 @@ class GenDB:
                             )
 
         self.tables['zinnen'] = ("CREATE TABLE IF NOT EXISTS zinnen("
-                    "zinnenID int AUTO_INCREMENT PRIMARY KEY, "
+                    "zinnenID int AUTO_INCREMENT PRIMARY KEY,"
                     "data text"
                     ") ENGINE = MyISAM;")
 
         self.tables['wallets'] = ("CREATE TABLE IF NOT EXISTS wallets("
-                    "walletID int AUTO_INCREMENT PRIMARY KEY, "
+                    "walletID int AUTO_INCREMENT PRIMARY KEY,"
                     "walletName varchar(50),"
                     "walletAmount decimal(4,2),"
                     "woordenID int,"
                     "zinnenID int,"
-                    "CONSTRAINT FK_woorden FOREIGN KEY (woordenID)    "
+                    "CONSTRAINT FK_woorden FOREIGN KEY (woordenID)"
                     "REFERENCES woorden(woordenID),"
-                    "CONSTRAINT FK_zinnen FOREIGN KEY (zinnenID)    "
+                    "CONSTRAINT FK_zinnen FOREIGN KEY (zinnenID)"
                     "REFERENCES zinnen(zinnenID)"
                     ") ENGINE = MyISAM;")
 
@@ -92,7 +93,7 @@ class GenDB:
         try:
             self.mysql.commit()
         except self.mysql.errors.InternalError as e:
-                print("Error: %s".format(e))
+                logging.info("Error: %s".format(e))
 
 
     def create_zinnen(self, woorden):
@@ -108,13 +109,13 @@ class GenDB:
                     if ' '.join(check_val,) != ' '.join(x,):
                         self.cursor.execute(sql, (' '.join(x),))
                     else:
-                        print("Hallo hij heeft 2 keer de zelfde {0}".format(check_val))
+                        logging.info("Hallo hij heeft 2 keer de zelfde {0}".format(check_val))
                 else:
-                    print("Hij heeft niks gevonden {0}".format(check_val))
+                    logging.info("Hij heeft niks gevonden {0}".format(check_val))
             try:
                 self.mysql.commit()
             except self.mysql.errors.InternalError as e:
-                print("Error: {0}".format(e))
+                logging.info("Error: {0}".format(e))
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")

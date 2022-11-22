@@ -1,107 +1,181 @@
 import configparser
 
 import sys
-import pyautogui
 import argparse
+import time
+
+import pyautogui
 from pynput import mouse
 from pynput import keyboard
+import pyperclip as pc
 from pynput.keyboard import Key
+from Inc import Mouse
 
-class DynamicSetup:
+class SetupWizard:
 
     absolutePath = "H:/code/Trustmenot3/"
     cordinateList = []
+    freshList = []
     mainList = []
-    resetList = []
     startList = []
     appList = []
     pincodeList = []
     cashList = []
     okList = []
     pasteList = []
+    closeList = []
     window_region = ()
     error_region = ()
     check_coins = ()
     check_wallet_name = ()
     running = False
-    configDict = {'mainList': [], 'resetList': [], 'startList': [], 'appList': [], 'pincodeList': [], 'cashList': [], 'okList': [], 'pasteList': []}
+    exiting = False
+    defaultWallet = "any season waste lock tape nasty flight immense nest unable pulp issue"
+    configDict = {'mainList': [], 'startList': [], 'appList': [], 'pincodeList': [], 'cashList': [], 'okList': [], 'pasteList': [], 'freshList': [], 'notsoFreshList': [], 'closeList': [], 'okError': 0}
     max = 1
     i = 1
+    okError = 1000
 
-    def __init__(self, config):
-        print("Select app")
-        self.confirm_key()
-        self.appList = self.cordinateList
-        print("Select all the numbers on the pincode aapp")
-        self.pincodeList = self.cordinateList
-        print("navigate to passphrase window")
-        self.startList = self.cordinateList
-        self.resetList.insert(0, self.pincodeList[0])
-        self.resetList.append(self.startList)
-        print("Select the passphrase field, paste button, and confirm button")
-        self.mainList = self.cordinateList
-        print("Stel het cashnummer in")
-        self.cashList = self.cordinateList
-        print("Stel het nummer voor de plakknop in")
-        self.pasteList = self.cordinateList
-        print("Stel het nummer voor de bevestegingsknop in")
-        self.okList = self.cordinateList
-        self.config = configparser.ConfigParser()
-        self.configDict = {'mainList': self.mainList, 'resetList': self.resetList, 'startList': self.startList,
-                           'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList, 'okList': self.okList, 'pasteList': self.pasteList}
-        self.config['cord'] = self.configDict
-        print("Selecteer de linker boven hoek en de rechter onderhoek van het volgende")
-        print("Selecteer de hoeken van het venster")
-        self.window_region = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
-        print(type(self.window_region ))
-        pyautogui.screenshot(self.absolutePath+"check_window.jpg", region=self.window_region)
-        print("Selecteer de hoeken van de error boodschap")
-        self.error_region = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
-        pyautogui.screenshot(self.absolutePath+"check_error.jpg", region=self.error_region)
-        print("Selecteer de hoeken waar de prijs staat")
-        self.check_coins = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
-        pyautogui.screenshot(self.absolutePath+"check_coins.jpg", region=tuple(self.check_coins))
-        print("Selecteer de hoeken van de wallet naam")
-        self.check_wallet_name = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
-        pyautogui.screenshot(self.absolutePath+"check_wallet.jpg", region=tuple(self.check_wallet_name))
-        self.config['region'] = {'window_region': self.window_region, 'error_region': self.error_region, 'check_coins': self.check_coins, 'check_wallet_name': self.check_wallet_name}
-        with open(self.absolutePath+config, 'w') as configfile:
-            self.config.write(configfile)
-        configfile.close()
-        print("Setup is nu klaar")
+    def __init__(self, config, fresh):
+        if not self.exiting:
+            self.m = Mouse.Mouse()
+            print("Select app")
+            self.max = 1
+            self.key_confirm()
+            self.setup()
+            self.appList = self.cordinateList[0]
+            if fresh:
+                print("ga verder met de prompt")
+                self.max = 2
+                self.key_confirm()
+                self.setup()
+                self.freshList = self.cordinateList
+                print("Select multicoin wallet en het passphrase text veldt en de bevestegingsknop")
+                self.max = 2
+                self.key_confirm()
+                self.setup()
+                self.notsoFreshList = self.cordinateList
+                pc.copy(self.defaultWallet)
+                pyautogui.hotkey('ctrl', 'v')
+                print("Ga verder")
+                self.max = 6
+                self.key_confirm()
+                self.setup()
+                self.notsoFreshList.extend(self.cordinateList)
+                print("Select all the numbers on the pincode aapp")
+                self.max = 10
+                self.key_confirm()
+                self.setup()
+                self.pincodeList = self.cordinateList
+            else:
+                print("Select all the numbers on the pincode aapp")
+                self.max = 10
+                self.key_confirm()
+                self.setup()
+                self.pincodeList = self.cordinateList
+            print("select multicoin wallet ")
+            self.max = 3
+            self.key_confirm()
+            self.setup()
+            self.startList = self.cordinateList
+            print("Select the prhase field, paste btn and confirm button")
+            self.max = 3
+            self.key_confirm()
+            self.setup()
+            self.mainList = self.cordinateList
+            print("Sluit de app af")
+            self.max = 2
+            self.key_confirm()
+            self.setup()
+            self.closeList = self.cordinateList
+            if not fresh:
+                self.cashList = self.startList[0]
+            else:
+                self.cashList = self.notsoFreshList[4]
+            self.pasteList = self.mainList[0]
+            self.okList = self.mainList[2]
+            self.okError = self.mainList[2][1] + (self.mainList[2][1]/100)*5
+            self.config = configparser.ConfigParser()
+            if not fresh:
+                self.configDict = {'mainList': self.mainList, 'startList': self.startList,
+                                   'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList,
+                                   'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList, 'okError': self.okError}
+            else:
+                self.configDict = {'mainList': self.mainList, 'startList': self.startList,
+                                   'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList, 'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList, 'freshList': self.freshList, 'notsoFreshList': self.notsoFreshList, 'okError': self.okError}
+            self.config['cord'] = self.configDict
+            print("Selecteer de linker boven hoek en de rechter onderhoek van het volgende")
+            print("Selecteer het venster")
+            self.max = 2
+            self.key_confirm()
+            self.setup()
+            self.window_region = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
+            print(type(self.window_region ))
+            print("Selecteer de error boodschap")
+            self.max = 2
+            self.key_confirm()
+            self.setup()
+            self.error_region = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
+            print("Selecteer waar de prijs komt te staan")
+            self.max = 2
+            self.key_confirm()
+            self.setup()
+            self.check_coins = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
+            print("Selecteer de wallet naam")
+            self.max = 2
+            self.key_confirm()
+            self.setup()
+            self.check_wallet_name = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
+            self.config['region'] = {'window_region': self.window_region, 'error_region': self.error_region, 'check_coins': self.check_coins, 'check_wallet_name': self.check_wallet_name}
+            with open(self.absolutePath+config, 'w') as configfile:
+                self.config.write(configfile)
+            configfile.close()
+            print("Setup is nu klaar")
+        else:
+            sys.exit()
 
     def setup(self):
         with mouse.Listener(on_click=self.on_click) as m:
              m.join()
 
-    def confirm_key(self):
+    def key_confirm(self):
         with keyboard.Listener(on_press=self.on_press) as k:
-            self.setup()
+
             k.join()
 
     def on_press(self, key):
         if key == Key.space:
-            self.running = True
+            self.running = not self.running
             self.cordinateList = []
+            self.i = 1
             return False
-        if key == Key.ctrl_l :
-            print("pressing ctrl ")
-            self.running = False
+        elif key == Key.esc:
+            self.exiting = True
             return False
-        if key == Key.esc:
-            sys.exit()
 
     def on_click(self, x, y, button, pressed):
         if pressed and button == mouse.Button.left:
-            print(self.running )
-            if self.running:
+            if self.i <= self.max and self.running:
                 print([x, y])
                 self.cordinateList.append([x, y])
+                self.i += 1
+            else:
+                self.running = not self.running
+                return False
 
+    def enterPin(self, pin):
+        for p in pin:
+            if self.running:
+                i = int(p)
+                self.m.x = self.pincodeList[i][0]
+                self.m.y = self.pincodeList[i][1]
+                self.m.mouseAction()
+                time.sleep(2)
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")
     parser.add_argument('-cf', '--configfile', required=True, type=str,
                         help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
+    parser.add_argument('-R', '--completereinstall', required=False, action='store_true')
     args = parser.parse_args()
-    DynamicSetup(args.configfile)
+    SetupWizard(args.configfile, args.completereinstall)

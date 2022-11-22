@@ -1,6 +1,7 @@
 #!/bin/python
 
 import argparse
+import logging
 from pynput.keyboard import Key
 from pynput import keyboard
 
@@ -9,10 +10,10 @@ from Inc import Bot
 
 def on_press(key):
     if key == Key.space:
-        print(['Hij is aan het werk zarghim', 'FF kutje klappen'][Bot.Bot.running])
+        logging.info(['Hij is aan het werk zarghim', 'FF kutje klappen'][Bot.Bot.running])
         Bot.Bot.running = not Bot.Bot.running
     elif key == Key.esc:
-        print("escape gedrukt")
+        logging.info("escape gedrukt")
         Bot.Bot.exiting = True
         return False
 
@@ -21,6 +22,7 @@ def main():
     parser.add_argument('-H', '--host', required=False, type=str, help='Host van je MYSQL database')
     parser.add_argument('-u', '--user', required=False, type=str, help='Gebruikersnaam van je MYSQL database')
     parser.add_argument('-p', '--password', required=False, type=str, help='Wachtwoord van je MYSQL database')
+    parser.add_argument('-P', '--port', required=False, type=int, help='mysql port')
     parser.add_argument('-db', '--database', required=False, type=str, help='Database van je MYSQL database')
     parser.add_argument('-dt', '--datatype', required=True, type=str, help='Het data type E.G. excel mysql')
     parser.add_argument('-ec', '--excelcol', required=False, type=str,
@@ -55,7 +57,7 @@ def main():
                         help="Begin programma met aftellen")
     args = parser.parse_args()
     with keyboard.Listener(on_press=on_press) as k:
-        Bot.Bot(args.datatype, args.host, args.user, args.password, args.database, args.savefile, args.excelcol,
+        Bot.Bot(args.datatype, args.host, args.user, args.password, args.database, args.port, args.savefile, args.excelcol,
                     args.timer1, args.timer2, args.excelfile, args.resume, args.walletfile, args.limit,
                     args.resumenumber, args.pin, args.imagetreshold, args.configfile, args.firsttime, args.newphone,
                     args.secure, args.genDB, args.direct, args.countdown

@@ -1,8 +1,8 @@
 from PIL import Image
-import pyautogui
 import numpy as np
 import pytesseract
 import math
+import logging
 import mss
 
 from Inc import Bot
@@ -33,15 +33,15 @@ class Graphics:
     def checkImage(self):
         with mss.mss() as sct:
             self.im = np.array(sct.grab(self.window_region))
-            self.testSchreenshot('check_image.png', self.window_region)
+            self.testSchreenshot('test2.png', self.window_region)
 
     def compareImage(self):
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.window_region))
-
-        self.testSchreenshot('compre_image.png', self.window_region)
+        self.testSchreenshot('test.png', self.window_region)
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
+        logging.info("De tresholdwaarde 1 is {} (compareImage)".format(err))
         return err
 
     def checkPin(self):
@@ -50,6 +50,7 @@ class Graphics:
             imcomp = np.array(sct.grab(self.window_region))
         err = np.sum((pin.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(pin.shape[0] * pin.shape[1])
+        logging.info("De threshold 1 is {} (checkPin)".format(err))
         return err
 
     def checkCrashed(self):
@@ -58,14 +59,13 @@ class Graphics:
 
         with mss.mss() as sct:
            imcomp = np.array(sct.grab(self.window_region))
-           self.testSchreenshot('check_crashed.png', self.window_region)
 
         err1 = np.sum((crashed.astype("float") - imcomp.astype("float")) ** 2)
         err1 /= float(crashed.shape[0] * crashed.shape[1])
         err2 = np.sum((crashed2.astype("float") - imcomp.astype("float")) ** 2)
         err2 /= float(crashed2.shape[0] * crashed2.shape[1])
-
-        if err1 > Bot.Bot.it and err2 < Bot.Bot.it:
+        logging.info("The thresholds are {} {} (checkCrashed)".format(err1, err2))
+        if err1 > Bot.Bot.it and err2 > Bot.Bot.it:
             return False
 
         if err1 > Bot.Bot.it or err2 < Bot.Bot.it:

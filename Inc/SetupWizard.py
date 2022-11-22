@@ -13,7 +13,6 @@ from Inc import Mouse
 
 class SetupWizard:
 
-    absolutePath = "H:/code/Trustmenot3/"
     cordinateList = []
     freshList = []
     mainList = []
@@ -94,7 +93,7 @@ class SetupWizard:
                 self.cashList = self.notsoFreshList[4]
             self.pasteList = self.mainList[0]
             self.okList = self.mainList[2]
-            self.okError = self.mainList[2][1] + (self.mainList[2][1]/100)*10
+            self.okError = self.mainList[2][1] + (self.mainList[2][1]/100)*5
             self.config = configparser.ConfigParser()
             if not fresh:
                 self.configDict = {'mainList': self.mainList, 'startList': self.startList,
@@ -127,7 +126,7 @@ class SetupWizard:
             self.setup()
             self.check_wallet_name = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
             self.config['region'] = {'window_region': self.window_region, 'error_region': self.error_region, 'check_coins': self.check_coins, 'check_wallet_name': self.check_wallet_name}
-            with open(self.absolutePath+config, 'w') as configfile:
+            with open(config, 'w') as configfile:
                 self.config.write(configfile)
             configfile.close()
             print("Setup is nu klaar")
