@@ -18,7 +18,7 @@ class GenDB:
     woorden = []
     tables = {}
 
-    def __init__(self, host, user, password, database, port, excelfile, resume):
+    def __init__(self, host, user, password, database, port, excelfile, resume, long):
         format = "%(asctime)s: %(message)s"
         logging.basicConfig(format=format, level=logging.INFO,
                             datefmt="%H:%M:%S")
@@ -32,7 +32,7 @@ class GenDB:
         self.resume = resume
         self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password, port=self.port)
         self.cursor = self.mysql.cursor(buffered=True)
-        if not self.resume:
+        if self.resume:
             self.create_tables()
             self.fetch_woorder(self.excelfile)
             self.create_woorden(self.woorden)
@@ -65,16 +65,24 @@ class GenDB:
                     "data text"
                     ") ENGINE = MyISAM;")
 
+        self.tables['l_zinnen'] = ("CREATE TABLE IF NOT EXISTS l_zinnen("
+                                 "lzinnenID int AUTO_INCREMENT PRIMARY KEY,"
+                                 "data text"
+                                 ") ENGINE = MyISAM;")
+
         self.tables['wallets'] = ("CREATE TABLE IF NOT EXISTS wallets("
                     "walletID int AUTO_INCREMENT PRIMARY KEY,"
                     "walletName varchar(50),"
                     "walletAmount decimal(4,2),"
                     "woordenID int,"
                     "zinnenID int,"
+                    "l_zinnenID int,"
                     "CONSTRAINT FK_woorden FOREIGN KEY (woordenID)"
                     "REFERENCES woorden(woordenID),"
                     "CONSTRAINT FK_zinnen FOREIGN KEY (zinnenID)"
-                    "REFERENCES zinnen(zinnenID)"
+                    "REFERENCES zinnen(zinnenID),"
+                    "CONSTRAINT FK_l_zinnen FOREIGN KEY (l_zinnenID)"
+                    "REFERENCES l_zinnen(l_zinnenID)"
                     ") ENGINE = MyISAM;")
 
         for t in self.tables:

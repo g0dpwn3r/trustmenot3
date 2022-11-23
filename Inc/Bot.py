@@ -64,7 +64,7 @@ class Bot:
     def __init__(self, dataType, host,
                  user, password, database, port, saveFile, collum, t1, t2, filename, res, walletfile,
                  limit, resumenumber, pin, it, configfile, ft, newphone, secure, gendb, direct,
-                 countdown):
+                 countdown, long):
         self.dataType = dataType
         self.saveFile = saveFile
         self.res = res
@@ -77,7 +77,7 @@ class Bot:
         if ft:
             self.setup = SetupWizard.SetupWizard(configfile, newphone)
         if gendb:
-            thread = threading.Thread(target=GenDB.GenDB, args=(host, user, password, database, port, filename, not self.newphone))
+            thread = threading.Thread(target=GenDB.GenDB, args=(host, user, password, database, port, filename, self.newphone, long))
             thread.daemon = True
             thread.start()
             time.sleep(self.t2)
@@ -131,7 +131,7 @@ class Bot:
                 if self.i >= self.l:
                     sys.exit()
             if self.running:
-                if self.g.checkCrashed():
+                if self.g.checkCrashed() or self.g.checkBlack():
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     if not self.secure:
@@ -139,12 +139,10 @@ class Bot:
                             if(not i and not d):
                                 self.sentence = self.db.get_data_row(self.i)
                                 self.sentence = str(self.sentence).strip(",()'")
-                                time.sleep(self.t1)
                                 pc.copy(
                                     str(self.sentence))
                             else:
                                 self.sentence = str(d).strip("[]'")
-                                time.sleep(self.t1)
                                 pc.copy(self.sentence)
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
                         if not self.l and not i and not d:
@@ -269,26 +267,27 @@ class Bot:
         for cor in self.startList:
             if self.exiting:
                 break
-            if self.running:
-                if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
-                    if self.g.checkCoins() != 0:
-                        logging.info("Hij heeft buit !")
-                        winsound.Beep(1200, 500)
-                        self.walletname = self.g.checkwalletName()
-                        self.walletamount = self.g.checkCoins()
-                        if self.dataType == "mysql":
-                            woordenID = ''.join(map(str, self.db.get_word_id(self.sentence)))
-                            zinnenID = ''.join(map(str, self.db.get_sent_id(self.sentence)))
-                            self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
-                        else:
-                            self.savewallet()
-                self.m.x = cor[0]
-                self.m.y = cor[1]
-                self.m.mouseAction(self.t1)
-                self.g.checkImage()
-                time.sleep(self.t2)
-            else:
-                time.sleep(self.t2)
+            if self.g.checkBlack() or self.g.checkCrashed():
+                if self.running:
+                    if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
+                        if self.g.checkCoins() != 0:
+                            logging.info("Hij heeft buit !")
+                            winsound.Beep(1200, 500)
+                            self.walletname = self.g.checkwalletName()
+                            self.walletamount = self.g.checkCoins()
+                            if self.dataType == "mysql":
+                                woordenID = ''.join(map(str, self.db.get_word_id(self.sentence)))
+                                zinnenID = ''.join(map(str, self.db.get_sent_id(self.sentence)))
+                                self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
+                            else:
+                                self.savewallet()
+                    self.m.x = cor[0]
+                    self.m.y = cor[1]
+                    self.m.mouseAction(self.t1)
+                    self.g.checkImage()
+                    time.sleep(self.t2)
+                else:
+                    time.sleep(self.t2)
 
     def countdown(self):
         for i in range(10, 0, -1):
@@ -315,10 +314,10 @@ class Bot:
         if self.newphone:
             self.initPhone()
         else:
-            time.sleep(self.t2)
+            time.sleep(3)
         if self.g.checkPin() < self.it:
             self.enterPin()
-            time.sleep(self.t2)
+            time.sleep(3)
         if self.g.checkPin() < self.it:
             self.enterPin()
         for cor in self.startList:
@@ -362,24 +361,25 @@ class Bot:
         for i, cor in enumerate(self.notsoFreshList):
             if self.exiting:
                 sys.exit()
-            if self.running:
-                self.m.x = cor[0]
-                self.m.y = cor[1]
-                self.m.mouseAction(self.t1)
-                time.sleep(self.t2)
-                if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[1]),
-                                    True):
-                    pc.copy(self.defaultWallet.strip(',()'))
-                    pyautogui.hotkey('ctrl', 'a')
+            if self.g.checkBlack() or self.g.checkCrashed():
+                if self.running:
+                    self.m.x = cor[0]
+                    self.m.y = cor[1]
+                    self.m.mouseAction(self.t1)
                     time.sleep(self.t2)
-                    pyautogui.hotkey('ctrl', 'v')
-                    self.g.testSchreenshot('img/crashed.png', self.window_region)
-                elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
-                                    True):
-                    self.g.testSchreenshot('img/crashed2.png', self.window_region)
-                    time.sleep(7)
-                elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[4]),
-                                      True):
-                    time.sleep(5)
+                    if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[1]),
+                                        True):
+                        pc.copy(self.defaultWallet.strip(',()'))
+                        pyautogui.hotkey('ctrl', 'a')
+                        time.sleep(self.t2)
+                        pyautogui.hotkey('ctrl', 'v')
+                        self.g.testSchreenshot('img/crashed.png', self.window_region)
+                    elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
+                                        True):
+                        self.g.testSchreenshot('img/crashed2.png', self.window_region)
+                        time.sleep(7)
+                    elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[4]),
+                                          True):
+                        time.sleep(5)
 
 

@@ -73,6 +73,14 @@ class Graphics:
         else:
             return False
 
+    def checkBlack(self):
+        with mss.mss() as sct:
+            im = sct.grab(self.window_region)
+            im = Image.frombytes("RGB", im.size, im.bgra, "raw", "BGRX")
+        if np.mean(im) < Bot.Bot.it:
+          return True
+        return False
+
     def checkError(self):
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.error_region))
