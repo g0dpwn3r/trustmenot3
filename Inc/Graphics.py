@@ -53,7 +53,7 @@ class Graphics:
         logging.info("De threshold 1 is {} (checkPin)".format(err))
         return err
 
-    def checkCrashed(self):
+    def checkCrashed(self, it):
         crashed = np.array(Image.open("img/crashed.png").convert("RGBA"))
         crashed2 = np.array(Image.open('img/crashed2.png').convert("RGBA"))
 
@@ -65,21 +65,19 @@ class Graphics:
         err2 = np.sum((crashed2.astype("float") - imcomp.astype("float")) ** 2)
         err2 /= float(crashed2.shape[0] * crashed2.shape[1])
         logging.info("The thresholds are {} {} (checkCrashed)".format(err1, err2))
-        if err1 > Bot.Bot.it and err2 > Bot.Bot.it:
+        if err1 > it and err2 > it:
             return False
-
-        if err1 > Bot.Bot.it or err2 < Bot.Bot.it:
-            return True
         else:
-            return False
+            return True
 
-    def checkBlack(self):
+    def checkBlack(self, it):
         with mss.mss() as sct:
             im = sct.grab(self.window_region)
             im = Image.frombytes("RGB", im.size, im.bgra, "raw", "BGRX")
-        if np.mean(im) < Bot.Bot.it:
-          return True
-        return False
+        if np.mean(im) < it:
+            return True
+        else:
+            return False
 
     def checkError(self):
         with mss.mss() as sct:

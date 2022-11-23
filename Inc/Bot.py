@@ -131,7 +131,8 @@ class Bot:
                 if self.i >= self.l:
                     sys.exit()
             if self.running:
-                if self.g.checkCrashed() or self.g.checkBlack():
+                print(self.g.checkCrashed(self.it) or self.g.checkBlack(self.it))
+                if self.g.checkCrashed(self.it) and self.g.checkBlack(self.it):
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     if not self.secure:
@@ -267,27 +268,25 @@ class Bot:
         for cor in self.startList:
             if self.exiting:
                 break
-            if self.g.checkBlack() or self.g.checkCrashed():
-                if self.running:
-                    if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
-                        if self.g.checkCoins() != 0:
-                            logging.info("Hij heeft buit !")
-                            winsound.Beep(1200, 500)
-                            self.walletname = self.g.checkwalletName()
-                            self.walletamount = self.g.checkCoins()
-                            if self.dataType == "mysql":
-                                woordenID = ''.join(map(str, self.db.get_word_id(self.sentence)))
-                                zinnenID = ''.join(map(str, self.db.get_sent_id(self.sentence)))
-                                self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
-                            else:
-                                self.savewallet()
-                    self.m.x = cor[0]
-                    self.m.y = cor[1]
-                    self.m.mouseAction(self.t1)
-                    self.g.checkImage()
-                    time.sleep(self.t2)
-                else:
-                    time.sleep(self.t2)
+            if self.running:
+                if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
+                    if self.g.checkCoins() != 0:
+                        logging.info("Hij heeft buit !")
+                        winsound.Beep(1200, 500)
+                        self.walletname = self.g.checkwalletName()
+                        self.walletamount = self.g.checkCoins()
+                        if self.dataType == "mysql":
+                            woordenID = ''.join(map(str, self.db.get_word_id(self.sentence)))
+                            zinnenID = ''.join(map(str, self.db.get_sent_id(self.sentence)))
+                            self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
+                        else:
+                            self.savewallet()
+                self.m.x = cor[0]
+                self.m.y = cor[1]
+                self.m.mouseAction(self.t1)
+                self.g.checkImage()
+                time.sleep(self.t2)
+
 
     def countdown(self):
         for i in range(10, 0, -1):
@@ -361,7 +360,6 @@ class Bot:
         for i, cor in enumerate(self.notsoFreshList):
             if self.exiting:
                 sys.exit()
-            if self.g.checkBlack() or self.g.checkCrashed():
                 if self.running:
                     self.m.x = cor[0]
                     self.m.y = cor[1]
