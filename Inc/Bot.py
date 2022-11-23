@@ -131,7 +131,6 @@ class Bot:
                 if self.i >= self.l:
                     sys.exit()
             if self.running:
-                print(self.g.checkCrashed(self.it) or self.g.checkBlack(self.it))
                 if self.g.checkCrashed(self.it) and self.g.checkBlack(self.it):
                     self.m.x = cor[0]
                     self.m.y = cor[1]
