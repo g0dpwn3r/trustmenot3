@@ -39,8 +39,9 @@ def main():
     parser.add_argument('-rn', '--resumenumber', required=False, type=int, help="Het nummer waarvan je wilt beginnen")
     parser.add_argument('-l', '--limit', required=False, type=int, help="Hoeveel zinnen moet hij verwerken")
     parser.add_argument('-pin', '--pin', required=False, type=str, help="De pincode van je wallet")
-    parser.add_argument('-it', '--imagetreshold', required=False, type=int,
+    parser.add_argument('-it1', '--imagetreshold1', required=False, type=int,
                         help="De hoeveelheid verschill tussen plaatjes")
+    parser.add_argument('-it2', '--imagethreshold2', required=False, type=int, help="Threshold 2")
     parser.add_argument('-cf', '--configfile', required=False, type=str,
                         help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
     parser.add_argument('-F', '--firsttime', required=False, action='store_true',
@@ -55,13 +56,12 @@ def main():
                         help="Begin meteen met wachtwoorden cracken !")
     parser.add_argument('-C', '--countdown', required=False, action='store_true',
                         help="Begin programma met aftellen")
-    parser.add_argument('-L', '--long', required=False, action="store_true", help="Voor zinnen met 24 woorden")
     args = parser.parse_args()
     with keyboard.Listener(on_press=on_press) as k:
         Bot.Bot(args.datatype, args.host, args.user, args.password, args.database, args.port, args.savefile, args.excelcol,
                     args.timer1, args.timer2, args.excelfile, args.resume, args.walletfile, args.limit,
-                    args.resumenumber, args.pin, args.imagetreshold, args.configfile, args.firsttime, args.newphone,
-                    args.secure, args.genDB, args.direct, args.countdown, args.long
+                    args.resumenumber, args.pin, args.imagetreshold1, args.imagethreshold2, args.configfile, args.firsttime, args.newphone,
+                    args.secure, args.genDB, args.direct, args.countdown
                 )
         k.join()
 

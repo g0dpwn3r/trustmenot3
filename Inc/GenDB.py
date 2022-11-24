@@ -18,7 +18,7 @@ class GenDB:
     woorden = []
     tables = {}
 
-    def __init__(self, host, user, password, database, port, excelfile, resume, long):
+    def __init__(self, host, user, password, database, port, excelfile, resume):
         format = "%(asctime)s: %(message)s"
         logging.basicConfig(format=format, level=logging.INFO,
                             datefmt="%H:%M:%S")

@@ -65,10 +65,10 @@ class Graphics:
         err2 = np.sum((crashed2.astype("float") - imcomp.astype("float")) ** 2)
         err2 /= float(crashed2.shape[0] * crashed2.shape[1])
         logging.info("The thresholds are {} {} (checkCrashed)".format(err1, err2))
-        if err1 > it and err2 > it:
-            return False
-        else:
+        if err1 < it and err2 < it:
             return True
+        else:
+            return False
 
     def checkBlack(self, it):
         with mss.mss() as sct:
