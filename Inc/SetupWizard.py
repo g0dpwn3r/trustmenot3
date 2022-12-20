@@ -38,11 +38,11 @@ class SetupWizard:
     def __init__(self, config, fresh):
         if not self.exiting:
             self.m = Mouse.Mouse()
-            print("Select app")
-            self.max = 1
+            print("Select bluestacks and then the app  Select app")
+            self.max = 2
             self.key_confirm()
             self.setup()
-            self.appList = self.cordinateList[0]
+            self.appList = self.cordinateList
             if fresh:
                 print("Ga verder met bestaande wallet")
                 self.max = 3

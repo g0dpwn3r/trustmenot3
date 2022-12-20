@@ -1,4 +1,7 @@
 from PIL import Image
+import argparse
+import json
+import configparser
 import numpy as np
 import pytesseract
 import math
@@ -10,6 +13,7 @@ from Inc import Bot
 class Graphics:
     im = None
     tesseract = None
+    fullscreen = ()
     window_region = ()
     error_region = ()
     check_coins = ()
@@ -24,6 +28,18 @@ class Graphics:
         self.check_coins = tuple(check_coins)
         self.check_wallet_name = tuple(check_wallet_name)
         pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+        self.getFullscreen()
+
+    def getFullscreen(self):
+        with mss.mss() as sct:
+            monitor = sct.monitors[1]
+
+        left = int(monitor['left'])
+        top = int(monitor['top'])
+        width = int(monitor['width'])
+        height = int(monitor['height'])
+
+        self.fullscreen = (left, top, width, height)
 
     def testSchreenshot(self, name, region):
         with mss.mss() as sct:
@@ -33,15 +49,13 @@ class Graphics:
     def checkImage(self):
         with mss.mss() as sct:
             self.im = np.array(sct.grab(self.window_region))
-            self.testSchreenshot('test2.png', self.window_region)
 
     def compareImage(self):
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.window_region))
-        self.testSchreenshot('test.png', self.window_region)
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
-        logging.info("De tresholdwaarde 1 is {} (compareImage)".format(err))
+        print("De tresholdwaarde 1 is {} (compareImage)".format(err))
         return err
 
     def checkPin(self):
@@ -50,7 +64,7 @@ class Graphics:
             imcomp = np.array(sct.grab(self.window_region))
         err = np.sum((pin.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(pin.shape[0] * pin.shape[1])
-        logging.info("De threshold 1 is {} (checkPin)".format(err))
+        print(("De threshold 1 is {} (checkPin)".format(err)))
         return err
 
     def checkCrashed(self, it):
@@ -64,8 +78,8 @@ class Graphics:
         err1 /= float(crashed.shape[0] * crashed.shape[1])
         err2 = np.sum((crashed2.astype("float") - imcomp.astype("float")) ** 2)
         err2 /= float(crashed2.shape[0] * crashed2.shape[1])
-        logging.info("The thresholds are {} {} (checkCrashed)".format(err1, err2))
-        if err1 < it and err2 < it:
+        print("The thresholds are {} {} (checkCrashed)".format(err1, err2))
+        if err1 > it or err2 > it:
             return True
         else:
             return False
@@ -101,3 +115,56 @@ class Graphics:
         pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
         data = pytesseract.image_to_string(self.im)
         return str(data)
+
+    def checkBluestacks(self):
+        crashed = np.array(Image.open("img/bluestacks_error.png").convert("RGBA"))
+        with mss.mss() as sct:
+            bluestacks = np.array(sct.grab(self.window_region))
+        err = np.sum((crashed.astype("float") - bluestacks.astype("float")) ** 2)
+        err /= float(crashed.shape[0] * crashed.shape[1])
+        print("The thresholds are {}  (checkBluestacks)".format(err))
+        return err
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")
+    parser.add_argument('-cf', '--configfile', required=True, type=str,
+                        help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
+    parser.add_argument('-sn', '--screenshotname', required=True, type=str, help="Een naam voor een testscreenshot")
+    args = parser.parse_args()
+
+    file = args.configfile
+    config = configparser.ConfigParser()
+
+    window_region = ""
+    error_region = ""
+    check_coins = ""
+    check_wallet_name = ""
+
+    if config.read(file):
+        config.read(file)
+        for section in config.sections():
+            if section == 'region':
+                for k, v in config.items(section):
+                    v = json.loads(v)
+                    if k == 'window_region':
+                        window_region = v
+                    elif k == 'error_region':
+                        error_region = v
+                    elif k == 'check_coins':
+                        check_coins = v
+                    elif k == 'check_wallet_name':
+                        check_wallet_name = v
+                    else:
+                        print("Corupted config file !")
+
+    g = Graphics(window_region, error_region, check_coins, check_wallet_name)
+    with mss.mss() as sct:
+        monitor = sct.monitors[1]
+
+    left = monitor['left']
+    top = monitor['top']
+    width = monitor['width']
+    height = monitor['height']
+
+    print(args.screenshotname)
+    g.testSchreenshot(args.screenshotname, window_region)

@@ -20,9 +20,9 @@ class GenDB:
 
     def __init__(self, host, user, password, database, port, excelfile, resume):
         format = "%(asctime)s: %(message)s"
-        logging.basicConfig(format=format, level=logging.INFO,
+        logging.basicConfig(format=format, level=print,
                             datefmt="%H:%M:%S")
-        logging.info("hij start %s", self.database)
+        print("hij start %s", self.database)
         self.host = host
         self.user = user
         self.password = password
@@ -42,7 +42,7 @@ class GenDB:
     def create_tables(self):
         self.cursor.execute("CREATE DATABASE IF NOT EXISTS {};".format(self.database))
         self.cursor.execute("USE {};".format(self.database))
-        logging.info("Hij doet het %s", self.database)
+        print("Hij doet het %s", self.database)
         self.tables['woorden'] = ("CREATE TABLE IF NOT EXISTS woorden("
                             "woordenID int AUTO_INCREMENT PRIMARY KEY,"
                             "woord1 varchar(255),"
@@ -95,17 +95,17 @@ class GenDB:
             self.woorden.append([str(r) for r in w])
 
     def create_woorden(self, woorden):
-        logging.info("Hij is met de woorden bezig")
+        print("Hij is met de woorden bezig")
         sql = "INSERT INTO woorden(woord1, woord2, woord3, woord4, woord5, woord6, woord7, woord8, woord9, woord10, woord11, woord12) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
         self.cursor.executemany(sql, woorden)
         try:
             self.mysql.commit()
         except self.mysql.errors.InternalError as e:
-                logging.info("Error: %s".format(e))
+                print("Error: %s".format(e))
 
 
     def create_zinnen(self, woorden):
-        logging.info("Hij is de zinnen aan het creeeren")
+        print("Hij is de zinnen aan het creeeren")
         self.cursor.execute("USE {}".format(self.database))
         sql = "INSERT INTO zinnen(data) VALUES(%s)"
         check_sql = "SELECT data FROM zinnen WHERE data = %s LIMIT 1"
@@ -117,13 +117,13 @@ class GenDB:
                     if ' '.join(check_val,) != ' '.join(x,):
                         self.cursor.execute(sql, (' '.join(x),))
                     else:
-                        logging.info("Hallo hij heeft 2 keer de zelfde {0}".format(check_val))
+                        print("Hallo hij heeft 2 keer de zelfde {0}".format(check_val))
                 else:
-                    logging.info("Hij heeft niks gevonden {0}".format(check_val))
+                    print("Hij heeft niks gevonden {0}".format(check_val))
             try:
                 self.mysql.commit()
             except self.mysql.errors.InternalError as e:
-                logging.info("Error: {0}".format(e))
+                print("Error: {0}".format(e))
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")

@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import time
 import configparser
@@ -95,7 +96,7 @@ class Bot:
             self.config = configparser.ConfigParser()
             self.read_config(configfile)
         else:
-            logging.info("Using default cordinates")
+            print("Using default cordinates")
         if self.secure:
             del(self.corList[1])
         self.g = Graphics.Graphics(self.window_region, self.error_region, self.check_coins, self.check_wallet_name)
@@ -103,6 +104,8 @@ class Bot:
             self.db = Database.Database(host, user, password, database, port)
             if countdown:
                 self.countdown()
+            if newphone:
+                self.g.testSchreenshot('img/bluestacks_error.png', self.g.window_region)
             if not direct:
                 self.startApp()
             self.db.get_data_count()
@@ -111,36 +114,38 @@ class Bot:
         elif self.dataType == 'excel':
             self.walletfile = walletfile
             if not self.walletfile:
-                logging.info("Voor excel wallet file geven")
+                print("Voor excel wallet file geven")
                 sys.exit()
             self.xl = Excel.Excel(filename, collum)
             self.xl.loadXL()
             if countdown:
                 self.countdown()
+            if newphone:
+                self.g.testSchreenshot('img/bluestacks_error.png', self.g.window_region)
             if not direct:
                 self.startApp()
             self.g = Graphics.Graphics(self.window_region, self.error_region, self.check_coins,  self.check_wallet_name)
             self.g.checkImage()
             self.mainXL()
         else:
-            logging.info("Geen geldig data type")
+            print("Geen geldig data type")
 
     def mainLoop(self, i=False, d=False):
         for cor in self.corList:
             if self.exiting:
-                sys.exit()
+                os.close()
             if self.l:
                 if self.i >= self.l:
-                    sys.exit()
+                    os.close()
             if self.running:
-                if self.g.checkCrashed(self.it2) and self.g.checkBlack(self.it1):
+                if not self.g.checkCrashed(self.it2) or not self.g.checkBlack(self.it1):
+                    self.sentence = str(self.db.get_data_row(self.i))
+                    self.sentence = str(self.sentence).strip(",()'")
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     if not self.secure:
                         if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.pasteList), True):
                             if(not i and not d):
-                                self.sentence = self.db.get_data_row(self.i)
-                                self.sentence = str(self.sentence).strip(",()'")
                                 pc.copy(
                                     str(self.sentence))
                             else:
@@ -148,18 +153,18 @@ class Bot:
                                 pc.copy(self.sentence)
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
                         if not self.l and not i and not d:
-                            logging.info("Checking passphrase {0} out of {1}".format(self.i, self.db.count[0]))
+                            print("Checking passphrase {0} out of {1}".format(self.i, self.db.count[0]))
                         elif not self.l and i and d:
-                            logging.info("Checking passphrase {0} out of {1}".format(i, len(self.xl.data)))
+                            print("Checking passphrase {0} out of {1}".format(i, len(self.xl.data)))
                         elif self.l and not i and not d:
-                            logging.info("Checking passphrase {0} out of {1}".format(self.i, self.l))
+                            print("Checking passphrase {0} out of {1}".format(self.i, self.l))
                         else:
-                            logging.info("Checking passphrase {0} out of {1}".format(i, len(self.xl.data)))
+                            print("Checking passphrase {0} out of {1}".format(i, len(self.xl.data)))
                         self.i += 1
                         if "Error:" in self.g.checkError() or "Invalid mnemonic phrase" in self.g.checkError():
                             self.m.y = self.okError
                         if not "Error importing keystore" in self.g.checkError():
-                            if self.g.compareImage() > self.it2:
+                            if self.g.compareImage() > (self.it2 - 5000):
                                 self.resetWallet()
                                 time.sleep(self.t2)
                                 self.g.checkImage()
@@ -174,7 +179,8 @@ class Bot:
                                 pc.copy(self.sentence)
                                 pyautogui.hotkey('ctrl', 'v')
                             else:
-                                pc.copy(self.sentence)
+                                pyautogui.hotkey('ctrl', 'a')
+                                pc.copy(str(d).strip("[]'"))
                                 pyautogui.hotkey('ctrl', 'v')
                     self.save_data()
                 else:
@@ -229,7 +235,7 @@ class Bot:
                         elif k == 'closelist':
                             self.closeList = v
                         else:
-                            logging.info("Config corupted key {0}".format(k))
+                            print("Config corupted key {0}".format(k))
                 elif section == 'region':
                     for k, v in self.config.items(section):
                         v = json.loads(v)
@@ -242,7 +248,7 @@ class Bot:
                         elif k == 'check_wallet_name':
                             self.check_wallet_name = v
                         else:
-                            logging.info("Corupted config file !")
+                            print("Corupted config file !")
         else:
             return False
 
@@ -262,33 +268,38 @@ class Bot:
         f.close()
 
     def resetWallet(self):
-        logging.info("Hij reset de wallet")
+        print("Hij reset de wallet")
         time.sleep(self.t2+3)
         if self.pin and self.g.checkPin() < self.it1:
             self.enterPin()
         for cor in self.startList:
             if self.exiting:
-                break
+                os.close()
             if self.running:
-                if self.g.checkCrashed(self.it) and self.g.checkBlack(self.it):
+                if not self.g.checkCrashed(self.it2+8000) or not self.g.checkBlack(self.it1):
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                         if self.g.checkCoins() != 0:
-                            logging.info("Hij heeft buit !")
+                            print("Hij heeft buit !")
                             winsound.Beep(1200, 500)
-                            self.walletname = self.g.checkwalletName()
-                            self.walletamount = self.g.checkCoins()
-                            if self.dataType == "mysql":
-                                woordenID = ''.join(map(str, self.db.get_word_id(self.sentence)))
-                                zinnenID = ''.join(map(str, self.db.get_sent_id(self.sentence)))
-                                self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
-                            else:
-                                self.savewallet()
+                        self.walletname = self.g.checkwalletName()
+                        self.walletamount = self.g.checkCoins()
+                        if self.dataType == "mysql":
+                            print(self.db.get_word_id(self.sentence))
+                            print(self.sentence)
+                            woordenID = ''.join(map(str, self.db.get_word_id(self.sentence))).strip('(,)')
+                            zinnenID = ''.join(map(str, self.db.get_sent_id(self.sentence)))
+                            print(woordenID)
+                            print(zinnenID)
+                            self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
+                        else:
+                            self.savewallet()
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     self.m.mouseAction(self.t1)
                     self.g.checkImage()
                     time.sleep(self.t2)
-
+                else:
+                    self.resetApp()
 
     def countdown(self):
         for i in range(10, 0, -1):
@@ -297,46 +308,55 @@ class Bot:
 
     def closeApp(self):
         time.sleep(self.t2)
-        logging.info("CLosing app")
+        print("CLosing app")
         for cor in self.closeList:
                 if self.exiting:
-                    sys.exit()
+                    os.close()
                 if self.running:
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     self.m.mouseAction(self.t1)
 
     def startApp(self):
-        logging.info("starting app")
-        self.m.x = self.appList[0]
-        self.m.y = self.appList[1]
+        print("starting app")
+        time.sleep(self.t2)
+        if self.g.checkBluestacks() < self.it1:
+            self.m.x = self.appList[0][0]
+            self.m.y = self.appList[0][1]
+            self.m.mouseAction(self.t2)
+
+        self.m.x = self.appList[1][0]
+        self.m.y = self.appList[1][1]
         self.m.mouseAction(self.t1)
         time.sleep(self.t2)
         if self.newphone:
             self.initPhone()
         else:
-            time.sleep(3)
-        if self.g.checkPin() < self.it:
+            time.sleep(self.t2)
+        if self.g.checkPin() < self.it2:
             self.enterPin()
-            time.sleep(3)
-        if self.g.checkPin() < self.it:
+            time.sleep(self.t2)
+        if self.g.checkPin() < self.it2:
             self.enterPin()
         for cor in self.startList:
             time.sleep(self.t2)
             if self.exiting:
-                sys.exit()
+                os.close()
             if self.running:
-                self.m.x = cor[0]
-                self.m.y = cor[1]
-                self.m.mouseAction(self.t1)
-                if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[1]),
-                                    True):
-                    time.sleep(self.t2)
+                if not self.g.checkCrashed(self.it2+8000) or not self.g.checkBlack(self.it1):
+                    self.m.x = cor[0]
+                    self.m.y = cor[1]
+                    self.m.mouseAction(self.t1)
+                    if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[1]),
+                                        True):
+                        time.sleep(self.t2)
 
 
     def enterPin(self):
         for p in self.pin:
-            if self.running and not self.exiting:
+            if self.exiting:
+                os.close()
+            if self.running:
                 i = int(p)
                 self.m.x = self.pincodeList[i][0]
                 self.m.y = self.pincodeList[i][1]
@@ -344,10 +364,10 @@ class Bot:
                 time.sleep(self.t1)
 
     def initPhone(self):
-        logging.info("De telefoon nu opnieuw instellen")
+        print("De telefoon nu opnieuw instellen")
         for cor in self.freshList:
             if self.exiting:
-                sys.exit()
+                os.close()
             if self.running:
                 self.m.x = cor[0]
                 self.m.y = cor[1]
@@ -361,25 +381,25 @@ class Bot:
         time.sleep(self.t2)
         for i, cor in enumerate(self.notsoFreshList):
             if self.exiting:
-                sys.exit()
+                os.close()
             if self.running:
                 self.m.x = cor[0]
                 self.m.y = cor[1]
                 self.m.mouseAction(self.t1)
-                time.sleep(self.t2)
+                time.sleep(self.t2+2)
                 if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[1]),
                                     True):
                     pc.copy(self.defaultWallet.strip(',()'))
                     pyautogui.hotkey('ctrl', 'a')
-                    time.sleep(self.t2)
+                    time.sleep(self.t2+4)
                     pyautogui.hotkey('ctrl', 'v')
                     self.g.testSchreenshot('img/crashed.png', self.window_region)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                     True):
                     self.g.testSchreenshot('img/crashed2.png', self.window_region)
-                    time.sleep(3)
+                    time.sleep(self.t2+5)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[4]),
                                       True):
-                    time.sleep(3)
+                    time.sleep(self.t2+7)
 
 
