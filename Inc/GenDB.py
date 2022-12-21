@@ -19,9 +19,6 @@ class GenDB:
     tables = {}
 
     def __init__(self, host, user, password, database, port, excelfile, resume):
-        format = "%(asctime)s: %(message)s"
-        logging.basicConfig(format=format, level=print,
-                            datefmt="%H:%M:%S")
         print("hij start %s", self.database)
         self.host = host
         self.user = user
@@ -32,7 +29,7 @@ class GenDB:
         self.resume = resume
         self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password, port=self.port)
         self.cursor = self.mysql.cursor(buffered=True)
-        if self.resume:
+        if not self.resume:
             self.create_tables()
             self.fetch_woorder(self.excelfile)
             self.create_woorden(self.woorden)
@@ -92,12 +89,18 @@ class GenDB:
     def fetch_woorder(self, excelfile):
         woorden = pd.read_excel(excelfile, usecols="Q:AB").values.tolist()
         for w in woorden:
-            self.woorden.append([str(r) for r in w])
+            self.woorden.append(w)
+
+    def convert_wordlist(self, woorden):
+        self.woorden = list()
+        for w in woorden:
+            for woord in w:
+                self.woorden.append(woord)
 
     def create_woorden(self, woorden):
         print("Hij is met de woorden bezig")
         sql = "INSERT INTO woorden(woord1, woord2, woord3, woord4, woord5, woord6, woord7, woord8, woord9, woord10, woord11, woord12) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
-        self.cursor.executemany(sql, woorden)
+        self.cursor.executemany(sql, self.woorden)
         try:
             self.mysql.commit()
         except self.mysql.errors.InternalError as e:
@@ -109,31 +112,33 @@ class GenDB:
         self.cursor.execute("USE {}".format(self.database))
         sql = "INSERT INTO zinnen(data) VALUES(%s)"
         check_sql = "SELECT data FROM zinnen WHERE data = %s LIMIT 1"
-        for i in combinations(woorden, 12):
-            for x in i:
-                self.cursor.execute(check_sql, (' '.join(x),))
-                check_val = str(self.cursor.fetchone())
-                if check_val:
-                    if ' '.join(check_val,) != ' '.join(x,):
-                        self.cursor.execute(sql, (' '.join(x),))
-                    else:
-                        print("Hallo hij heeft 2 keer de zelfde {0}".format(check_val))
-                else:
-                    print("Hij heeft niks gevonden {0}".format(check_val))
-            try:
-                self.mysql.commit()
-            except self.mysql.errors.InternalError as e:
-                print("Error: {0}".format(e))
+        self.convert_wordlist(woorden)
+        for x in combinations(self.woorden, 12):
+            self.cursor.execute(check_sql, [' '.join(map(str, x))])
+            check_val = self.cursor.fetchone()
+            if check_val:
+                check_val = str(check_val)
+                check_val = check_val.strip("(',)")
+                if check_val == ' '.join(map(str, x)):
+                    self.cursor.execute(sql, [' '.join(map(str, x))])
+            else:
+                self.cursor.execute(sql, [' '.join(map(str, x))])
+
+        try:
+            self.mysql.commit()
+        except self.mysql.errors.InternalError as e:
+            print("Error: {0}".format(e))
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")
     parser.add_argument('-H', '--host', required=True, type=str, help='Host van je MYSQL database')
     parser.add_argument('-u', '--user', required=True, type=str, help='Gebruikersnaam van je MYSQL database')
+    parser.add_argument('-P', '--port', required=True, type=str, help='De poort van je MYSQL database ')
     parser.add_argument('-p', '--password', required=True, type=str, help='Wachtwoord van je MYSQL database ')
     parser.add_argument('-db', '--database', required=True, type=str, help='Database van je MYSQL database')
     parser.add_argument('-ef', '--excelfile', required=True, type=str, help="Pad naar je excel bestand")
     parser.add_argument('-r', '--resume', required=False, action='store_true', help='Hervatten van database vullen')
     args = parser.parse_args()
-    GenDB(args.host, args.user, args.password, args.database, args.excelfile, args.resume)
+    GenDB(args.host, args.user, args.password, args.database, args.port, args.excelfile, args.resume)
 
 

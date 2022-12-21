@@ -5,7 +5,7 @@ import configparser
 import numpy as np
 import pytesseract
 import math
-import logging
+import cv2
 import mss
 
 from Inc import Bot
@@ -84,6 +84,23 @@ class Graphics:
         else:
             return False
 
+    def checkState(self):
+        with mss.mss() as sct:
+           imcomp = np.array(sct.grab(self.window_region))
+        self.testSchreenshot('teststate.png', self.window_region)
+        data = self.detectText(imcomp)
+        if "Import Multi-Coin Wallet" in data or "Importing wallet" in data:
+            return True
+        else:
+            return False
+
+    def detectText(self, img):
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        img = 255 - cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
+        img = cv2.GaussianBlur(img, (3, 3), 0)
+        data = pytesseract.image_to_string(img, lang='eng', config='--psm 6')
+        return data
+
     def checkBlack(self, it):
         with mss.mss() as sct:
             im = sct.grab(self.window_region)
@@ -97,7 +114,7 @@ class Graphics:
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.error_region))
             self.testSchreenshot('check_error.png', self.error_region)
-        data = pytesseract.image_to_string(imcomp, config="--psm 6")
+        data = self.detectText(imcomp)
         return data
 
     def checkCoins(self):

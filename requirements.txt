@@ -11,3 +11,4 @@ openpyxl
 xlrd
 mss
 Pillow
+opencv-python

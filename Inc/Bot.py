@@ -78,7 +78,7 @@ class Bot:
         if ft:
             self.setup = SetupWizard.SetupWizard(configfile, newphone)
         if gendb:
-            thread = threading.Thread(target=GenDB.GenDB, args=(host, user, password, database, port, filename, self.newphone))
+            thread = threading.Thread(target=GenDB.GenDB, args=(host, user, password, database, port, filename, not self.newphone))
             thread.daemon = True
             thread.start()
             time.sleep(self.t2)
@@ -133,14 +133,15 @@ class Bot:
     def mainLoop(self, i=False, d=False):
         for cor in self.corList:
             if self.exiting:
-                os.close()
+                sys.exit()
             if self.l:
                 if self.i >= self.l:
-                    os.close()
+                    sys.exit()
             if self.running:
-                if not self.g.checkCrashed(self.it2) or not self.g.checkBlack(self.it1):
-                    self.sentence = str(self.db.get_data_row(self.i))
-                    self.sentence = str(self.sentence).strip(",()'")
+                print(self.g.checkState())
+                if not self.g.checkCrashed(self.it2) or not self.g.checkBlack(self.it1) and self.g.checkState():
+                    self.sentence = str(self.db.get_data_row(self.i)).strip("(',)")
+                    print(self.sentence)
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     if not self.secure:
@@ -269,12 +270,12 @@ class Bot:
 
     def resetWallet(self):
         print("Hij reset de wallet")
-        time.sleep(self.t2+3)
+        time.sleep(self.t2+5)
         if self.pin and self.g.checkPin() < self.it1:
             self.enterPin()
         for cor in self.startList:
             if self.exiting:
-                os.close()
+                break
             if self.running:
                 if not self.g.checkCrashed(self.it2+8000) or not self.g.checkBlack(self.it1):
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
@@ -284,13 +285,12 @@ class Bot:
                         self.walletname = self.g.checkwalletName()
                         self.walletamount = self.g.checkCoins()
                         if self.dataType == "mysql":
-                            print(self.db.get_word_id(self.sentence))
-                            print(self.sentence)
-                            woordenID = ''.join(map(str, self.db.get_word_id(self.sentence))).strip('(,)')
-                            zinnenID = ''.join(map(str, self.db.get_sent_id(self.sentence)))
-                            print(woordenID)
-                            print(zinnenID)
-                            self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
+                            if self.db.get_word_id(self.sentence) and self.db.get_sent_id(self.sentence):
+                                woordenID = ' '.join(map(str, self.db.get_word_id(self.sentence))).strip('(,)')
+                                zinnenID = ' '.join(map(str, self.db.get_sent_id(self.sentence)))
+                                self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
+                            else:
+                                print("Sorry maar %s staat niet in de database"%(self.sentence))
                         else:
                             self.savewallet()
                     self.m.x = cor[0]
@@ -310,12 +310,12 @@ class Bot:
         time.sleep(self.t2)
         print("CLosing app")
         for cor in self.closeList:
-                if self.exiting:
-                    os.close()
-                if self.running:
-                    self.m.x = cor[0]
-                    self.m.y = cor[1]
-                    self.m.mouseAction(self.t1)
+            if self.exiting:
+                sys.exit()
+            if self.running:
+                self.m.x = cor[0]
+                self.m.y = cor[1]
+                self.m.mouseAction(self.t1)
 
     def startApp(self):
         print("starting app")
@@ -332,16 +332,16 @@ class Bot:
         if self.newphone:
             self.initPhone()
         else:
-            time.sleep(self.t2)
-        if self.g.checkPin() < self.it2:
+            time.sleep(self.t2+3)
+        if self.g.checkPin() < (self.it2 - 8000):
             self.enterPin()
-            time.sleep(self.t2)
-        if self.g.checkPin() < self.it2:
+            time.sleep(self.t2+3)
+        if self.g.checkPin() < (self.it2 - 8000):
             self.enterPin()
         for cor in self.startList:
             time.sleep(self.t2)
             if self.exiting:
-                os.close()
+                sys.exit()
             if self.running:
                 if not self.g.checkCrashed(self.it2+8000) or not self.g.checkBlack(self.it1):
                     self.m.x = cor[0]
@@ -355,7 +355,7 @@ class Bot:
     def enterPin(self):
         for p in self.pin:
             if self.exiting:
-                os.close()
+                sys.exit()
             if self.running:
                 i = int(p)
                 self.m.x = self.pincodeList[i][0]
@@ -367,13 +367,13 @@ class Bot:
         print("De telefoon nu opnieuw instellen")
         for cor in self.freshList:
             if self.exiting:
-                os.close()
+                sys.exit()
             if self.running:
                 self.m.x = cor[0]
                 self.m.y = cor[1]
                 time.sleep(self.t2)
                 self.m.mouseAction(self.t1)
-        time.sleep(self.t2)
+        time.sleep(self.t2+3)
         self.g.testSchreenshot('img/pin.png', self.window_region)
         self.enterPin()
         time.sleep(self.t2)
@@ -381,7 +381,7 @@ class Bot:
         time.sleep(self.t2)
         for i, cor in enumerate(self.notsoFreshList):
             if self.exiting:
-                os.close()
+                sys.exit()
             if self.running:
                 self.m.x = cor[0]
                 self.m.y = cor[1]
