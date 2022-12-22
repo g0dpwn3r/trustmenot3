@@ -1,4 +1,5 @@
 import argparse
+import collections
 import mysql.connector
 import time
 import logging
@@ -121,15 +122,24 @@ class GenDB:
 
     def convert_wordlist(self, woorden):
         self.woorden = list()
-        for w in woorden:
-            for woord in w:
-                self.woorden.append(woord)
+        if self.length24:
+            temp = collections.deque(maxlen=24)
+            for w in woorden:
+                for woord in w:
+                    if type(woord) == str:
+                        temp.append(woord)
+                self.woorden.append(list(temp))
+            self.woorden.pop(0)
+        else:
+            for w in woorden:
+                for woord in w:
+                    self.woorden.append(woord)
 
     def create_woorden(self, woorden):
         print("Hij is met de woorden bezig")
         if self.length24:
-            self.convert_wordlist_24(woorden)
-            sql = "INSERT INTO woorden(woord1, woord2, woord3, woord4, woord5, woord6, woord7, woord8, woord9, woord10, woord11, woord12, woord13, woord14, woord15, woord16, woord17, woord18, woord19, woord20, woord21, woord22, woord23, woord24) " \
+            self.convert_wordlist(woorden)
+            sql = "INSERT INTO l_woorden(woord1, woord2, woord3, woord4, woord5, woord6, woord7, woord8, woord9, woord10, woord11, woord12, woord13, woord14, woord15, woord16, woord17, woord18, woord19, woord20, woord21, woord22, woord23, woord24) " \
                   "VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
             self.cursor.executemany(sql, self.woorden)
         else:
@@ -141,29 +151,28 @@ class GenDB:
                 print("Error: %s".format(e))
 
     def combi(self, combi, sql, check_sql):
-        for x in combinations(self.woorden, combi):
-            self.cursor.execute(check_sql, [' '.join(map(str, x))])
-            check_val = self.cursor.fetchone()
-            if check_val:
-                check_val = str(check_val)
-                check_val = check_val.strip("(',)")
-                if check_val == ' '.join(map(str, x)):
+        for y in combinations(self.woorden, combi):
+            for x in y:
+                self.cursor.execute(check_sql, [' '.join(map(str, x))])
+                check_val = self.cursor.fetchone()
+                if check_val:
+                    check_val = str(check_val)
+                    check_val = check_val.strip("(',)")
+                    if check_val == ' '.join(map(str, x)):
+                        self.cursor.execute(sql, [' '.join(map(str, x))])
+                else:
                     self.cursor.execute(sql, [' '.join(map(str, x))])
-            else:
-                self.cursor.execute(sql, [' '.join(map(str, x))])
-
 
     def create_zinnen(self, woorden):
         print("Hij is de zinnen aan het creeeren")
         self.cursor.execute("USE {}".format(self.database))
-        self.convert_wordlist(woorden)
+        #self.convert_wordlist(woorden)
+        sql = "INSERT INTO zinnen(data) VALUES(%s)"
+        check_sql = "SELECT data FROM zinnen WHERE data = %s LIMIT 1"
         if self.length24:
-            sql = "INSERT INTO l_zinnen(data) VALUES(%s)"
-            check_sql = "SELECT data FROM l_zinnen WHERE data = %s LIMIT 1"
+            self.convert_wordlist(woorden)
             self.combi(24, sql, check_sql)
         else:
-            sql = "INSERT INTO zinnen(data) VALUES(%s)"
-            check_sql = "SELECT data FROM zinnen WHERE data = %s LIMIT 1"
             self.combi(12, sql, check_sql)
         try:
             self.mysql.commit()
