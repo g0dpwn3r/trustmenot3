@@ -49,23 +49,36 @@ class Graphics:
     def checkImage(self):
         with mss.mss() as sct:
             self.im = np.array(sct.grab(self.window_region))
+            self.testSchreenshot('check_image.png', self.window_region)
 
-    def compareImage(self):
+    def compareImage(self, it):
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.window_region))
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
-        print("De tresholdwaarde 1 is {} (compareImage)".format(err))
-        return err
+        print("De tresholdwaarde voor compare is {} (compareImage)".format(err))
+        data = self.detectText(imcomp)
+        print("Importing wallet" not in data)
+        if "Import Multi-Coin Wallet" not in data:
+            if "Importing wallet" in data:
+                if err > (it - 5000):
+                    return True
+                else:
+                    return False
+        else:
+            return False
 
-    def checkPin(self):
+    def checkPin(self, it):
         pin = np.array(Image.open("img/pin.png").convert("RGBA"))
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.window_region))
         err = np.sum((pin.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(pin.shape[0] * pin.shape[1])
-        print(("De threshold 1 is {} (checkPin)".format(err)))
-        return err
+        print(("De threshold voor waarde is {} (checkPin)".format(err)))
+        if err < it:
+            return True
+        else:
+            return False
 
     def checkCrashed(self, it):
         crashed = np.array(Image.open("img/crashed.png").convert("RGBA"))
@@ -84,6 +97,7 @@ class Graphics:
         else:
             return False
 
+
     def checkState(self):
         with mss.mss() as sct:
            imcomp = np.array(sct.grab(self.window_region))
@@ -101,11 +115,12 @@ class Graphics:
         data = pytesseract.image_to_string(img, lang='eng', config='--psm 6')
         return data
 
-    def checkBlack(self, it):
+    def checkBlack(self):
         with mss.mss() as sct:
             im = sct.grab(self.window_region)
             im = Image.frombytes("RGB", im.size, im.bgra, "raw", "BGRX")
-        if np.mean(im) < it:
+        print("This is the black value %s"%(np.mean(im)))
+        if np.mean(im) < 100:
             return True
         else:
             return False
@@ -133,14 +148,18 @@ class Graphics:
         data = pytesseract.image_to_string(self.im)
         return str(data)
 
-    def checkBluestacks(self):
+    def checkBluestacks(self, it):
         crashed = np.array(Image.open("img/bluestacks_error.png").convert("RGBA"))
         with mss.mss() as sct:
             bluestacks = np.array(sct.grab(self.window_region))
+            self.testSchreenshot('bluestacks.png', self.window_region)
         err = np.sum((crashed.astype("float") - bluestacks.astype("float")) ** 2)
         err /= float(crashed.shape[0] * crashed.shape[1])
         print("The thresholds are {}  (checkBluestacks)".format(err))
-        return err
+        if err > it and "BlueStacks" not in self.detectText(bluestacks) and "Trust Wallet" not in self.detectText(bluestacks):
+            return True
+        else:
+            return False
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")

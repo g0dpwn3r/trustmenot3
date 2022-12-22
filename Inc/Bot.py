@@ -138,10 +138,8 @@ class Bot:
                 if self.i >= self.l:
                     sys.exit()
             if self.running:
-                print(self.g.checkState())
-                if not self.g.checkCrashed(self.it2) or not self.g.checkBlack(self.it1) and self.g.checkState():
+                if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and self.g.checkState() and not self.g.checkPin(self.t2):
                     self.sentence = str(self.db.get_data_row(self.i)).strip("(',)")
-                    print(self.sentence)
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     if not self.secure:
@@ -165,7 +163,7 @@ class Bot:
                         if "Error:" in self.g.checkError() or "Invalid mnemonic phrase" in self.g.checkError():
                             self.m.y = self.okError
                         if not "Error importing keystore" in self.g.checkError():
-                            if self.g.compareImage() > (self.it2 - 5000):
+                            if self.g.compareImage(self.it2):
                                 self.resetWallet()
                                 time.sleep(self.t2)
                                 self.g.checkImage()
@@ -271,13 +269,13 @@ class Bot:
     def resetWallet(self):
         print("Hij reset de wallet")
         time.sleep(self.t2+5)
-        if self.pin and self.g.checkPin() < self.it1:
+        if self.pin and self.g.checkPin(self.it1):
             self.enterPin()
         for cor in self.startList:
             if self.exiting:
                 break
             if self.running:
-                if not self.g.checkCrashed(self.it2+8000) or not self.g.checkBlack(self.it1):
+                if not self.g.checkCrashed(self.it2+8000) or not self.g.checkBlack(self.it1) or not self.g.checkPin(self.it2):
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                         if self.g.checkCoins() != 0:
                             print("Hij heeft buit !")
@@ -316,27 +314,33 @@ class Bot:
                 self.m.x = cor[0]
                 self.m.y = cor[1]
                 self.m.mouseAction(self.t1)
+        time.sleep(self.t2+3)
 
     def startApp(self):
         print("starting app")
         time.sleep(self.t2)
-        if self.g.checkBluestacks() < self.it1:
+        if self.g.checkBluestacks(self.t1):
             self.m.x = self.appList[0][0]
             self.m.y = self.appList[0][1]
             self.m.mouseAction(self.t2)
+        if not self.newphone:
+            self.g.testSchreenshot('pin.png', self.window_region)
+            if self.g.checkPin(self.it1):
+                self.enterPin()
+            else:
+                self.m.x = self.appList[1][0]
+                self.m.y = self.appList[1][1]
+                self.m.mouseAction(self.t1)
 
-        self.m.x = self.appList[1][0]
-        self.m.y = self.appList[1][1]
-        self.m.mouseAction(self.t1)
         time.sleep(self.t2)
         if self.newphone:
             self.initPhone()
         else:
             time.sleep(self.t2+3)
-        if self.g.checkPin() < (self.it2 - 8000):
+        if self.g.checkPin(self.it1):
             self.enterPin()
             time.sleep(self.t2+3)
-        if self.g.checkPin() < (self.it2 - 8000):
+        if self.g.checkPin(self.it1):
             self.enterPin()
         for cor in self.startList:
             time.sleep(self.t2)
@@ -386,7 +390,7 @@ class Bot:
                 self.m.x = cor[0]
                 self.m.y = cor[1]
                 self.m.mouseAction(self.t1)
-                time.sleep(self.t2+2)
+                time.sleep(self.t2+3)
                 if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[1]),
                                     True):
                     pc.copy(self.defaultWallet.strip(',()'))
