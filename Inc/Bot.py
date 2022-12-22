@@ -79,7 +79,7 @@ class Bot:
         if ft:
             self.setup = SetupWizard.SetupWizard(configfile, newphone)
         if gendb:
-            thread = threading.Thread(target=GenDB.GenDB, args=(host, user, password, database, port, filename, not self.newphone))
+            thread = threading.Thread(target=GenDB.GenDB, args=(host, user, password, database, port, filename, not self.newphone, self.length24))
             thread.daemon = True
             thread.start()
             time.sleep(self.t2)
@@ -268,9 +268,12 @@ class Bot:
         f.close()
 
     def printWalletInfo(self):
+        self.db.get_data_count()
         walletInfo = list(self.db.get_wallet_info())
-        print(walletInfo)
-        print("Van alle %d zinnen zijn er %d goed"%(self.db.get_data_count(), len(walletInfo)))
+        if walletInfo:
+            print("Van alle %d zinnen zijn er %d goed"%(self.db.count[0], len(walletInfo)))
+            for w in walletInfo:
+                print('De volgende wallet is gevallen\nID: %d\nNaam: %s\nHoeveelheid geld: %d\nwoordenID: %d\nl_woordenID: %d\nzinnenID: %d'%(w[0], w[1], w[2], w[3], 0, w[4]))
 
     def resetWallet(self):
         print("Hij heeft een wallet gevonden")
@@ -295,6 +298,7 @@ class Bot:
                                 zinnenID = ' '.join(map(str, self.db.get_sent_id(self.sentence)))
                                 self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
                                 print("wallet toegevoegd aan de lijst")
+                                self.printWalletInfo()
                             else:
                                 print("Sorry maar %s staat niet in de database"%(self.sentence))
                         else:
@@ -326,7 +330,6 @@ class Bot:
 
     def startApp(self):
         print("starting app")
-        self.printWalletInfo()
         time.sleep(self.t2)
         if self.g.checkBluestacks(self.it1):
             self.m.x = self.appList[0][0]

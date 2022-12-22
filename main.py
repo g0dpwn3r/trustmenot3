@@ -56,12 +56,14 @@ def main():
                         help="Begin meteen met wachtwoorden cracken !")
     parser.add_argument('-C', '--countdown', required=False, action='store_true',
                         help="Begin programma met aftellen")
+    parser.add_argument('-24', '--length24', required=False, action='store_true',
+                        help='24 woorden in plaats van 12')
     args = parser.parse_args()
     with keyboard.Listener(on_press=on_press) as k:
         Bot.Bot(args.datatype, args.host, args.user, args.password, args.database, args.port, args.savefile, args.excelcol,
                     args.timer1, args.timer2, args.excelfile, args.resume, args.walletfile, args.limit,
                     args.resumenumber, args.pin, args.imagetreshold1, args.imagethreshold2, args.configfile, args.firsttime, args.newphone,
-                    args.secure, args.genDB, args.direct, args.countdown
+                    args.secure, args.genDB, args.direct, args.countdown, args.length24
                 )
         k.join()
 
