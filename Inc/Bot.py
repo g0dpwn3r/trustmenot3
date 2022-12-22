@@ -141,6 +141,10 @@ class Bot:
             if self.running:
                 if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and self.g.checkState(self.it2) and not self.g.checkPin(self.t2):
                     self.sentence = str(self.db.get_data_row(self.i)).strip("(',)")
+                    if not self.length24:
+                        self.sentence = self.sentence.split()[:12]
+                        self.sentence = ' '.join(map(str, self.sentence))
+                        print(self.sentence)
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     if not self.secure:
