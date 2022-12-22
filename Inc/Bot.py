@@ -138,7 +138,7 @@ class Bot:
                 if self.i >= self.l:
                     sys.exit()
             if self.running:
-                if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and self.g.checkState() and not self.g.checkPin(self.t2):
+                if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and self.g.checkState(self.it2) and not self.g.checkPin(self.t2):
                     self.sentence = str(self.db.get_data_row(self.i)).strip("(',)")
                     self.m.x = cor[0]
                     self.m.y = cor[1]
@@ -275,7 +275,7 @@ class Bot:
             if self.exiting:
                 break
             if self.running:
-                if not self.g.checkCrashed(self.it2+8000) or not self.g.checkBlack(self.it1) or not self.g.checkPin(self.it2):
+                if not self.g.checkCrashed(self.it2+8000) and not self.g.checkBlack() and not self.g.checkPin(self.it2) and not self.g.checkState(self.it2):
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                         if self.g.checkCoins() != 0:
                             print("Hij heeft buit !")
@@ -347,7 +347,7 @@ class Bot:
             if self.exiting:
                 sys.exit()
             if self.running:
-                if not self.g.checkCrashed(self.it2+8000) or not self.g.checkBlack(self.it1):
+                if not self.g.checkCrashed(self.it2+8000) and not self.g.checkBlack() and not self.g.checkState(self.it2):
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     self.m.mouseAction(self.t1)
@@ -361,11 +361,12 @@ class Bot:
             if self.exiting:
                 sys.exit()
             if self.running:
-                i = int(p)
-                self.m.x = self.pincodeList[i][0]
-                self.m.y = self.pincodeList[i][1]
-                self.m.mouseAction(self.t1)
-                time.sleep(self.t1)
+                if not self.g.checkState(self.it2):
+                    i = int(p)
+                    self.m.x = self.pincodeList[i][0]
+                    self.m.y = self.pincodeList[i][1]
+                    self.m.mouseAction(self.t1)
+                    time.sleep(self.t1)
 
     def initPhone(self):
         print("De telefoon nu opnieuw instellen")
@@ -373,10 +374,11 @@ class Bot:
             if self.exiting:
                 sys.exit()
             if self.running:
-                self.m.x = cor[0]
-                self.m.y = cor[1]
-                time.sleep(self.t2)
-                self.m.mouseAction(self.t1)
+                if not self.g.checkState(self.it2):
+                    self.m.x = cor[0]
+                    self.m.y = cor[1]
+                    time.sleep(self.t2)
+                    self.m.mouseAction(self.t1)
         time.sleep(self.t2+3)
         self.g.testSchreenshot('img/pin.png', self.window_region)
         self.enterPin()
@@ -387,23 +389,24 @@ class Bot:
             if self.exiting:
                 sys.exit()
             if self.running:
-                self.m.x = cor[0]
-                self.m.y = cor[1]
-                self.m.mouseAction(self.t1)
-                time.sleep(self.t2+3)
-                if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[1]),
-                                    True):
-                    pc.copy(self.defaultWallet.strip(',()'))
-                    pyautogui.hotkey('ctrl', 'a')
-                    time.sleep(self.t2+4)
-                    pyautogui.hotkey('ctrl', 'v')
-                    self.g.testSchreenshot('img/crashed.png', self.window_region)
-                elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
-                                    True):
-                    self.g.testSchreenshot('img/crashed2.png', self.window_region)
-                    time.sleep(self.t2+5)
-                elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[4]),
-                                      True):
-                    time.sleep(self.t2+7)
+                if not self.g.checkState(self.it2):
+                    self.m.x = cor[0]
+                    self.m.y = cor[1]
+                    self.m.mouseAction(self.t1)
+                    time.sleep(self.t2+3)
+                    if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[1]),
+                                        True):
+                        pc.copy(self.defaultWallet.strip(',()'))
+                        pyautogui.hotkey('ctrl', 'a')
+                        time.sleep(self.t2+4)
+                        pyautogui.hotkey('ctrl', 'v')
+                        self.g.testSchreenshot('img/crashed.png', self.window_region)
+                    elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
+                                        True):
+                        self.g.testSchreenshot('img/crashed2.png', self.window_region)
+                        time.sleep(self.t2+5)
+                    elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[4]),
+                                          True):
+                        time.sleep(self.t2+7)
 
 

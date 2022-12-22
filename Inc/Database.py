@@ -23,7 +23,6 @@ class Database:
 
     def get_data_row(self, id):
         self.cursor.execute("SELECT data FROM zinnen WHERE zinnenID = %s LIMIT 1", (str(id),))
-        print("The data row fetched has ID of %s"%(id))
         return self.cursor.fetchone()
 
     def get_word_id(self, data):
