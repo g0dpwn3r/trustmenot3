@@ -42,9 +42,13 @@ class Database:
         self.cursor.execute("INSERT INTO wallets (walletName, walletAmount, woordenID, zinnenID) VALUE(%s, %s, %s, %s)", (walletName, walletAmount, woordenID, zinnenID))
         self.mysql.commit()
 
-    def get_data_count(self):  
+    def get_data_count(self):
         self.cursor.execute("SELECT COUNT(zinnenID) FROM zinnen")
         self.count = self.cursor.fetchone()
+
+    def get_wallet_info(self):
+        self.cursor.execute("SELECT * FROM wallets")
+        return self.cursor.fetchall()
 
     def __del__(self):
         self.cursor.close()

@@ -65,7 +65,7 @@ class Bot:
     def __init__(self, dataType, host,
                  user, password, database, port, saveFile, collum, t1, t2, filename, res, walletfile,
                  limit, resumenumber, pin, it1, it2, configfile, ft, newphone, secure, gendb, direct,
-                 countdown):
+                 countdown, length24):
         self.dataType = dataType
         self.saveFile = saveFile
         self.res = res
@@ -74,6 +74,7 @@ class Bot:
         self.t2 = t2
         self.m = Mouse.Mouse()
         self.newphone = newphone
+        self.length24 = length24
         self.pin = list(pin)
         if ft:
             self.setup = SetupWizard.SetupWizard(configfile, newphone)
@@ -266,8 +267,13 @@ class Bot:
             f.write(self.walletname)
         f.close()
 
+    def printWalletInfo(self):
+        walletInfo = list(self.db.get_wallet_info())
+        print(walletInfo)
+        print("Van alle %d zinnen zijn er %d goed"%(self.db.get_data_count(), len(walletInfo)))
+
     def resetWallet(self):
-        print("Hij reset de wallet")
+        print("Hij heeft een wallet gevonden")
         time.sleep(self.t2+5)
         if self.pin and self.g.checkPin(self.it1):
             self.enterPin()
@@ -280,6 +286,7 @@ class Bot:
                         if self.g.checkCoins() != 0:
                             print("Hij heeft buit !")
                             winsound.Beep(1200, 500)
+                        print("Er zit helaas niks in, volgende keer beter dan maar he !")
                         self.walletname = self.g.checkwalletName()
                         self.walletamount = self.g.checkCoins()
                         if self.dataType == "mysql":
@@ -287,6 +294,7 @@ class Bot:
                                 woordenID = ' '.join(map(str, self.db.get_word_id(self.sentence))).strip('(,)')
                                 zinnenID = ' '.join(map(str, self.db.get_sent_id(self.sentence)))
                                 self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
+                                print("wallet toegevoegd aan de lijst")
                             else:
                                 print("Sorry maar %s staat niet in de database"%(self.sentence))
                         else:
@@ -318,6 +326,7 @@ class Bot:
 
     def startApp(self):
         print("starting app")
+        self.printWalletInfo()
         time.sleep(self.t2)
         if self.g.checkBluestacks(self.it1):
             self.m.x = self.appList[0][0]
