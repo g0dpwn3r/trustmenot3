@@ -319,10 +319,10 @@ class Bot:
     def startApp(self):
         print("starting app")
         time.sleep(self.t2)
-        if self.g.checkBluestacks(self.t1):
+        if self.g.checkBluestacks(self.it1):
             self.m.x = self.appList[0][0]
             self.m.y = self.appList[0][1]
-            self.m.mouseAction(self.t2)
+            self.m.mouseAction(self.t1)
         if not self.newphone:
             self.g.testSchreenshot('pin.png', self.window_region)
             if self.g.checkPin(self.it1):

@@ -155,6 +155,7 @@ class Graphics:
             self.testSchreenshot('bluestacks.png', self.window_region)
         err = np.sum((crashed.astype("float") - bluestacks.astype("float")) ** 2)
         err /= float(crashed.shape[0] * crashed.shape[1])
+        print('The value of error: %s,\n The value of ImageThreshold: %s,\n The if statement is %r'%(err, it, err > it and "BlueStacks" not in self.detectText(bluestacks) and "Trust Wallet" not in self.detectText(bluestacks)))
         if err > it and "BlueStacks" not in self.detectText(bluestacks) and "Trust Wallet" not in self.detectText(bluestacks):
             return True
         else:
