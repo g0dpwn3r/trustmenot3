@@ -39,9 +39,7 @@ class GenDB:
         self.create_zinnen(self.woorden)
 
     def create_tables(self):
-        prompt = input("The whole database is gonna be Destroyed do you wish to continue [Y/n]\n")
-        if prompt in ['y', 'Y']:
-            self.cursor.execute("DROP DATABASE {};".format(self.database))
+        self.cursor.execute("DROP DATABASE {};".format(self.database))
         self.cursor.execute("CREATE DATABASE IF NOT EXISTS {};".format(self.database))
         self.cursor.execute("USE {};".format(self.database))
         print("Hij doet het %s", self.database)
@@ -63,7 +61,7 @@ class GenDB:
                             )
 
         self.tables['l_woorden'] = ("CREATE TABLE IF NOT EXISTS l_woorden("
-                                  "woordenID int AUTO_INCREMENT PRIMARY KEY,"
+                                  "l_woordenID int AUTO_INCREMENT PRIMARY KEY,"
                                   "woord1 varchar(255),"
                                   "woord2 varchar(255),"
                                   "woord3 varchar(255),"
@@ -96,15 +94,23 @@ class GenDB:
                     "data text"
                     ") ENGINE = MyISAM;")
 
+        self.tables['l_zinnen'] = ("CREATE TABLE IF NOT EXISTS l_zinnen("
+                                 "l_zinnenID int AUTO_INCREMENT PRIMARY KEY,"
+                                 "data text"
+                                 ") ENGINE = MyISAM;")
+
         self.tables['wallets'] = ("CREATE TABLE IF NOT EXISTS wallets("
                     "walletID int AUTO_INCREMENT PRIMARY KEY,"
                     "walletName varchar(50),"
                     "walletAmount decimal(4,2),"
                     "woordenID int,"
+                    "l_woordenID int,"
                     "zinnenID int,"
                     "l_zinnenID int,"
                     "CONSTRAINT FK_woorden FOREIGN KEY (woordenID)"
                     "REFERENCES woorden(woordenID),"
+                    "CONSTRAINT FK_l_woorden FOREIGN KEY (l_woordenID)"
+                    "REFERENCES l_woorden(woordenID),"
                     "CONSTRAINT FK_zinnen FOREIGN KEY (zinnenID)"
                     "REFERENCES zinnen(zinnenID),"
                     "CONSTRAINT FK_l_zinnen FOREIGN KEY (l_zinnenID)"
@@ -166,18 +172,21 @@ class GenDB:
     def create_zinnen(self, woorden):
         print("Hij is de zinnen aan het creeeren")
         self.cursor.execute("USE {}".format(self.database))
-        #self.convert_wordlist(woorden)
-        sql = "INSERT INTO zinnen(data) VALUES(%s)"
-        check_sql = "SELECT data FROM zinnen WHERE data = %s LIMIT 1"
         if self.length24:
+            sql = "INSERT INTO l_zinnen(data) VALUES(%s)"
+            check_sql = "SELECT data FROM l_zinnen WHERE data = %s LIMIT 1"
             self.convert_wordlist(woorden)
             self.combi(24, sql, check_sql)
         else:
+            sql = "INSERT INTO zinnen(data) VALUES(%s)"
+            check_sql = "SELECT data FROM  zinnen WHERE data = %s LIMIT 1"
             self.combi(12, sql, check_sql)
         try:
             self.mysql.commit()
         except self.mysql.errors.InternalError as e:
             print("Error: {0}".format(e))
+
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")
