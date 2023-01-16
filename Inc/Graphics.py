@@ -54,9 +54,9 @@ class Graphics:
             imcomp = np.array(sct.grab(self.window_region))
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
-        #print("De tresholdwaarde voor compare is {} (compareImage)".format(err))
+        print("De tresholdwaarde voor compare is {} (compareImage)".format(err))
         data = self.detectText(imcomp)
-        #print("Importing wallet" not in data)
+        print("Importing wallet" not in data)
         if "Import Multi-Coin Wallet" not in data:
             if "Importing wallet" in data:
                 if err > (it - 5000):
@@ -89,7 +89,7 @@ class Graphics:
         err1 /= float(crashed.shape[0] * crashed.shape[1])
         err2 = np.sum((crashed2.astype("float") - imcomp.astype("float")) ** 2)
         err2 /= float(crashed2.shape[0] * crashed2.shape[1])
-        #print("The thresholds are {} {} (checkCrashed)".format(err1, err2))
+        print("The thresholds are {} {} (checkCrashed)".format(err1, err2))
         if err1 > it or err2 > it:
             return True
         else:

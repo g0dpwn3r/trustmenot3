@@ -4,6 +4,7 @@ import sys
 import argparse
 import time
 
+import numpy
 import pyautogui
 from pynput import mouse
 from pynput import keyboard
@@ -23,6 +24,7 @@ class SetupWizard:
     okList = []
     pasteList = []
     closeList = []
+
     window_region = ()
     error_region = ()
     check_coins = ()
@@ -34,6 +36,7 @@ class SetupWizard:
     max = 1
     i = 1
     okError = 1000
+    portraitMode = 0
 
     def __init__(self, config, fresh):
         if not self.exiting:
@@ -94,15 +97,6 @@ class SetupWizard:
             self.pasteList = self.mainList[0]
             self.okList = self.mainList[2]
             self.okError = self.mainList[2][1] + (self.mainList[2][1]/100)*5
-            self.config = configparser.ConfigParser()
-            if not fresh:
-                self.configDict = {'mainList': self.mainList, 'startList': self.startList,
-                                   'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList,
-                                   'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList, 'okError': self.okError}
-            else:
-                self.configDict = {'mainList': self.mainList, 'startList': self.startList,
-                                   'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList, 'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList, 'freshList': self.freshList, 'notsoFreshList': self.notsoFreshList, 'okError': self.okError}
-            self.config['cord'] = self.configDict
             print("Selecteer de linker boven hoek en de rechter onderhoek van het volgende")
             print("Selecteer het venster")
             self.max = 2
@@ -110,6 +104,7 @@ class SetupWizard:
             self.setup()
             self.window_region = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
             print(type(self.window_region ))
+            self.portraitMode = [(self.closeList[0][0] - (self.closeList[0][0] / 100 * 45)), (self.closeList[1][0] - (self.closeList[1   ][0] / 100 * 45))]
             print("Selecteer de error boodschap")
             self.max = 2
             self.key_confirm()
@@ -125,6 +120,19 @@ class SetupWizard:
             self.key_confirm()
             self.setup()
             self.check_wallet_name = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
+            self.config = configparser.ConfigParser()
+            if not fresh:
+                self.configDict = {'mainList': self.mainList, 'startList': self.startList,
+                                   'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList,
+                                   'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList,
+                                   'okError': self.okError, 'portraitMode': self.portraitMode}
+            else:
+                self.configDict = {'mainList': self.mainList, 'startList': self.startList,
+                                   'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList,
+                                   'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList,
+                                   'freshList': self.freshList, 'notsoFreshList': self.notsoFreshList,
+                                   'okError': self.okError, 'portraitMode': self.portraitMode}
+            self.config['cord'] = self.configDict
             self.config['region'] = {'window_region': self.window_region, 'error_region': self.error_region, 'check_coins': self.check_coins, 'check_wallet_name': self.check_wallet_name}
             with open(config, 'w') as configfile:
                 self.config.write(configfile)

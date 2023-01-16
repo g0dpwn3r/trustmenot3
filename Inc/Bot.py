@@ -57,6 +57,7 @@ class Bot:
     t1 = 0.2
     t2 = 1.5
     okError = 1104.6
+    portraitMode = 0
     it = 55000
     t = 0
 
@@ -131,7 +132,7 @@ class Bot:
         else:
             print("Geen geldig data type")
 
-    def mainLoop(self, i=False, d=False):
+    def mainLoop(self, i=False , d=False):
         for cor in self.corList:
             if self.exiting:
                 sys.exit()
@@ -167,7 +168,7 @@ class Bot:
                         if "Error:" in self.g.checkError() or "Invalid mnemonic phrase" in self.g.checkError():
                             self.m.y = self.okError
                         if not "Error importing keystore" in self.g.checkError():
-                            if self.g.compareImage(self.it2):
+                            if self.g.compareImage(self.it2-2000):
                                 self.resetWallet()
                                 time.sleep(self.t2)
                                 self.g.checkImage()
@@ -235,6 +236,8 @@ class Bot:
                             self.notsoFreshList = v
                         elif k == 'okerror':
                             self.okError = v
+                        elif k == 'portraitmode':
+                            self.portraitMode = v
                         elif k == 'closelist':
                             self.closeList = v
                         else:
@@ -287,7 +290,8 @@ class Bot:
             if self.exiting:
                 break
             if self.running:
-                if not self.g.checkCrashed(self.it2+8000) and not self.g.checkBlack() and not self.g.checkPin(self.it2) and not self.g.checkState(self.it2):
+                print("Checkbalck = %s, CheckPin = %s, checkstate = %s"%(self.g.checkBlack(), self.g.checkPin(self.it2), self.g.checkState(self.it2)))
+                if not self.g.checkBlack() and not self.g.checkPin(self.it2) and not self.g.checkState(self.it2):
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                         if self.g.checkCoins() != 0:
                             print("Hij heeft buit !")
@@ -330,13 +334,18 @@ class Bot:
     def closeApp(self):
         time.sleep(self.t2)
         print("CLosing app")
+        i = 0
         for cor in self.closeList:
             if self.exiting:
                 sys.exit()
             if self.running:
-                self.m.x = cor[0]
+                if self.g.checkPin(self.it1):
+                    self.m.x = self.portraitMode[i]
+                else:
+                    self.m.x = cor[0]
                 self.m.y = cor[1]
                 self.m.mouseAction(self.t1)
+        i += 1
         time.sleep(self.t2+3)
 
     def startApp(self):
@@ -373,7 +382,8 @@ class Bot:
             if self.exiting:
                 sys.exit()
             if self.running:
-                if not self.g.checkCrashed(self.it2+8000) and not self.g.checkBlack() and not self.g.checkState(self.it2):
+                treshold = self.it2 + 5000
+                if not self.g.checkCrashed(treshold) and not self.g.checkBlack() and not self.g.checkState(self.it2):
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     self.m.mouseAction(self.t1)
