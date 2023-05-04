@@ -24,19 +24,21 @@ class SetupWizard:
     okList = []
     pasteList = []
     closeList = []
+    homeList = []
 
     window_region = ()
+    window_portrait = ()
     error_region = ()
     check_coins = ()
     check_wallet_name = ()
     running = False
     exiting = False
-    defaultWallet = "any season waste lock tape nasty flight immense nest unable pulp issue"
+    defaultWallet = "soon salon replace pelican recipe ritual float vintage satisfy organ swallow square"
     configDict = {'mainList': [], 'startList': [], 'appList': [], 'pincodeList': [], 'cashList': [], 'okList': [], 'pasteList': [], 'freshList': [], 'notsoFreshList': [], 'closeList': [], 'okError': 0}
     max = 1
     i = 1
     okError = 1000
-    portraitMode = 0
+
 
     def __init__(self, config, fresh):
         if not self.exiting:
@@ -65,7 +67,12 @@ class SetupWizard:
                 pc.copy(self.defaultWallet)
                 pyautogui.hotkey('ctrl', 'v')
                 print("Ga verder")
-                self.max = 4
+                self.max = 1
+                self.key_confirm()
+                self.setup()
+                self.notsoFreshList.extend(self.cordinateList)
+                print("Selecteer home en heropen de app")
+                self.max = 1
                 self.key_confirm()
                 self.setup()
                 self.notsoFreshList.extend(self.cordinateList)
@@ -90,10 +97,15 @@ class SetupWizard:
             self.key_confirm()
             self.setup()
             self.closeList = self.cordinateList
+            print("Selecteer de home knop IN PORTRET MODUS")
+            self.max = 2
+            self.key_confirm()
+            self.setup()
+            self.homeList = self.cordinateList
             if not fresh:
                 self.cashList = self.startList[0]
             else:
-                self.cashList = self.notsoFreshList[4]
+                self.cashList = self.notsoFreshList[3]
             self.pasteList = self.mainList[0]
             self.okList = self.mainList[2]
             self.okError = self.mainList[2][1] + (self.mainList[2][1]/100)*5
@@ -103,8 +115,12 @@ class SetupWizard:
             self.key_confirm()
             self.setup()
             self.window_region = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
-            print(type(self.window_region ))
-            self.portraitMode = [(self.closeList[0][0] - (self.closeList[0][0] / 100 * 45)), (self.closeList[1][0] - (self.closeList[1   ][0] / 100 * 45))]
+            print("Selecteer de hoeken van het venster in portret modus ")
+            self.max = 2
+            self.key_confirm()
+            self.setup()
+            self.window_portrait = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0],
+                                  self.cordinateList[1][1]]
             print("Selecteer de error boodschap")
             self.max = 2
             self.key_confirm()
@@ -124,16 +140,16 @@ class SetupWizard:
             if not fresh:
                 self.configDict = {'mainList': self.mainList, 'startList': self.startList,
                                    'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList,
-                                   'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList,
-                                   'okError': self.okError, 'portraitMode': self.portraitMode}
+                                   'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList, 'homeList': self.homeList,
+                                   'okError': self.okError}
             else:
                 self.configDict = {'mainList': self.mainList, 'startList': self.startList,
                                    'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList,
-                                   'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList,
+                                   'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList,  'homeList': self.homeList,
                                    'freshList': self.freshList, 'notsoFreshList': self.notsoFreshList,
-                                   'okError': self.okError, 'portraitMode': self.portraitMode}
+                                   'okError': self.okError}
             self.config['cord'] = self.configDict
-            self.config['region'] = {'window_region': self.window_region, 'error_region': self.error_region, 'check_coins': self.check_coins, 'check_wallet_name': self.check_wallet_name}
+            self.config['region'] = {'window_region': self.window_region, 'window_portrait': self.window_portrait, 'error_region': self.error_region, 'check_coins': self.check_coins, 'check_wallet_name': self.check_wallet_name}
             with open(config, 'w') as configfile:
                 self.config.write(configfile)
             configfile.close()

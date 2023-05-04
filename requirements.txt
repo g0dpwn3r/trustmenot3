@@ -12,3 +12,4 @@ xlrd
 mss
 Pillow
 opencv-python
+pywin32

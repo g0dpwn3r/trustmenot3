@@ -1,5 +1,4 @@
 import json
-import os
 import sys
 import time
 import configparser
@@ -7,7 +6,6 @@ import pyautogui
 import functools
 import threading
 import winsound
-import logging
 
 import pyperclip as pc
 
@@ -31,13 +29,15 @@ class Bot:
     corList = [[1296, 787], [2525, 738], [1605, 1052]]
     startList = [[2031, 1475], [1316, 642], [2534, 509], [1653, 1410], [1218, 613]]
     appList = [2394, 605]
-    closeList = []
+    closeList = [1790, 1159]
+    HomeList = [1790, 1159]
     pincodeList = [[1601, 1154], [1534, 969], [1605, 957], [1693, 957], [1524, 1017], [1626, 1010], [1686, 1016], [1530, 1080], [1629, 1085], [1699, 1077]]
     cashList = [2031, 1475]
     pasteList = [1296, 787]
     okList = [1605, 1052]
     freshList = [[1535, 1416], [702, 1343], [1637, 1444]]
     notsoFreshList = [[1263, 642], [1192, 772], [1453, 1055], [1601, 837], [1904, 483], [1977, 768]]
+    window_portrait = [1429, 125, 2407, 1783]
     window_region = [630, 376, 2646, 1530]
     error_region = [653, 904, 1587, 989]
     check_coins = [1510, 517, 1717, 579]
@@ -52,7 +52,8 @@ class Bot:
     walletfile = ""
     res = ""
     pin = ""
-    defaultWallet = "any season waste lock tape nasty flight immense nest unable pulp issue"
+    defaultWallet = "blame timber lock trip wrist decide erode door nest market barrel unique"
+    defaultWallet2 = "must sweet sell guess bacon phrase nuclear grunt desert midnight arena above"
     i = 1
     t1 = 0.2
     t2 = 1.5
@@ -60,8 +61,6 @@ class Bot:
     portraitMode = 0
     it = 55000
     t = 0
-
-
 
     def __init__(self, dataType, host,
                  user, password, database, port, saveFile, collum, t1, t2, filename, res, walletfile,
@@ -140,7 +139,7 @@ class Bot:
                 if self.i >= self.l:
                     sys.exit()
             if self.running:
-                if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and self.g.checkState(self.it2) and not self.g.checkPin(self.t2):
+                if not self.g.checkCrashed(self.it1, self.it2) or not self.g.checkBlack() or self.g.checkState(self.it2) or not self.g.checkPin(self.it2):
                     if not self.length24:
                         self.sentence = str(self.db.get_data_row(self.i)).strip("(',)")
                     else:
@@ -168,12 +167,14 @@ class Bot:
                         if "Error:" in self.g.checkError() or "Invalid mnemonic phrase" in self.g.checkError():
                             self.m.y = self.okError
                         if not "Error importing keystore" in self.g.checkError():
-                            if self.g.compareImage(self.it2-2000):
-                                self.resetWallet()
+                            if self.g.compareImage(self.it1):
                                 time.sleep(self.t2)
+                                self.resetWallet()
                                 self.g.checkImage()
                                 break
                     self.m.mouseAction(self.t1)
+                    print("ja X: %s Y: %s"%(cor[0], cor[1]))
+
                     if self.secure:
                         if functools.reduce(lambda x, y: x and y,
                                             map(lambda p, q: p == q, cor, self.corList[0]),
@@ -240,6 +241,8 @@ class Bot:
                             self.portraitMode = v
                         elif k == 'closelist':
                             self.closeList = v
+                        elif k == 'homelist':
+                            self.HomeList = v
                         else:
                             print("Config corupted key {0}".format(k))
                 elif section == 'region':
@@ -247,6 +250,8 @@ class Bot:
                         v = json.loads(v)
                         if k == 'window_region':
                             self.window_region = v
+                        elif k == 'window_portrait':
+                            self.window_portrait = v
                         elif k == 'error_region':
                             self.error_region = v
                         elif k == 'check_coins':
@@ -283,27 +288,35 @@ class Bot:
 
     def resetWallet(self):
         print("Hij heeft een wallet gevonden")
+        print(self.sentence)
         time.sleep(self.t2+5)
-        if self.pin and self.g.checkPin(self.it1):
+        if self.pin and self.g.checkPin(self.it2):
             self.enterPin()
         for cor in self.startList:
             if self.exiting:
                 break
             if self.running:
+                print(self.sentence)
                 print("Checkbalck = %s, CheckPin = %s, checkstate = %s"%(self.g.checkBlack(), self.g.checkPin(self.it2), self.g.checkState(self.it2)))
-                if not self.g.checkBlack() and not self.g.checkPin(self.it2) and not self.g.checkState(self.it2):
+                if not self.g.checkBlack() and not self.g.checkPin((self.it2+8000)) and not self.g.checkState((self.it2+8000)):
+                    print(self.sentence)
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                         if self.g.checkCoins() != 0:
                             print("Hij heeft buit !")
                             winsound.Beep(1200, 500)
                         print("Er zit helaas niks in, volgende keer beter dan maar he !")
+                        pyautogui.scroll(50)
                         self.walletname = self.g.checkwalletName()
                         self.walletamount = self.g.checkCoins()
                         if self.dataType == "mysql":
+                            print(self.length24)
                             if not self.length24:
+                                print(self.sentence)
+                                print("Condition is %r"%(self.db.get_word_id(self.sentence) and self.db.get_sent_id(self.sentence)))
                                 if self.db.get_word_id(self.sentence) and self.db.get_sent_id(self.sentence):
                                     woordenID = ' '.join(map(str, self.db.get_word_id(self.sentence))).strip('(,)')
                                     zinnenID = ' '.join(map(str, self.db.get_sent_id(self.sentence)))
+                                    print(woordenID, zinnenID)
                                     self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
                                     print("wallet toegevoegd aan de lijst")
                                     self.printWalletInfo()
@@ -313,6 +326,7 @@ class Bot:
                                 if self.db.get_word_id_24(self.sentence) and self.db.get_sent_id_24(self.sentence):
                                     woordenID = ' '.join(map(str, self.db.get_word_id_24(self.sentence))).strip('(,)')
                                     zinnenID = ' '.join(map(str, self.db.get_sent_id_24(self.sentence)))
+                                    print(woordenID, zinnenID)
                                     self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
                                     print("wallet toegevoegd aan de lijst")
                                     self.printWalletInfo()
@@ -321,6 +335,7 @@ class Bot:
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     self.m.mouseAction(self.t1)
+                    print("ja X: %s Y: %s" % (cor[0], cor[1]))
                     self.g.checkImage()
                     time.sleep(self.t2)
                 else:
@@ -339,7 +354,7 @@ class Bot:
             if self.exiting:
                 sys.exit()
             if self.running:
-                if self.g.checkPin(self.it1):
+                if self.g.checkPin(self.it2):
                     self.m.x = self.portraitMode[i]
                 else:
                     self.m.x = cor[0]
@@ -360,7 +375,7 @@ class Bot:
         self.m.mouseAction(self.t2)
         if not self.newphone:
             self.g.testSchreenshot('pin.png', self.window_region)
-            if self.g.checkPin(self.it1):
+            if self.g.checkPin(self.it2):
                 self.enterPin()
             else:
                 self.m.x = self.appList[1][0]
@@ -372,18 +387,18 @@ class Bot:
             self.initPhone()
         else:
             time.sleep(self.t2+3)
-        if self.g.checkPin(self.it1):
+        if self.g.checkPin(self.it2):
             self.enterPin()
             time.sleep(self.t2+3)
-        if self.g.checkPin(self.it1):
+        if self.g.checkPin(self.it2):
             self.enterPin()
         for cor in self.startList:
             time.sleep(self.t2)
             if self.exiting:
                 sys.exit()
             if self.running:
-                treshold = self.it2 + 5000
-                if not self.g.checkCrashed(treshold) and not self.g.checkBlack() and not self.g.checkState(self.it2):
+                if not self.g.checkCrashed(self.it1, self.it2) and not self.g.checkBlack() and not self.g.checkState(self.it2):
+                    print("X: %s Y: %s"%(cor[0], cor[1]))
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     self.m.mouseAction(self.t1)
@@ -427,8 +442,9 @@ class Bot:
                 self.m.y = cor[1]
                 self.m.mouseAction(self.t1)
                 time.sleep(self.t2+3)
-                if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[1]),
+                if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[0]),
                                     True):
+                    self.m.mouseAction(self.t2)
                     pc.copy(self.defaultWallet.strip(',()'))
                     pyautogui.hotkey('ctrl', 'a')
                     time.sleep(self.t2+4)
@@ -436,10 +452,17 @@ class Bot:
                     self.g.testSchreenshot('img/crashed.png', self.window_region)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                     True):
+                    for homecor in self.HomeList:
+                        self.m.x = homecor[0]
+                        self.m.y = homecor[1]
+                        self.m.mouseAction(self.t1)
+                        time.sleep(self.t2)
                     self.g.testSchreenshot('img/crashed2.png', self.window_region)
                     time.sleep(self.t2+5)
-                elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[4]),
+                elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[3]),
                                       True):
                     time.sleep(self.t2+7)
+                    return False
+
 
 

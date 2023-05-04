@@ -164,7 +164,9 @@ class GenDB:
                 if check_val:
                     check_val = str(check_val)
                     check_val = check_val.strip("(',)")
-                    if check_val == ' '.join(map(str, x)):
+                    val = ' '.join(map(str, x))
+                    val = val.strip("'")
+                    if check_val != val:
                         self.cursor.execute(sql, [' '.join(map(str, x))])
                 else:
                     self.cursor.execute(sql, [' '.join(map(str, x))])
@@ -174,12 +176,12 @@ class GenDB:
         self.cursor.execute("USE {}".format(self.database))
         if self.length24:
             sql = "INSERT INTO l_zinnen(data) VALUES(%s)"
-            check_sql = "SELECT data FROM l_zinnen WHERE data = %s LIMIT 1"
+            check_sql = "SELECT data FROM l_zinnen WHERE data = %s"
             self.convert_wordlist(woorden)
             self.combi(24, sql, check_sql)
         else:
             sql = "INSERT INTO zinnen(data) VALUES(%s)"
-            check_sql = "SELECT data FROM  zinnen WHERE data = %s LIMIT 1"
+            check_sql = "SELECT data FROM  zinnen WHERE data = %s"
             self.combi(12, sql, check_sql)
         try:
             self.mysql.commit()

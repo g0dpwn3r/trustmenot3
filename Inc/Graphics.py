@@ -13,6 +13,7 @@ class Graphics:
     tesseract = None
     fullscreen = ()
     window_region = ()
+    window_portrait = ()
     error_region = ()
     check_coins = ()
     check_wallet_name = ()
@@ -47,19 +48,20 @@ class Graphics:
     def checkImage(self):
         with mss.mss() as sct:
             self.im = np.array(sct.grab(self.window_region))
-            self.testSchreenshot('check_image.png', self.window_region)
+            #self.testSchreenshot('check_image.png', self.window_region)
 
     def compareImage(self, it):
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.window_region))
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
-        print("De tresholdwaarde voor compare is {} (compareImage)".format(err))
+        print("De tresholdwaarde voor compare is {} (compareImage) And threshold is {} And conditions is {}".format(err, (it - 3000), err > (it - 3000)))
         data = self.detectText(imcomp)
-        print("Importing wallet" not in data)
+        print("Import Multi-Coin Wallet" not in data)
+        print("Importing wallet" in data)
         if "Import Multi-Coin Wallet" not in data:
             if "Importing wallet" in data:
-                if err > (it - 5000):
+                if err > (- 3000):
                     return True
                 else:
                     return False
@@ -72,13 +74,17 @@ class Graphics:
             imcomp = np.array(sct.grab(self.window_region))
         err = np.sum((pin.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(pin.shape[0] * pin.shape[1])
-        #print(("De threshold voor waarde is {} (checkPin)".format(err)))
+        print(("De threshold voor waarde is {} (checkPin) (it) {} (condition) {}".format(err, it, (err < it))))
         if err < it:
             return True
         else:
             return False
 
-    def checkCrashed(self, it):
+    def checkPortrait(self, hwnd, extra):
+       rect = win32gui.GetWindowRect(hwnd)
+
+
+    def checkCrashed(self, it, it2):
         crashed = np.array(Image.open("img/crashed.png").convert("RGBA"))
         crashed2 = np.array(Image.open('img/crashed2.png').convert("RGBA"))
 
@@ -89,9 +95,11 @@ class Graphics:
         err1 /= float(crashed.shape[0] * crashed.shape[1])
         err2 = np.sum((crashed2.astype("float") - imcomp.astype("float")) ** 2)
         err2 /= float(crashed2.shape[0] * crashed2.shape[1])
-        print("The thresholds are {} {} (checkCrashed)".format(err1, err2))
-        if err1 > it or err2 > it:
-            return True
+        data = self.detectText(imcomp)
+        print("The thresholds are {} {} (checkCrashed) en de waarde is {}".format(err1, err2, it))
+        if err1 > it and err2 > it2:
+            if "Importing Multi-Coin Wallet" not in data:
+                return True
         else:
             return False
 
@@ -126,7 +134,7 @@ class Graphics:
     def checkError(self):
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.error_region))
-            self.testSchreenshot('check_error.png', self.error_region)
+            ##self.testSchreenshot('check_error.png', self.error_region)
         data = self.detectText(imcomp)
         return data
 
@@ -150,7 +158,7 @@ class Graphics:
         crashed = np.array(Image.open("img/bluestacks_error.png").convert("RGBA"))
         with mss.mss() as sct:
             bluestacks = np.array(sct.grab(self.window_region))
-            self.testSchreenshot('bluestacks.png', self.window_region)
+           #self.testSchreenshot('bluestacks.png', self.window_region)
         err = np.sum((crashed.astype("float") - bluestacks.astype("float")) ** 2)
         err /= float(crashed.shape[0] * crashed.shape[1])
         print('The value of error: %s,\nThe value of ImageThreshold: %s,\nThe if statement is %r'%(err, it, err < it ))

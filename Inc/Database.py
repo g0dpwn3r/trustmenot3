@@ -36,6 +36,7 @@ class Database:
                             "AND woord6 = %s AND woord7 = %s AND woord8 = %s AND woord9 = %s AND woord10 = %s AND woord11 = %s AND woord12 = %s LIMIT 1",
                             (data[0], data[1], data[2], data[3], data[4], data[5], data[6], data[7], data[8], data[9],
                              data[10], data[11]))
+        print(self.cursor.fetchone())
         return self.cursor.fetchone()
 
     def get_word_id_24(self, data):
@@ -51,6 +52,7 @@ class Database:
 
     def get_sent_id(self, data):
         self.cursor.execute("SELECT zinnenID FROM zinnen WHERE data = %s LIMIT 1", (data,))
+        print(data)
         return self.cursor.fetchone()
 
     def get_sent_id_24(self, data):

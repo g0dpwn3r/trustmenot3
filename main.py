@@ -2,9 +2,9 @@
 
 import argparse
 import logging
-from pynput.keyboard import Key
-from pynput import keyboard
 
+from pynput import keyboard
+from pynput.keyboard import Key
 from Inc import Bot
 
 
