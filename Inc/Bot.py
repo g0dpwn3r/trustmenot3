@@ -139,7 +139,7 @@ class Bot:
                 if self.i >= self.l:
                     sys.exit()
             if self.running:
-                if not self.g.checkCrashed(self.it1, self.it2) or not self.g.checkBlack() or self.g.checkState(self.it2) or not self.g.checkPin(self.it2):
+                if not self.g.checkCrashed(self.it1, self.it2) or not self.g.checkBlack() or self.g.checkState(self.it2) or not self.g.checkPin(self.it1):
                     if not self.length24:
                         self.sentence = str(self.db.get_data_row(self.i)).strip("(',)")
                     else:
@@ -164,11 +164,13 @@ class Bot:
                         else:
                             print("Checking passphrase {0} out of {1}".format(i, len(self.xl.data)))
                         self.i += 1
+                        print("Error:" in self.g.checkError())
+                        print("Invalid mnemonic phrase" in self.g.checkError())
                         if "Error:" in self.g.checkError() or "Invalid mnemonic phrase" in self.g.checkError():
                             self.m.y = self.okError
                         if not "Error importing keystore" in self.g.checkError():
                             if self.g.compareImage(self.it1):
-                                time.sleep(self.t2)
+                                time.sleep(self.t1)
                                 self.resetWallet()
                                 self.g.checkImage()
                                 break
@@ -290,15 +292,15 @@ class Bot:
         print("Hij heeft een wallet gevonden")
         print(self.sentence)
         time.sleep(self.t2+5)
-        if self.pin and self.g.checkPin(self.it2):
+        if self.pin and self.g.checkPin(self.it1):
             self.enterPin()
         for cor in self.startList:
             if self.exiting:
                 break
             if self.running:
                 print(self.sentence)
-                print("Checkbalck = %s, CheckPin = %s, checkstate = %s"%(self.g.checkBlack(), self.g.checkPin(self.it2), self.g.checkState(self.it2)))
-                if not self.g.checkBlack() and not self.g.checkPin((self.it2+8000)) and not self.g.checkState((self.it2+8000)):
+                print("Checkbalck = %s, CheckPin = %s, checkstate = %s"%(self.g.checkBlack(), self.g.checkPin(self.it1), self.g.checkState(self.it2)))
+                if not self.g.checkBlack() and not self.g.checkPin((self.it1)) and not self.g.checkState((self.it2+8000)):
                     print(self.sentence)
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                         if self.g.checkCoins() != 0:
@@ -354,7 +356,7 @@ class Bot:
             if self.exiting:
                 sys.exit()
             if self.running:
-                if self.g.checkPin(self.it2):
+                if self.g.checkPin(self.it1):
                     self.m.x = self.portraitMode[i]
                 else:
                     self.m.x = cor[0]
@@ -375,7 +377,7 @@ class Bot:
         self.m.mouseAction(self.t2)
         if not self.newphone:
             self.g.testSchreenshot('pin.png', self.window_region)
-            if self.g.checkPin(self.it2):
+            if self.g.checkPin(self.it1):
                 self.enterPin()
             else:
                 self.m.x = self.appList[1][0]
@@ -387,16 +389,18 @@ class Bot:
             self.initPhone()
         else:
             time.sleep(self.t2+3)
-        if self.g.checkPin(self.it2):
+        if self.g.checkPin(self.it1):
             self.enterPin()
-            time.sleep(self.t2+3)
-        if self.g.checkPin(self.it2):
+        if self.g.checkPin(self.it1):
             self.enterPin()
         for cor in self.startList:
             time.sleep(self.t2)
             if self.exiting:
                 sys.exit()
             if self.running:
+                print(not self.g.checkCrashed(self.it1, self.it2))
+                print(not self.g.checkBlack())
+                print(not self.g.checkState(self.it2))
                 if not self.g.checkCrashed(self.it1, self.it2) and not self.g.checkBlack() and not self.g.checkState(self.it2):
                     print("X: %s Y: %s"%(cor[0], cor[1]))
                     self.m.x = cor[0]
@@ -444,7 +448,8 @@ class Bot:
                 time.sleep(self.t2+3)
                 if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[0]),
                                     True):
-                    self.m.mouseAction(self.t2)
+                    self.m.mouseAction(self.t1)
+                    time.sleep(self.t2)
                     pc.copy(self.defaultWallet.strip(',()'))
                     pyautogui.hotkey('ctrl', 'a')
                     time.sleep(self.t2+4)
@@ -452,15 +457,19 @@ class Bot:
                     self.g.testSchreenshot('img/crashed.png', self.window_region)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                     True):
+                    self.g.testSchreenshot('img/crashed2.png', self.window_region)
                     for homecor in self.HomeList:
                         self.m.x = homecor[0]
                         self.m.y = homecor[1]
+                        time.sleep(self.t2+3)
                         self.m.mouseAction(self.t1)
-                        time.sleep(self.t2)
-                    self.g.testSchreenshot('img/crashed2.png', self.window_region)
+
+                    if self.pin and self.g.checkPin(self.it1):
+                        self.enterPin()
                     time.sleep(self.t2+5)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[3]),
                                       True):
+                    self.m.mouseAction(self.t1)
                     time.sleep(self.t2+7)
                     return False
 

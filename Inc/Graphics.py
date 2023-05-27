@@ -55,13 +55,14 @@ class Graphics:
             imcomp = np.array(sct.grab(self.window_region))
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
-        print("De tresholdwaarde voor compare is {} (compareImage) And threshold is {} And conditions is {}".format(err, (it - 3000), err > (it - 3000)))
+        print("De tresholdwaarde voor compare is {} (compareImage) And threshold is {} And conditions is {}".format(err, it, err > it))
         data = self.detectText(imcomp)
         print("Import Multi-Coin Wallet" not in data)
-        print("Importing wallet" in data)
+        print("Buy" in data)
+        print(data)
         if "Import Multi-Coin Wallet" not in data:
-            if "Importing wallet" in data:
-                if err > (- 3000):
+            if "Buy" in data:
+                if err > (it - 1000):
                     return True
                 else:
                     return False
@@ -96,9 +97,9 @@ class Graphics:
         err2 = np.sum((crashed2.astype("float") - imcomp.astype("float")) ** 2)
         err2 /= float(crashed2.shape[0] * crashed2.shape[1])
         data = self.detectText(imcomp)
-        print("The thresholds are {} {} (checkCrashed) en de waarde is {}".format(err1, err2, it))
-        if err1 > it and err2 > it2:
-            if "Importing Multi-Coin Wallet" not in data:
+        print("The thresholds are {} {} (checkCrashed) en de waarde is {} en {} De conditie is {}".format(err1, err2, it, it2, (err1 < it or err2 < it)))
+        if err1 < it or err2 < it2:
+            if "Import Multi-Coin Wallet" not in data:
                 return True
         else:
             return False
@@ -134,7 +135,7 @@ class Graphics:
     def checkError(self):
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.error_region))
-            ##self.testSchreenshot('check_error.png', self.error_region)
+            self.testSchreenshot('check_error.png', self.error_region)
         data = self.detectText(imcomp)
         return data
 
