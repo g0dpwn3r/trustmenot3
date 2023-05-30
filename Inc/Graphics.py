@@ -7,6 +7,8 @@ import pytesseract
 import math
 import cv2
 import mss
+import time
+import logging
 
 class Graphics:
     im = None
@@ -53,16 +55,17 @@ class Graphics:
     def compareImage(self, it):
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.window_region))
+        self.testSchreenshot('compare_image.png', self.window_region)
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
         print("De tresholdwaarde voor compare is {} (compareImage) And threshold is {} And conditions is {}".format(err, it, err > it))
         data = self.detectText(imcomp)
         print("Import Multi-Coin Wallet" not in data)
-        print("Buy" in data)
-        print(data)
+        print("Settings" in data)
+        print("Importing wallet" in data)
         if "Import Multi-Coin Wallet" not in data:
-            if "Buy" in data:
-                if err > (it - 1000):
+            if "Discover" in data or "Importing wallet" in data:
+                if err > (it - 1500):
                     return True
                 else:
                     return False
@@ -75,7 +78,7 @@ class Graphics:
             imcomp = np.array(sct.grab(self.window_region))
         err = np.sum((pin.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(pin.shape[0] * pin.shape[1])
-        print(("De threshold voor waarde is {} (checkPin) (it) {} (condition) {}".format(err, it, (err < it))))
+        print(("De threshold voor waarde is {} (checkPin) (is) {} (condition) {}".format(err, it, (err < it))))
         if err < it:
             return True
         else:
@@ -97,23 +100,27 @@ class Graphics:
         err2 = np.sum((crashed2.astype("float") - imcomp.astype("float")) ** 2)
         err2 /= float(crashed2.shape[0] * crashed2.shape[1])
         data = self.detectText(imcomp)
-        print("The thresholds are {} {} (checkCrashed) en de waarde is {} en {} De conditie is {}".format(err1, err2, it, it2, (err1 < it or err2 < it)))
-        if err1 < it or err2 < it2:
+        print("The thresholds are {} {} (checkCrashed) en de waarde is {} en {} De conditie is {}".format(err1, err2, it, it2, (err1 > it or err2 > it)))
+        print(data)
+        print("Import Multi-Coin Wallet" not in data)
+        if err1 > it or err2 > it2:
             if "Import Multi-Coin Wallet" not in data:
+                return False
+            else:
                 return True
         else:
-            return False
+            return True
 
 
-    def checkState(self, it):
+    def checkState(self):
         with mss.mss() as sct:
            imcomp = np.array(sct.grab(self.window_region))
         self.testSchreenshot('teststate.png', self.window_region)
         data = self.detectText(imcomp)
         if "Import Multi-Coin Wallet" in data or "Importing wallet" in data:
-            return True
-        else:
             return False
+        else:
+            return True
 
     def detectText(self, img):
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
@@ -159,7 +166,7 @@ class Graphics:
         crashed = np.array(Image.open("img/bluestacks_error.png").convert("RGBA"))
         with mss.mss() as sct:
             bluestacks = np.array(sct.grab(self.window_region))
-           #self.testSchreenshot('bluestacks.png', self.window_region)
+            self.testSchreenshot('bluestacks.png', self.window_region)
         err = np.sum((crashed.astype("float") - bluestacks.astype("float")) ** 2)
         err /= float(crashed.shape[0] * crashed.shape[1])
         print('The value of error: %s,\nThe value of ImageThreshold: %s,\nThe if statement is %r'%(err, it, err < it ))

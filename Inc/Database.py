@@ -71,6 +71,10 @@ class Database:
         self.cursor.execute("SELECT * FROM wallets")
         return self.cursor.fetchall()
 
+    def save_log(self, time, name, level, message):
+        self.cursor.execute("INSERT INTO log (created, name, level, message) VALUE(%s, %s, %s, %s)", (time, name, level, message))
+        self.mysql.commit()
+
     def __del__(self):
         self.cursor.close()
         self.mysql.close()

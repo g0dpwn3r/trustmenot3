@@ -36,6 +36,7 @@ def main():
     parser.add_argument('-t2', '--timer2', required=True, type=float,
                         help='De tijd voor nieuwe vensters te openen')
     parser.add_argument('-r', '--resume', required=False, type=str, help="Het bestand waarvan je wilt hervatten")
+    parser.add_argument('-v', '--verbose', required=False, help="Prints output in terminal window", action='store_true')
     parser.add_argument('-rn', '--resumenumber', required=False, type=int, help="Het nummer waarvan je wilt beginnen")
     parser.add_argument('-l', '--limit', required=False, type=int, help="Hoeveel zinnen moet hij verwerken")
     parser.add_argument('-pin', '--pin', required=False, type=str, help="De pincode van je wallet")
@@ -63,7 +64,7 @@ def main():
         Bot.Bot(args.datatype, args.host, args.user, args.password, args.database, args.port, args.savefile, args.excelcol,
                     args.timer1, args.timer2, args.excelfile, args.resume, args.walletfile, args.limit,
                     args.resumenumber, args.pin, args.imagetreshold1, args.imagethreshold2, args.configfile, args.firsttime, args.newphone,
-                    args.secure, args.genDB, args.direct, args.countdown, args.length24
+                    args.secure, args.genDB, args.direct, args.countdown, args.length24, args.verbose
                 )
         k.join()
 

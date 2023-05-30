@@ -117,6 +117,14 @@ class GenDB:
                     "REFERENCES l_zinnen(l_zinnenID)"
                     ") ENGINE = MyISAM;")
 
+        self.tables['log'] = ("CREATE TABLE IF NOT EXISTS log("
+                                  "logID int AUTO_INCREMENT PRIMARY KEY,"
+                                  "created TIME,"
+                                  "name varchar(25),"
+                                  "level varchar(15),"
+                                  "message varchar(150)"
+                                  ") ENGINE = MyISAM;")
+
         for t in self.tables:
             table_description = self.tables[t]
             self.cursor.execute(table_description)

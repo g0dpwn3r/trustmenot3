@@ -1,4 +1,5 @@
 import json
+import logging
 import sys
 import time
 import configparser
@@ -15,8 +16,7 @@ from Inc import Mouse
 from Inc import Graphics
 from Inc import SetupWizard
 from Inc import GenDB
-
-
+from Inc import Log
 
 class Bot:
 
@@ -26,6 +26,8 @@ class Bot:
     m = None
     g = None
     l = None
+    verbose = None
+    log = None
     corList = [[1296, 787], [2525, 738], [1605, 1052]]
     startList = [[2031, 1475], [1316, 642], [2534, 509], [1653, 1410], [1218, 613]]
     appList = [2394, 605]
@@ -44,6 +46,7 @@ class Bot:
     check_wallet_name = [1517, 585, 1718, 633]
     sentence = ""
     running = True
+    length24 = False
     exiting = False
     dataType = ""
     saveFile = ""
@@ -65,7 +68,7 @@ class Bot:
     def __init__(self, dataType, host,
                  user, password, database, port, saveFile, collum, t1, t2, filename, res, walletfile,
                  limit, resumenumber, pin, it1, it2, configfile, ft, newphone, secure, gendb, direct,
-                 countdown, length24):
+                 countdown, length24, verbose):
         self.dataType = dataType
         self.saveFile = saveFile
         self.res = res
@@ -74,8 +77,11 @@ class Bot:
         self.t2 = t2
         self.m = Mouse.Mouse()
         self.newphone = newphone
+        print(self.length24)
         self.length24 = length24
         self.pin = list(pin)
+        self.verbose = verbose
+
         if ft:
             self.setup = SetupWizard.SetupWizard(configfile, newphone)
         if gendb:
@@ -97,7 +103,8 @@ class Bot:
             self.config = configparser.ConfigParser()
             self.read_config(configfile)
         else:
-            print("Using default cordinates")
+            print()
+            #self.log.log("Configfile Error", logging.ERROR, "Couldn't find config file -cf")
         if self.secure:
             del(self.corList[1])
         self.g = Graphics.Graphics(self.window_region, self.error_region, self.check_coins, self.check_wallet_name)
@@ -109,13 +116,15 @@ class Bot:
                 self.g.testSchreenshot('img/bluestacks_error.png', self.g.window_region)
             if not direct:
                 self.startApp()
+
+            self.log = Log.Log(verbose, self.db)
             self.db.get_data_count()
             self.g.checkImage()
             self.mainMysql()
         elif self.dataType == 'excel':
             self.walletfile = walletfile
             if not self.walletfile:
-                print("Voor excel wallet file geven")
+                #self.log.log("Wallet file error:", logging.ERROR, "No walletfile provided -wf")
                 sys.exit()
             self.xl = Excel.Excel(filename, collum)
             self.xl.loadXL()
@@ -139,7 +148,7 @@ class Bot:
                 if self.i >= self.l:
                     sys.exit()
             if self.running:
-                if not self.g.checkCrashed(self.it1, self.it2) or not self.g.checkBlack() or self.g.checkState(self.it2) or not self.g.checkPin(self.it1):
+                if not self.g.checkCrashed(self.it1, self.it2) or not self.g.checkBlack() or self.g.checkState() or not self.g.checkPin(self.it1):
                     if not self.length24:
                         self.sentence = str(self.db.get_data_row(self.i)).strip("(',)")
                     else:
@@ -170,7 +179,7 @@ class Bot:
                             self.m.y = self.okError
                         if not "Error importing keystore" in self.g.checkError():
                             if self.g.compareImage(self.it1):
-                                time.sleep(self.t1)
+                                time.sleep(self.t2)
                                 self.resetWallet()
                                 self.g.checkImage()
                                 break
@@ -299,8 +308,8 @@ class Bot:
                 break
             if self.running:
                 print(self.sentence)
-                print("Checkbalck = %s, CheckPin = %s, checkstate = %s"%(self.g.checkBlack(), self.g.checkPin(self.it1), self.g.checkState(self.it2)))
-                if not self.g.checkBlack() and not self.g.checkPin((self.it1)) and not self.g.checkState((self.it2+8000)):
+                print("Checkbalck = %s, CheckPin = %s, checkstate = %s"%(self.g.checkBlack(), self.g.checkPin(self.it1), self.g.checkState()))
+                if not self.g.checkBlack() and not self.g.checkPin(self.it1) and self.g.checkState():
                     print(self.sentence)
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                         if self.g.checkCoins() != 0:
@@ -398,10 +407,10 @@ class Bot:
             if self.exiting:
                 sys.exit()
             if self.running:
-                print(not self.g.checkCrashed(self.it1, self.it2))
+                print( self.g.checkCrashed((self.it1 + 1200), self.it2))
                 print(not self.g.checkBlack())
-                print(not self.g.checkState(self.it2))
-                if not self.g.checkCrashed(self.it1, self.it2) and not self.g.checkBlack() and not self.g.checkState(self.it2):
+                print( self.g.checkState())
+                if self.g.checkCrashed((self.it1 + 1200), self.it2) and not self.g.checkBlack() and self.g.checkState():
                     print("X: %s Y: %s"%(cor[0], cor[1]))
                     self.m.x = cor[0]
                     self.m.y = cor[1]
@@ -409,6 +418,8 @@ class Bot:
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[1]),
                                         True):
                         time.sleep(self.t2)
+                else:
+                    self.resetApp()
 
 
     def enterPin(self):
@@ -416,7 +427,7 @@ class Bot:
             if self.exiting:
                 sys.exit()
             if self.running:
-                if not self.g.checkState(self.it2):
+                if self.g.checkState():
                     i = int(p)
                     self.m.x = self.pincodeList[i][0]
                     self.m.y = self.pincodeList[i][1]
@@ -434,9 +445,11 @@ class Bot:
                 self.m.mouseAction(self.t1)
         time.sleep(self.t2+3)
         self.g.testSchreenshot('img/pin.png', self.window_region)
-        self.enterPin()
+        if self.pin and self.g.checkPin(self.it1):
+            self.enterPin()
         time.sleep(self.t2)
-        self.enterPin()
+        if self.pin and self.g.checkPin(self.it1):
+            self.enterPin()
         time.sleep(self.t2)
         for i, cor in enumerate(self.notsoFreshList):
             if self.exiting:
@@ -457,19 +470,19 @@ class Bot:
                     self.g.testSchreenshot('img/crashed.png', self.window_region)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                     True):
-                    self.g.testSchreenshot('img/crashed2.png', self.window_region)
+
                     for homecor in self.HomeList:
                         self.m.x = homecor[0]
                         self.m.y = homecor[1]
                         time.sleep(self.t2+3)
                         self.m.mouseAction(self.t1)
-
                     if self.pin and self.g.checkPin(self.it1):
                         self.enterPin()
                     time.sleep(self.t2+5)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[3]),
                                       True):
                     self.m.mouseAction(self.t1)
+                    self.g.testSchreenshot('img/crashed2.png', self.window_region)
                     time.sleep(self.t2+7)
                     return False
 
