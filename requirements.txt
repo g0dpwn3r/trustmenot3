@@ -13,3 +13,4 @@ mss
 Pillow
 opencv-python
 pywin32
+varname

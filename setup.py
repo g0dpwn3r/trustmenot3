@@ -17,7 +17,7 @@ import pynput.keyboard
 import mysql.connector
 
 from Inc import Mouse
-from Inc import Bot
+from Inc import Core
 from Inc import Graphics
 from Inc import Database
 from Inc import Excel

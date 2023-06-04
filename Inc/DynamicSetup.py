@@ -1,17 +1,11 @@
-import configparser
-
-import sys
-import argparse
-import time
-
 import pyautogui
-from pynput import mouse
-from pynput import keyboard
-import pyperclip as pc
-from pynput.keyboard import Key
-from Inc import Mouse
 
-class SetupWizard:
+import pyperclip as pc
+
+import Log
+import Mouse
+
+class SetupWizard(Log.Log):
 
     absolutePath = "H:/code/Trustmenot3/"
     cordinateList = []

@@ -1,6 +1,8 @@
 import pandas as pd
 
-class Excel:
+from inc.Log import Log
+
+class Excel(Log):
 
     filename = ""
     collum = ""

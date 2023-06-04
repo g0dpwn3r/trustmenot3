@@ -5,19 +5,31 @@ import logging
 
 from pynput import keyboard
 from pynput.keyboard import Key
-from Inc import Bot
 
+from inspect import currentframe, getframeinfo
+
+import Core
+import Log
+
+log = None
 
 def on_press(key):
+    global log
+    log = Log.Log(Core.Core.db, Core.Core.verbose)
     if key == Key.space:
-        logging.info(['Hij is aan het werk zarghim', 'FF kutje klappen'][Bot.Bot.running])
-        Bot.Bot.running = not Bot.Bot.running
+        log.log("Main:", logging.CRITICAL, log.get_filepath(),getframeinfo(currentframe()).lineno,
+                     "Hij neemt even  pauze (running) %r",
+                    [Core.Core.running], None)
+        Core.Core.running = not Core.Core.running
     elif key == Key.esc:
-        logging.info("escape gedrukt")
-        Bot.Bot.exiting = True
+        log.log("Main:", logging.CRITICAL, log.get_filepath(), getframeinfo(currentframe()).lineno,
+                    "Hij stop ermee (exiting)",
+                    [Core.Core.exiting], None)
+        Core.Core.exiting = True
         return False
 
 def main():
+
     parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")
     parser.add_argument('-H', '--host', required=False, type=str, help='Host van je MYSQL database')
     parser.add_argument('-u', '--user', required=False, type=str, help='Gebruikersnaam van je MYSQL database')
@@ -49,6 +61,7 @@ def main():
                         help="Voegt de nieuwe cooordinaten toe via de setup wizzard")
     parser.add_argument('-Np', '--newphone', required=False, action='store_true',
                         help="Creeert een nieuwe database dit kan heel lang duren")
+    parser.add_argument('-Ndb', '--newdatabase', required=False, action='store_true', help="For Destroying database and drop all tables")
     parser.add_argument('-S', '--secure', required=False, action='store_true',
                         help="Als hij niet kan plakken gebruik deze optie")
     parser.add_argument('-gDB', '--genDB', required=False, action='store_true',
@@ -59,14 +72,18 @@ def main():
                         help="Begin programma met aftellen")
     parser.add_argument('-24', '--length24', required=False, action='store_true',
                         help='24 woorden in plaats van 12')
+
     args = parser.parse_args()
+
     with keyboard.Listener(on_press=on_press) as k:
-        Bot.Bot(args.datatype, args.host, args.user, args.password, args.database, args.port, args.savefile, args.excelcol,
-                    args.timer1, args.timer2, args.excelfile, args.resume, args.walletfile, args.limit,
-                    args.resumenumber, args.pin, args.imagetreshold1, args.imagethreshold2, args.configfile, args.firsttime, args.newphone,
-                    args.secure, args.genDB, args.direct, args.countdown, args.length24, args.verbose
-                )
+        Core.Core(args.datatype, args.host, args.user, args.password, args.database, args.port, args.savefile, args.excelcol,
+                 args.timer1, args.timer2, args.excelfile, args.resume, args.walletfile, args.limit,
+                 args.resumenumber, args.pin, args.imagetreshold1, args.imagethreshold2, args.configfile, args.firsttime, args.newphone,
+                 args.secure, args.genDB, args.direct, args.countdown, args.length24, args.verbose, args.newdatabase
+                 )
         k.join()
+
+
 
 if __name__ == '__main__':
     main()
