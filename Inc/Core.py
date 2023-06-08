@@ -5,7 +5,9 @@ import GenDB
 import Graphics
 import Mouse
 import SetupWizard
+import ThreadLogger
 
+import os
 import json
 import threading
 import logging
@@ -28,6 +30,8 @@ class Core(Log.Log):
     g = None
     l = None
     verbose = None
+    thread = None
+    threadlog = None
     log = None
     GenDB = None
     setup = None
@@ -49,12 +53,16 @@ class Core(Log.Log):
     error_region = [653, 904, 1587, 989]
     check_coins = [1510, 517, 1717, 579]
     check_wallet_name = [1517, 585, 1718, 633]
-    sentence = ""
     running = True
     length24 = False
     exiting = False
     Ndb = False
     ft = False
+    sentence = ""
+    database = ""
+    host = ""
+    password = ""
+    user = ""
     dataType = ""
     saveFile = ""
     walletname = ""
@@ -72,76 +80,74 @@ class Core(Log.Log):
     portraitMode = 0
     it = 55000
     t = 0
+    port = 0
+    flushamount = 500
 
-    def __init__(self, dataType, host, user, password, database, port, saveFile, collum, t1, t2, filename, res,
-                 walletfile, limit, resumenumber, pin, it1, it2, configfile, ft, newphone, secure, gendb, direct,
-                 countdown, length24, verbose, Ndb):
 
-        self.dataType = dataType
-        self.saveFile = saveFile
-        self.res = res
-        self.secure = secure
-        self.t1 = t1
-        self.t2 = t2
-        self.newphone = newphone
-        self.length24 = length24
-        self.ft = ft
-        self.GenDB = gendb
-        self.Ndb = Ndb
-        self.pin = list(pin)
-        self.verbose = verbose
-        self.configfile = configfile
+    def __init__(self, args):
+
+        self.dataType = args.datatype
+        self.host = args.host
+        self.password = args.password
+        self.port = args.port
+        self.database = args.database
+        self.saveFile = args.savefile
+        self.res = args.resume
+        self.secure = args.secure
+        self.t1 = args.timer1
+        self.t2 = args.timer2
+        self.newphone = args.newphone
+        self.length24 = args.length24
+        self.ft = args.firstime
+        self.GenDB = args.genDB
+        self.Ndb = args.newdatabase
+        self.pin = list(args.pin)
+        Core.verbose = self.verbose = args.verbose
+        self.configfile = args.configfile
+        Core.flushamount = self.flushamount = args.flush
 
         if self.ft:
-            self.static_instantce(nameof(self.setup), SetupWizard.SetupWizard, (self.configfile, True))
-        self.static_instantce(nameof(self.db), Database.Database, (host, user, password, database, port))
+            self.setup = SetupWizard.SetupWizard(self.configfile, self.newphone)
+        self.db = Database.Database(args.host, args.user, args.password, args.database, args.port)
         if self.GenDB:
-            thread = threading.Thread(target=GenDB.GenDB, args=(
-                host, user, password, database, port, filename, not self.newphone, self.length24, self.Ndb))
-            thread.daemon = True
-            thread.start()
+            self.thread = threading.Thread(target=GenDB.GenDB, args=(
+                args.host, args.user, args.password, args.database, args.port, args.excelfile, not self.newphone, self.length24, self.Ndb))
+            self.threadlog = ThreadLogger.ThreadLogger(self.thread.name)
+            self.thread.daemon = True
+            self.thread.start()
+            self.threadlog.start(self.thread.name)
             if self.Ndb:
                 i = 35
                 self.countdown(i)
 
-        super().__init__(self.db, self.verbose)
+        super().__init__()
 
-        self.static_instantce(nameof(self.m), Mouse.Mouse, ())
-
-        super().log("Core:", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
-                    "Initializing paramaeters (dataType) %s, (host) %s, (database) %s, (user) %s, (password) %s, (port) %d, (saveFile) %s,"
-                    " (collum) %s, (t1) %.2f, (t2) %.2f, (filename) %s, (res) %s, (walletfile) %s, (limit) %s,"
-                    "(resumenumber) %s, (pin) %s, (it1) %d, (it2) %d, (configfile) %s, (ft) %r, (newphone) %r, (secure) %r,"
-                    "(GenDB.GenDB) %r, (direct) %r, (countdown) %r, (length24) %r, (verbose) %r",
-                    (dataType, host, database, user, password, port, saveFile, collum,
-                     t1, t2, filename, res, walletfile, limit, resumenumber, pin, it1, it2, configfile,
-                     ft, newphone, secure, GenDB.GenDB, direct, countdown, length24, verbose), None)
+        self.m = Mouse.Mouse()
 
         time.sleep(self.t2)
 
-        if it1:
-            self.it1 = it1
-        if it2:
-            self.it2 = it2
-        if limit:
-            self.l = limit
-        if resumenumber:
-            self.i = resumenumber
+        if args.thres1:
+            self.it1 = args.thres1
+        if args.thres2:
+            self.it2 = args.thres1
+        if args.limit:
+            self.l = args.limit
+        if args.resumenumber:
+            self.i = args.resumenumber
         if self.res:
             self.resume()
         if self.configfile:
             self.config = configparser.ConfigParser()
             Core.config = self.config
-            self.read_config(configfile)
+            self.read_config(args.configfile)
         else:
-            super().log("Core:", logging.ERROR, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+            self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                         "Kan config file niet laden (configfile) %s", (self.configfile), None)
         if self.secure:
             del (self.corList[1])
 
-        self.static_instantce(nameof(self.g), Graphics.Graphics, (self.window_region, self.error_region, self.check_coins, self.check_wallet_name))
-        print(super().filepath)
-        super().log("Core:", logging.DEBUG, super().filepath, getframeinfo(currentframe()).lineno , "Graphics initialized"
+        self.g = Graphics.Graphics(self.window_region, self.error_region, self.check_coins, self.check_wallet_name)
+        self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "Graphics initialized"
                                                                               "(window_region)"
                                                                               "(X1: %d. Y1: %d. X2: %d. Y2: %d), "
                                                                               "(error_region)"
@@ -154,73 +160,63 @@ class Core(Log.Log):
            self.g.check_coins[0], self.g.check_coins[1], self.g.check_coins[2], self.g.check_coins[3], self.g.check_wallet_name[0], self.g.check_wallet_name[1],
                                                                                                                    self.g.check_wallet_name[2], self.g.check_wallet_name[3]), None, None)
         if self.dataType == "mysql":
-            if countdown:
+            if args.countdown:
                 self.countdown(10)
-                super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
-                            "Counting down (countdown) %r", [countdown], None, None)
-            if newphone:
+                self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                            "Counting down (countdown) %r", [args.countdown], None, None)
+            if args.newphone:
                 self.g.testSchreenshot('img/bluestacks_error.png', self.g.window_region)
-                super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
-                            "Setting up new phone (newphone) %r", [newphone], None, None)
-            if not direct:
-                super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
-                            "Starting app (direct) %r", [direct], None, None)
+                self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                            "Setting up new phone (newphone) %r", [args.newphone], None, None)
+            if not args.direct:
+                self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                            "Starting app (direct) %r", [args.direct], None, None)
                 self.startApp()
 
             self.db.get_data_count()
-            super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+            self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                         "Counting data", None, None)
             self.g.checkImage()
-            super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+            self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                         "Checking Image", None, None)
             self.mainMysql()
-            super().log("Core:", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+            self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                         "Starting mysql loop", None, None)
         elif self.dataType == 'excel':
-            self.walletfile = walletfile
+            self.walletfile = args.walletfile
             if not self.walletfile:
-                super().log("Core:", logging.ERROR, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                             "Geen walletfile gevonden (walletfile) %s", self.walletfile, None)
                 sys.exit()
-            self.static_instantce(self.xl, Excel.Excel, (filename, collum))
-            super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+            self.static_instantce(self.xl, Excel.Excel, (args.excelfile, args.excelcol))
+            self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                         "Loading excel file", None, None)
             self.xl.loadXL()
-            super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+            self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                         "Excel file loaded", None, None)
-            if countdown:
+            if args.countdown:
                 self.countdown(10)
-                super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
-                            "Counting down (countdown) %r", [countdown], None)
-            if newphone:
+                self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                            "Counting down (countdown) %r", [args.countdown], None)
+            if args.newphone:
                 self.g.testSchreenshot('img/bluestacks_error.png', self.g.window_region)
-                super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
-                            "Setting up new phone (newphone) %r", [newphone], None)
+                self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                            "Setting up new phone (newphone) %r", [args.newphone], None)
 
-            if not direct:
-                super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
-                            "Starting app (direct) %r", [direct], None)
+            if not args.direct:
+                self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                            "Starting app (direct) %r", [args.direct], None)
                 self.startApp()
 
             self.g.checkImage()
-            super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+            self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                         "Checking Image", None, None)
             self.mainXL()
-            super().log("Core:", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+            self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                         "Starting excel loop", None, None)
         else:
-            super().log("Core:", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+            self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                         "Invalid datatype (dataType) %s", self.dataType, None)
-
-    def static_instantce(self, object, value, *args):
-        try:
-            exec("{0}.{1} = self.{1} = {2}.{2}{3}".format(type(self).__name__, object, value.__name__, args[0]))
-        except BaseException as e:
-            super().log("Core:", logging.CRITICAL, super().get_filepath(), getframeinfo(currentframe()).lineno, "Invalid instance %s Quiting now", e, None)
-            sys.exit(0)
-        return True
-
-
 
     def read_config(self, file):
         if self.config.read(file):
@@ -258,7 +254,7 @@ class Core(Log.Log):
                         elif k == 'homelist':
                             self.HomeList = v
                         else:
-                            super().log("Core:", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                            self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                         "Key %s doesnt exists", k, None)
                 elif section == 'region':
                     for k, v in self.config.items(section):
@@ -274,7 +270,7 @@ class Core(Log.Log):
                         elif k == 'check_wallet_name':
                             self.check_wallet_name = v
                         else:
-                            super().log("Core:", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                            self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                         "Key %s doesnt exists", k, None)
         else:
             return False
@@ -282,30 +278,30 @@ class Core(Log.Log):
     def mainLoop(self, i=0, d=False):
         for cor in self.corList:
             if self.exiting:
-                super().log("Core:", logging.DEBUG, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                             "Exiting from MainLoop (exiting) %r", [self.exiting], None)
                 sys.exit()
             if self.l:
                 if self.i >= self.l:
-                    print(super().get_filepath())
-                    super().log("Core:", logging.DEBUG, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                    print(os.path.basename(__file__))
+                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                 "Limit reached (i) %d, (l) %d", (self.i, self.l), None)
                     sys.exit()
 
             if self.running:
-                super().log("Core:", logging.DEBUG, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                             "ChrashDetection (all conditions are) %r", [not self.g.checkCrashed(self.it1, self.it2) or not self.g.checkBlack()
                                                                         or not self.g.checkState() or not self.g.checkPin(self.it1)], None)
                 if not self.g.checkCrashed(self.it1, self.it2) or not self.g.checkBlack() or not self.g.checkState() or not self.g.checkPin(self.it1):
-                    super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                    self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                 "Length of sentence (length24) %r", [self.length24], None)
                     if not self.length24:
                         self.sentence = str(tuple(self.db.get_data_row(self.i))).strip("(',)")
-                        super().log("Core:", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                        self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                     "Long sentence password: %s", self.sentence, None)
                     else:
                         self.sentence = str(self.db.get_data_row_24(self.i)).strip("(',)")
-                        super().log("Core:", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                        self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                     "Short sentence password: %s", self.sentence, None)
                     self.m.x = cor[0]
                     self.m.y = cor[1]
@@ -314,38 +310,38 @@ class Core(Log.Log):
                             if (not i and not d):
                                 pc.copy(
                                     str(self.sentence))
-                                super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                                self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                             "Coppied password to clipboard", None, None)
                             else:
                                 self.sentence = str(d).strip("[]'")
                                 pc.copy(self.sentence)
-                                super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                                self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                             "Coppied password to clipboard", None, None)
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
                         if not self.l and not i and not d:
-                            super().log("Core", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                            self.save("Core", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                         "Tying password %d of %s", (self.i, self.db.count[0]), None)
                         elif not self.l and i and d:
-                            super().log("Core", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                            self.save("Core", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                         "Tying password %d of %d", (self.i, len(self.xl.data)), None)
                         elif self.l and not i and not d:
-                            super().log("Core", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                            self.save("Core", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                         "Tying password %d of %d", (self.i, self.l), None)
                         else:
-                            super().log("Core", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                            self.save("Core", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                         "Tying password %d of %d", (self.i, len(self.xl.data)), None)
                         self.i += 1
-                        super().log("Core:", logging.DEBUG, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                        self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                     "Check error msg (CheckError) %r", ["Error:" in self.g.checkError()], None)
-                        super().log("Core:", logging.DEBUG, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                        self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                     "Check error msg (CheckError) %r",
-                                    ["Invalid mnemonic phrase" in self.g.checkError()], None)
+                                     ["Invalid mnemonic phrase" in self.g.checkError()], None)
                         if "Error:" in self.g.checkError() or "Invalid mnemonic phrase" in self.g.checkError():
                             self.m.y = self.okError
                         if not "Error importing keystore" in self.g.checkError():
-                            super().log("Core:", logging.DEBUG, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                            self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                         "Checking for new wallet (CompareImage) %r",
-                                        [self.g.compareImage(self.it1)], None)
+                                         [self.g.compareImage(self.it1)], None)
                             if self.g.compareImage(self.it1):
                                 time.sleep(self.t2)
                                 self.resetWallet()
@@ -360,20 +356,20 @@ class Core(Log.Log):
                                 pyautogui.hotkey('ctrl', 'a')
                                 pc.copy(self.sentence)
                                 pyautogui.hotkey('ctrl', 'v')
-                                super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                                self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                             "Coppied password to clipboard", None, None)
                             else:
                                 pyautogui.hotkey('ctrl', 'a')
                                 pc.copy(str(d).strip("[]'"))
                                 pyautogui.hotkey('ctrl', 'v')
-                                super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                                self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                             "Coppied password to clipboard", None, None)
                     self.save_data()
                 else:
                     self.resetApp()
 
     def resetApp(self):
-        super().log("Core:", logging.ERROR, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+        self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                     "Restarting app", None, None)
         time.sleep(self.t2)
         self.closeApp()
@@ -391,22 +387,22 @@ class Core(Log.Log):
             self.mainLoop(i, d)
 
     def save_data(self):
-        super().log("Core:", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+        self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                     "Saved data to (saveFile) %s, (Index) %d", (self.saveFile, self.i), None)
         with open(self.saveFile, 'w') as f:
             f.write(str(self.i))
         f.close()
 
     def resume(self):
-        super().log("Core:", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
-                    "Resume data to (resumeFIle) %s, (Index) %d", (self.res, self.i), None)
+        self.save("Core:", logging.CRITICAL, self.filepath, getframeinfo(currentframe()).lineno,
+                    "Resume data to (resumeFIle) %s, (Index) %d", (self.res, self.i), AttributeError)
         with open(self.res, 'r') as f:
             self.i = int(f.read())
         f.close()
 
     def savewallet(self):
-        super().log("Core:", logging.WARNING, super().get_filepath(),  getframeinfo(currentframe()).lineno,
-                    "Saved wallet data to (walletFile) %s, (Index) %d", (self.walletfile, self.i), None)
+        self.save("Core:", logging.WARNING, super().filepath(), getframeinfo(currentframe()).lineno,
+                    "Saved wallet data to (walletFile) %s, (Index) %d", (self.walletfile, self.i), AttributeError)
         with open(self.walletfile, 'w') as f:
             f.write(self.walletname)
         f.close()
@@ -415,11 +411,11 @@ class Core(Log.Log):
         self.db.get_data_count()
         walletInfo = list(self.db.get_wallet_info())
         if walletInfo:
-            super().log("Core:", logging.ERROR, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+            self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                         "Van alle %d zinnen zijn er %d goed", (self.db.count[0], len(walletInfo)), None)
             for w in walletInfo:
                 print(w)
-                super().log("Core:", logging.WARNING, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                self.save("Core:", logging.WARNING, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                             "De volgende wallet is gevallen\n "
                             "(walletID): %d\n"
                             "(walletName): %s\n"
@@ -429,7 +425,7 @@ class Core(Log.Log):
                             "(zinnenID): %d", (w[0], w[1], w[2], w[3], 0, w[4]), None)
 
     def resetWallet(self):
-        super().log("Core:", logging.ERROR, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+        self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                     "Er is een nieuwe wallet gevonden", None, None)
         time.sleep(self.t2 + 5)
         if self.pin and self.g.checkPin(self.it1):
@@ -438,24 +434,24 @@ class Core(Log.Log):
             if self.exiting:
                 break
             if self.running:
-                super().log("Core:", logging.DEBUG, super().get_filepath(),  getframeinfo(currentframe()).lineno, "Checkbalck = %s, CheckPin = %s, checkState = %s",
-                            (self.g.checkBlack(), self.g.checkPin(self.it1), self.g.checkState()), None)
+                self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "Checkbalck = %s, CheckPin = %s, checkState = %s",
+                             (self.g.checkBlack(), self.g.checkPin(self.it1), self.g.checkState()), None)
                 if not self.g.checkBlack() and not self.g.checkPin(self.it1) and self.g.checkState():
 
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                         if self.g.checkCoins() != 0:
-                            super().log("Core:", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                            self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                         "Hij heeft buit de hoeveelheid is %d", self.walletamount, None)
 
                             winsound.Beep(1200, 500)
-                        super().log("Core:", logging.ERROR, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                        self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                     "Er zit niks in", None, None)
                         pyautogui.scroll(50)
                         self.walletname = self.g.checkwalletName()
                         self.walletamount = self.g.checkCoins()
                         if self.dataType == "mysql":
                             if not self.length24:
-                                super().log("Core:", logging.DEBUG,  getframeinfo(currentframe()).lineno, super().filepath,
+                                self.save("Core:", logging.DEBUG, getframeinfo(currentframe()).lineno, super().filepath,
                                             "Condition is %r", [
                                                     self.db.get_word_id(self.sentence) and self.db.get_sent_id(
                                                 self.sentence)], None)
@@ -466,30 +462,30 @@ class Core(Log.Log):
                                     print(zinnenID)
                                     print(type(woordenID))
                                     print(type(zinnenID))
-                                    # super().log("Core:", logging.INFO, woordenID, super().get_filepath(),
+                                    # super().log("Core:", logging.INFO, woordenID, os.path.basename(__file__),
                                     #              getframeinfo(currentframe()).lineno,
                                     #             "Er zijn woorden en zinnen gevonden (woordenID) %d, (zinnenID) %d",
                                     #             (woordenID, zinnenID))
                                     self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
-                                    super().log("Core::", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                                    self.save("Core::", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                                 "wallet toegevoegd aan de lijst", None, None)
                                     self.printWalletInfo()
                                 else:
-                                    super().log("Core:", logging.ERROR, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                                    self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                                 "Sorry maar %s staat niet in de database", (self.sentence), None)
                             else:
                                 if self.db.get_word_id_24(self.sentence) and self.db.get_sent_id_24(self.sentence):
                                     woordenID = ' '.join(map(str, self.db.get_word_id_24(self.sentence))).strip('(,)')
                                     zinnenID = ' '.join(map(str, self.db.get_sent_id_24(self.sentence)))
-                                    super().log("Core:", logging.INFO, super().get_lineno, super().get_filepath,
+                                    self.save("Core:", logging.INFO, super().get_lineno, super().get_filepath,
                                                 "(woordenID) %d, (zinnenID) %d", (woordenID, zinnenID), None)
                                     self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
-                                    super().log("WalletInfo:", logging.INFO, super().get_filepath(),
+                                    self.save("WalletInfo:", logging.INFO, os.path.basename(__file__),
                                                  getframeinfo(currentframe()).lineno, "wallet toegevoegd aan de lijst", None, None)
                                     self.printWalletInfo()
                         else:
                             self.savewallet()
-                            super().log("Core:", logging.INFO,  getframeinfo(currentframe()).lineno, super().filepath,
+                            self.save("Core:", logging.INFO, getframeinfo(currentframe()).lineno, super().filepath,
                                         "Wallet saved", None, None)
                     self.m.x = cor[0]
                     self.m.y = cor[1]
@@ -506,7 +502,7 @@ class Core(Log.Log):
 
     def closeApp(self):
         time.sleep(self.t2)
-        super().log("Core:", logging.INFO,  getframeinfo(currentframe()).lineno, super().filepath, "CLosing app", None, None)
+        self.save("Core:", logging.INFO, getframeinfo(currentframe()).lineno, super().filepath, "CLosing app", None, None)
         i = 0
         for cor in self.closeList:
             if self.exiting:
@@ -523,8 +519,8 @@ class Core(Log.Log):
         time.sleep(self.t2 + 3)
 
     def startApp(self):
-        super().log("Appcontroll:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno, "starting app", None,
-                    None)
+        self.save("Appcontroll:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "starting app", None,
+                     None)
         time.sleep(self.t2)
         if self.g.checkBluestacks(self.it1):
             self.m.x = self.appList[0][0]
@@ -558,9 +554,9 @@ class Core(Log.Log):
             if self.exiting:
                 sys.exit()
             if self.running:
-                super().log("Core:", logging.DEBUG, super().get_filepath(),  getframeinfo(currentframe()).lineno,
+                self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                             "ChrashDetection (checkCrashed) %r, (checkBlack) %r, (checkState) %r, (checkPing) %r (all conditions in the next if statment are) %r",
-                            (self.g.checkCrashed((self.it1 + 1200), self.it2), not self.g.checkBlack(), self.g.checkState(), self.g.checkPin(self.it1),
+                             (self.g.checkCrashed((self.it1 + 1200), self.it2), not self.g.checkBlack(), self.g.checkState(), self.g.checkPin(self.it1),
                              self.g.checkCrashed((self.it1 + 1200), self.it2) and not self.g.checkBlack() and self.g.checkState()), None)
 
                 if self.g.checkCrashed((self.it1 + 1200), self.it2) and not self.g.checkBlack() and self.g.checkState():
@@ -585,7 +581,7 @@ class Core(Log.Log):
                     self.m.mouseAction(self.t1)
 
     def initPhone(self):
-        super().log("Core:", logging.CRITICAL, super().get_filepath(),  getframeinfo(currentframe()).lineno, "De telefoon nu opnieuw instellen", None, None)
+        self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De telefoon nu opnieuw instellen", None, None)
         for cor in self.freshList:
             if self.exiting:
                 sys.exit()
@@ -614,7 +610,7 @@ class Core(Log.Log):
                                     True):
                     self.m.mouseAction(self.t1)
                     time.sleep(self.t2)
-                    super().log("Core:", logging.INFO, super().get_filepath(),  getframeinfo(currentframe()).lineno, "Copiying Password: (sentence) %s", (self.defaultWallet), None)
+                    self.save("Core:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "Copiying Password: (sentence) %s", (self.defaultWallet), None)
                     pc.copy(self.defaultWallet.strip(',()'))
                     pyautogui.hotkey('ctrl', 'a')
                     time.sleep(self.t2 + 4)
@@ -636,3 +632,10 @@ class Core(Log.Log):
                     self.g.testSchreenshot('img/crashed2.png', self.window_region)
                     time.sleep(self.t2 + 7)
                     return False
+
+    def __del__(self):
+        stop = threading.Event()
+        stop.set()
+        while(not stop.is_set()):
+            print("Shutting down !")
+        sys.exit(0)

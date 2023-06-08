@@ -15,16 +15,18 @@ log = None
 
 def on_press(key):
     global log
-    log = Log.Log(Core.Core.db, Core.Core.verbose)
+    log = Log.Log(Core.Core.db, Core.Core.verbose, Core.Core.flush)
+
     if key == Key.space:
-        log.log("Main:", logging.CRITICAL, log.get_filepath(),getframeinfo(currentframe()).lineno,
+        log.save("Main:", logging.CRITICAL, log.get_filepath(), getframeinfo(currentframe()).lineno,
                      "Hij neemt even  pauze (running) %r",
-                    [Core.Core.running], None)
+                 [Core.Core.running], None)
         Core.Core.running = not Core.Core.running
     elif key == Key.esc:
-        log.log("Main:", logging.CRITICAL, log.get_filepath(), getframeinfo(currentframe()).lineno,
+        print(log)
+        log.save("Main:", logging.CRITICAL, log.get_filepath(), getframeinfo(currentframe()).lineno,
                     "Hij stop ermee (exiting)",
-                    [Core.Core.exiting], None)
+                 [Core.Core.exiting], None)
         Core.Core.exiting = True
         return False
 
@@ -52,12 +54,12 @@ def main():
     parser.add_argument('-rn', '--resumenumber', required=False, type=int, help="Het nummer waarvan je wilt beginnen")
     parser.add_argument('-l', '--limit', required=False, type=int, help="Hoeveel zinnen moet hij verwerken")
     parser.add_argument('-pin', '--pin', required=False, type=str, help="De pincode van je wallet")
-    parser.add_argument('-it1', '--imagetreshold1', required=False, type=int,
+    parser.add_argument('-it1', '--thres1', required=False, type=int,
                         help="De hoeveelheid verschill tussen plaatjes")
-    parser.add_argument('-it2', '--imagethreshold2', required=False, type=int, help="Threshold 2")
+    parser.add_argument('-it2', '--thres2', required=False, type=int, help="Threshold 2")
     parser.add_argument('-cf', '--configfile', required=False, type=str,
                         help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
-    parser.add_argument('-F', '--firsttime', required=False, action='store_true',
+    parser.add_argument('-F', '--firstime', required=False, action='store_true',
                         help="Voegt de nieuwe cooordinaten toe via de setup wizzard")
     parser.add_argument('-Np', '--newphone', required=False, action='store_true',
                         help="Creeert een nieuwe database dit kan heel lang duren")
@@ -70,17 +72,14 @@ def main():
                         help="Begin meteen met wachtwoorden cracken !")
     parser.add_argument('-C', '--countdown', required=False, action='store_true',
                         help="Begin programma met aftellen")
+    parser.add_argument('-lF', '--flush', required=False, type=int, help="Hoe vaak moet de log informatie opgeslagen worden")
     parser.add_argument('-24', '--length24', required=False, action='store_true',
                         help='24 woorden in plaats van 12')
 
     args = parser.parse_args()
 
     with keyboard.Listener(on_press=on_press) as k:
-        Core.Core(args.datatype, args.host, args.user, args.password, args.database, args.port, args.savefile, args.excelcol,
-                 args.timer1, args.timer2, args.excelfile, args.resume, args.walletfile, args.limit,
-                 args.resumenumber, args.pin, args.imagetreshold1, args.imagethreshold2, args.configfile, args.firsttime, args.newphone,
-                 args.secure, args.genDB, args.direct, args.countdown, args.length24, args.verbose, args.newdatabase
-                 )
+        Core.Core(args)
         k.join()
 
 
