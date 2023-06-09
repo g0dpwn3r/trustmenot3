@@ -4,9 +4,9 @@ import sys
 import argparse
 import time
 
-import Mouse
 
 import pyautogui
+import Core
 
 from pynput import mouse
 from pynput import keyboard
@@ -44,7 +44,7 @@ class SetupWizard:
 
     def __init__(self, config, fresh):
         if not self.exiting:
-            self.m = Mouse.Mouse()
+            self.m = Core.Core.m
             print("Select bluestacks and then the app  Select app")
             self.max = 2
             self.key_confirm()
@@ -110,7 +110,7 @@ class SetupWizard:
                 self.cashList = self.notsoFreshList[3]
             self.pasteList = self.mainList[0]
             self.okList = self.mainList[2]
-            self.okError = (self.mainList[2][1]/100)*15
+            self.okError = (self.mainList[2][1]/100)*10
             print("Selecteer de linker boven hoek en de rechter onderhoek van het volgende")
             print("Selecteer het venster")
             self.max = 2

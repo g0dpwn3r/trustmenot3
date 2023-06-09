@@ -8,6 +8,7 @@ from pynput.keyboard import Key
 
 from inspect import currentframe, getframeinfo
 
+import os
 import Core
 import Log
 
@@ -15,16 +16,16 @@ log = None
 
 def on_press(key):
     global log
-    log = Log.Log(Core.Core.db, Core.Core.verbose, Core.Core.flush)
+    log = Log.Log()
 
     if key == Key.space:
-        log.save("Main:", logging.CRITICAL, log.get_filepath(), getframeinfo(currentframe()).lineno,
+        log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                      "Hij neemt even  pauze (running) %r",
                  [Core.Core.running], None)
         Core.Core.running = not Core.Core.running
     elif key == Key.esc:
         print(log)
-        log.save("Main:", logging.CRITICAL, log.get_filepath(), getframeinfo(currentframe()).lineno,
+        log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                     "Hij stop ermee (exiting)",
                  [Core.Core.exiting], None)
         Core.Core.exiting = True

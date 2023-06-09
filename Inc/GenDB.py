@@ -14,7 +14,7 @@ import Log
 
 from itertools import combinations
 
-class GenDB():
+class GenDB(Log.Log):
     mysql = None
     cursor = None
     log = None
@@ -29,20 +29,22 @@ class GenDB():
     password = ""
     database = ""
     excelfile = ""
+    col = ""
     starttime = 0
     endtime = 0
     zinnen = []
     woorden = []
     tables = {}
 
-    def __init__(self, host, user, password, database, port, excelfile, resume, length24, destroy):
-        self.log = Log.Log()
+    def __init__(self, host, user, password, database, port, excelfile, col, resume, length24, destroy):
+        super().__init__()
         self.host = host
         self.user = user
         self.password = password
         self.database = database
         self.port = port
         self.excelfile = excelfile
+        self.col = col
         self.verbose = Core.Core.verbose
         self.resume = resume
         self.length24 = length24
@@ -56,10 +58,10 @@ class GenDB():
                 self.delete_db()
             self.create_log_table()
             self.create_tables()
-            self.log.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+            self.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                          "hij start met regenereeren", None, None)
 
-            self.log.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+            self.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                          "Hij begint opnieuw (self.resume) %r", [self.resume], None)
 
             self.fetch_woorder(self.excelfile)
@@ -67,7 +69,7 @@ class GenDB():
 
         self.fetch_woorder(self.excelfile)
         self.endtime = time.time() - self.startime
-        self.log.save("Regenerator:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+        self.save("Regenerator:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                     "De tijd is ongeveer %2.f seconden lang", (self.endtime,), None)
         self.create_zinnen()
 
@@ -97,7 +99,7 @@ class GenDB():
         self.cursor.execute(table_description)
 
     def create_tables(self):
-        self.log.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+        self.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                      "Database %s wordt gebruikt", self.database, None)
 
         self.tables['woorden'] = ("CREATE TABLE IF NOT EXISTS woorden("
@@ -106,7 +108,7 @@ class GenDB():
                             ") ENGINE = MyISAM;"
                             )
 
-        self.log.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+        self.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                      "Tabel woorden aangemaakt met deze syntax (%s)", self.tables['woorden'], None)
 
 
@@ -114,14 +116,14 @@ class GenDB():
                     "zinnenID int AUTO_INCREMENT PRIMARY KEY,"
                     "data text"
                     ") ENGINE = MyISAM;")
-        self.log.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+        self.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                      "Tabel zinnen aangemaakt met deze syntax (%s)", self.tables['zinnen'], None)
 
         self.tables['l_zinnen'] = ("CREATE TABLE IF NOT EXISTS l_zinnen("
                                  "l_zinnenID int AUTO_INCREMENT PRIMARY KEY,"
                                  "data text"
                                  ") ENGINE = MyISAM;")
-        self.log.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+        self.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                      "Tabel l_zinnen aangemaakt met deze syntax (%s)", self.tables['l_zinnen'], None)
 
         self.tables['wallets'] = ("CREATE TABLE IF NOT EXISTS wallets("
@@ -138,15 +140,12 @@ class GenDB():
                     "CONSTRAINT FK_l_zinnen FOREIGN KEY (l_zinnenID)"
                     "REFERENCES l_zinnen(l_zinnenID)"
                     ") ENGINE = MyISAM;")
-        # super().log("Regenerator:", logging.INFO, os.path.basename(__file__),  getframeinfo(currentframe()).lineno,
-        #              "Tabel wallets aangemaakt met deze syntax (%s)", self.tables['wallets'], None)
-
         for t in self.tables:
             table_description = self.tables[t]
             self.cursor.execute(table_description)
 
     def fetch_woorder(self, excelfile):
-        woorden = pd.read_excel(excelfile, usecols="Q:AB").values.tolist()
+        woorden = pd.read_excel(excelfile, usecols=self.col).values.tolist()
         for w in woorden:
             for woord in w:
                 self.woorden.append((woord,))
@@ -157,10 +156,10 @@ class GenDB():
         self.cursor.executemany(sql, self.woorden)
         try:
             self.mysql.commit()
-            self.log.save("Regenerator:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+            self.save("Regenerator:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                          "Tabel woorden of worden gecommit", None, None)
         except self.mysql.errors.InternalError as e:
-            self.log.save("Regenerator:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+            self.save("Regenerator:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                          "Mysql error (%s)", e, self.mysql.errors.InternalError)
 
     def combi(self, combi, sql, check_sql):
@@ -172,7 +171,7 @@ class GenDB():
                 self.cursor.execute(sql, (val, ))
 
     def create_zinnen(self):
-        self.log.save("Regenerator:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+        self.save("Regenerator:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                     "Creeert zinnen", None, None)
         self.cursor.execute("USE {}".format(self.database))
         if self.length24:
@@ -188,7 +187,7 @@ class GenDB():
         try:
             self.mysql.commit()
         except self.mysql.errors.InternalError as e:
-            self.log.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+            self.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                          "Mysql error: %s",
                          e, self.mysql.errors.InternalError)
 

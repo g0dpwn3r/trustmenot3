@@ -2,6 +2,8 @@ import pyautogui
 
 import pyperclip as pc
 
+import sys
+
 import Log
 import Mouse
 
