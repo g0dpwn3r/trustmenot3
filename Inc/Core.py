@@ -643,19 +643,14 @@ class Core(Log.Log):
                 time.sleep(self.t2 + 3)
                 if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[0]),
                                     True):
-                    #self.m.mouseAction(self.t1)
                     time.sleep(self.t2)
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Copiying Password: (sentence) %s", (self.defaultWallet), None)
                     pc.copy(self.defaultWallet.strip(',()'))
-                    pyautogui.hotkey('ctrl', 'a')
-                    time.sleep(self.t2 + 4)
-                    pyautogui.hotkey('ctrl', 'v')
-                    time.sleep(self.t2)
-                    pyautogui.hotkey('ctrl', 'v')
-                    time.sleep(self.t2)
-                    pyautogui.hotkey('ctrl', 'v')
-                    time.sleep(self.t2)
+                    for paste in self.pasteList:
+                        self.m.x = paste[0]
+                        self.m.y = paste[1]
+                        self.m.mouseAction(self.t1)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                       True):
 
