@@ -485,14 +485,6 @@ class Core(Log.Log):
                                 if self.db.get_word_id(self.sentence) and self.db.get_sent_id(self.sentence):
                                     woordenID = self.db.get_word_id(self.sentence)
                                     zinnenID = self.db.get_sent_id(self.sentence)
-                                    print(woordenID)
-                                    print(zinnenID)
-                                    print(type(woordenID))
-                                    print(type(zinnenID))
-                                    # super().log("Core:", logging.DEBUG, woordenID, os.path.basename(__file__),
-                                    #              getframeinfo(currentframe()).lineno,
-                                    #             "Er zijn woorden en zinnen gevonden (woordenID) %d, (zinnenID) %d",
-                                    #             (woordenID, zinnenID))
                                     self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
                                     self.save("Core::", logging.DEBUG, os.path.basename(__file__),
                                               getframeinfo(currentframe()).lineno,
@@ -648,11 +640,10 @@ class Core(Log.Log):
                               "Copiying Password: (sentence) %s", (self.defaultWallet), None)
                     pc.copy(self.defaultWallet.strip(',()'))
                     time.sleep(self.t2 + 4)
-                    for paste in self.pasteList:
-                        self.m.x = paste[0]
-                        self.m.y = paste[1]
-                        self.m.mouseAction(self.t1)
-                        time.sleep(self.t2 + 4)
+                    self.m.x = self.pasteList[0]
+                    self.m.y = self.pasteList[1]
+                    self.m.mouseAction(self.t1)
+                    time.sleep(self.t2 + 4)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                       True):
                     for homecor in self.HomeList:
