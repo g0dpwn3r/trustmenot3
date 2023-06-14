@@ -9,8 +9,8 @@ from pynput.keyboard import Key
 from inspect import currentframe, getframeinfo
 
 import os
-from inc import Core
-from inc import Log
+import Core
+import Log
 
 log = None
 
