@@ -650,10 +650,12 @@ class Core(Log.Log):
                     pc.copy(self.defaultWallet.strip(',()'))
                     pyautogui.hotkey('ctrl', 'a')
                     time.sleep(self.t2 + 4)
-                    pyautogui.keyDown('ctrl')
-                    pyautogui.press('v')
-                    pyautogui.keyUp('ctrl')
-                    time.sleep(self.t2 + 4)
+                    pyautogui.hotkey('ctrl', 'v')
+                    time.sleep(self.t2)
+                    pyautogui.hotkey('ctrl', 'v')
+                    time.sleep(self.t2)
+                    pyautogui.hotkey('ctrl', 'v')
+                    time.sleep(self.t2)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                       True):
 
