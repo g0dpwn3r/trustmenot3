@@ -647,13 +647,14 @@ class Core(Log.Log):
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Copiying Password: (sentence) %s", (self.defaultWallet), None)
                     pc.copy(self.defaultWallet.strip(',()'))
+                    time.sleep(self.t2 + 4)
                     for paste in self.pasteList:
                         self.m.x = paste[0]
                         self.m.y = paste[1]
                         self.m.mouseAction(self.t1)
+                        time.sleep(self.t2 + 4)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                       True):
-
                     for homecor in self.HomeList:
                         self.m.x = homecor[0]
                         self.m.y = homecor[1]
