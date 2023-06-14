@@ -104,7 +104,7 @@ class GenDB(Log.Log):
 
         self.tables['woorden'] = ("CREATE TABLE IF NOT EXISTS woorden("
                             "woordenID int AUTO_INCREMENT PRIMARY KEY,"
-                            "data varchar(50)"
+                            "data varchar(500)"
                             ") ENGINE = MyISAM;"
                             )
 
