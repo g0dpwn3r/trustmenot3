@@ -632,7 +632,7 @@ class Core(Log.Log):
         time.sleep(self.t2)
         if self.pin and self.g.checkPin(self.it1):
             self.enterPin()
-        time.sleep(self.t2)
+        time.sleep(self.t2 + 4)
         for i, cor in enumerate(self.notsoFreshList):
             if self.exiting:
                 sys.exit()
@@ -643,7 +643,7 @@ class Core(Log.Log):
                 time.sleep(self.t2 + 3)
                 if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[0]),
                                     True):
-                    self.m.mouseAction(self.t1)
+                    #self.m.mouseAction(self.t1)
                     time.sleep(self.t2)
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Copiying Password: (sentence) %s", (self.defaultWallet), None)
