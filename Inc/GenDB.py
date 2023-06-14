@@ -82,7 +82,7 @@ class GenDB(Log.Log):
         self.cursor.execute("USE {};".format(self.database))
         self.tables['log'] = ("CREATE TABLE IF NOT EXISTS log("
                               "logID int AUTO_INCREMENT PRIMARY KEY,"
-                              "asctime datetime(),"
+                              "asctime datetime,"
                               "created varchar(50),"
                               "relativecreated varchar(50),"
                               "threadname varchar(150),"
