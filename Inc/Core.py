@@ -631,7 +631,7 @@ class Core(Log.Log):
             if self.running:
                 self.m.x = cor[0]
                 self.m.y = cor[1]
-                self.m.mouseAction(self.t1)
+                #self.m.mouseAction(self.t1)
                 time.sleep(self.t2 + 3)
                 if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[0]),
                                     True):
