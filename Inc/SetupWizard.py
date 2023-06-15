@@ -85,7 +85,7 @@ class SetupWizard:
                 self.setup()
                 self.pincodeList = self.cordinateList
             print("select multicoin wallet ")
-            self.max = 5
+            self.max = 6
             self.key_confirm()
             self.setup()
             self.startList = self.cordinateList
@@ -110,7 +110,7 @@ class SetupWizard:
                 self.cashList = self.notsoFreshList[3]
             self.pasteList = self.mainList[1]
             self.okList = self.mainList[2]
-            self.okError += ((self.mainList[2][1]/100)*10)
+            self.okError = self.mainList[2][1] + ((self.mainList[2][1]/100)*10)
             print("Selecteer de linker boven hoek en de rechter onderhoek van het volgende")
             print("Selecteer het venster")
             self.max = 2
