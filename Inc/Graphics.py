@@ -17,6 +17,16 @@ from PIL import Image
 import Log
 import Core
 
+
+def detectText(img):
+
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    img = 255 - cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
+    img = cv2.GaussianBlur(img, (3, 3), 0)
+    data = pytesseract.image_to_string(img, config='--psm 6')
+    return data
+
+
 class Graphics(Log.Log):
     im = None
     tesseract = None
@@ -80,7 +90,7 @@ class Graphics(Log.Log):
         self.testSchreenshot('compare_image.png', self.window_region)
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
-        data = self.detectText(imcomp)
+        data = detectText(imcomp)
         self.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De tresholdwaarde voor compare is (compareImage) (err) %d, (threshold) %d, (condition 1) %r (condition 2) %r",
                      (int(err), int(it), "Import Multi-Coin Wallet" not in data, "Discover" in data or "importing wallet" in data), None)
         while "Import Multi-Coin Wallet" not in data:
@@ -119,7 +129,7 @@ class Graphics(Log.Log):
         err1 /= float(crashed.shape[0] * crashed.shape[1])
         err2 = np.sum((crashed2.astype("float") - imcomp.astype("float")) ** 2)
         err2 /= float(crashed2.shape[0] * crashed2.shape[1])
-        data = self.detectText(imcomp)
+        data = detectText(imcomp)
         self.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The thresholds for CheckCrashed; (err1) %d, (err2) %d, (it) %d, (it2) %d, (condition 1) %r, (condition 2) %r", (err1, err2, it, it2, (err1 > it and err2 > it), ("Import Multi-Coin Wallet" not in data)), None)
         while "Import Multi-Coin Wallet" not in data:
             while err1 > it and err2 > it2:
@@ -134,19 +144,12 @@ class Graphics(Log.Log):
         with mss.mss() as sct:
            imcomp = np.array(sct.grab(self.window_region))
         self.testSchreenshot('teststate.png', self.window_region)
-        data = self.detectText(imcomp)
+        data = detectText(imcomp)
         self.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "CheckState (condition) %r", ["Import Multi-Coin Wallet" in data], None)
         while "Import Multi-Coin Wallet" in data or "Importing wallet" in data:
             return False
         else:
             return True
-
-    def detectText(self, img):
-        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-        img = 255 - cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
-        img = cv2.GaussianBlur(img, (3, 3), 0)
-        data = pytesseract.image_to_string(img, config='--psm 6')
-        return data
 
     def checkBlack(self):
         with mss.mss() as sct:
@@ -162,7 +165,7 @@ class Graphics(Log.Log):
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.error_region))
             self.testSchreenshot('check_error.png', self.error_region)
-        data = self.detectText(imcomp)
+        data = detectText(imcomp)
         return data
 
     def checkCoins(self):
@@ -195,8 +198,8 @@ class Graphics(Log.Log):
         err /= float(crashed.shape[0] * crashed.shape[1])
         self.save("Graphics:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                     "checkBluestacks; (err) %.2f, (it) %d, (condition) %r",
-                     (err, it, (err < it and "BlueStacks" not in self.detectText(bluestacks))), None, None)
-        while err < it and "BlueStacks" not in self.detectText(bluestacks):
+                     (err, it, (err < it and "BlueStacks" not in detectText(bluestacks))), None, None)
+        while err < it and "BlueStacks" not in detectText(bluestacks):
             return True
         else:
             return False
