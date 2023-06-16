@@ -1,3 +1,5 @@
+import random
+
 import Database
 import Excel
 import Log
@@ -74,6 +76,7 @@ class Core(Log.Log):
     defaultWallet = "blame timber lock trip wrist decide erode door nest market barrel unique"
     defaultWallet2 = "must sweet sell guess bacon phrase nuclear grunt desert midnight arena above"
     i = 1
+    ir = 1
     t1 = 0.2
     t2 = 1.5
     okError = 1104.6
@@ -308,7 +311,8 @@ class Core(Log.Log):
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Length of sentence (length24) %r", [self.length24], None)
                     if not self.length24:
-                        self.sentence = str(tuple(self.db.get_data_row(self.i))).strip("(',)")
+                        self.ir = random.randrange(0, self.db.count)
+                        self.sentence = str(tuple(self.db.get_data_row(self.ir))).strip("(',)")
                         self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
                                   getframeinfo(currentframe()).lineno,
                                   "Long sentence password: %s", self.sentence, None)
