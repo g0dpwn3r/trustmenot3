@@ -37,7 +37,7 @@ class Database(Log.Log):
                                 "FROM zinnen AS r1 JOIN"
                                 "(SELECT CEIL(RAND() *"
                                 "(SELECT MAX(zinnenID)"
-                                "FROM random)) AS id)"
+                                "FROM zinnen)) AS id)"
                                 "AS r2"
                                 "WHERE r1.id >= r2.id"
                                 "ORDER BY r1.id ASC"
