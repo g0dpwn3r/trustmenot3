@@ -1,5 +1,6 @@
 import logging
 import sys
+import time
 import Core
 
 class Log(logging.StreamHandler):
@@ -44,7 +45,7 @@ class Log(logging.StreamHandler):
             assert isinstance(record, logging.LogRecord)
             self.format(record)
             self.record = record
-            self.loglist.append((self.record.asctime, self.record.created, self.record.relativeCreated, self.record.threadName, self.record.thread,
+            self.loglist.append((time.strftime('%Y-%m-%d %H:%M:%S'), self.record.created, self.record.relativeCreated, self.record.threadName, self.record.thread,
                                  self.record.msecs, self.record.name, self.record.levelname,
                                  self.record.pathname, self.record.filename, self.record.module, self.record.funcName, self.record.processName,
                                  self.record.process, self.record.lineno, self.record.getMessage()))
