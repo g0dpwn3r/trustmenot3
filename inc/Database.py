@@ -33,7 +33,7 @@ class Database(Log.Log):
 
 
     def get_data_row(self, id):
-        self.cursor.execute("SELECT data FROM zinnen AS r1 JOIN (SELECT CEIL(RAND() * (SELECT MAX(%s) FROM zinnen)) AS id) AS r2 WHERE r1.zinnenID >= r2.zinnenID ORDER BY r1.zinnenID ASC LIMIT 1", (str(id),))
+        self.cursor.execute("SELECT data FROM zinnen WHERE zinnenID = %s ORDER BY RAND() LIMIT 1", (str(id),))
         self.result = self.cursor.fetchone()
         self.save("Database:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                      "Select data from zinnen (zinnenID) %d de waarde (data) %s", (id, self.result),
