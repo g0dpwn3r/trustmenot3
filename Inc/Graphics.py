@@ -22,7 +22,6 @@ def detectText(img):
 
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     img = 255 - cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
-    img = cv2.GaussianBlur(img, (3, 3), 0)
     data = pytesseract.image_to_string(img, config='--psm 6')
     return data
 
