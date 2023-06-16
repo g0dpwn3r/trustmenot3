@@ -311,11 +311,11 @@ class Core(Log.Log):
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Length of sentence (length24) %r", [self.length24], None)
                     if not self.length24:
-                        self.ir = random.randrange(1, self.db.count[0], 1024)
+                        self.ir = random.randrange(self.i, self.db.count[0], 1024)
                         self.sentence = str(tuple(self.db.get_data_row(self.ir))).strip("(',)")
                         self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
                                   getframeinfo(currentframe()).lineno,
-                                  "Long sentence password: %s", self.sentence, None)
+                                  "Long sentence password: %s self.ir is %d", (self.sentence, self.ir), None)
                     else:
                         self.sentence = str(self.db.get_data_row_24(self.i)).strip("(',)")
                         self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
