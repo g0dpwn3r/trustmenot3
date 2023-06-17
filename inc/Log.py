@@ -21,6 +21,7 @@ class Log(logging.StreamHandler):
 
     def __init__(self):
         super().__init__(stream=sys.stderr)
+        self.db = Core.Core.db
         self.verbose = Core.Core.verbose
         self.flushamount = Core.Core.flushamount
         self.logger = logging.getLogger(__name__)
@@ -57,7 +58,7 @@ class Log(logging.StreamHandler):
 
     def flush(self) -> bool:
         if len(self.loglist) == self.flushamount:
-            Core.Core.db.save_log(self.loglist)
+            self.db.save_log(self.loglist)
             self.loglist = []
             self.flushamount = 0
             self.close()
