@@ -57,8 +57,7 @@ class Log(logging.StreamHandler):
 
     def flush(self) -> bool:
         if len(self.loglist) == self.flushamount:
-            db = Core.Core.db
-            db.save_log(self.loglist)
+            Core.Core.db.save_log(self.loglist)
             self.loglist = []
             self.flushamount = 0
             self.close()
