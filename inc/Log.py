@@ -2,6 +2,8 @@ import logging
 import sys
 import time
 import Core
+from inspect import currentframe, getframeinfo
+import os
 
 class Log(logging.StreamHandler):
 
@@ -68,4 +70,13 @@ class Log(logging.StreamHandler):
         self.record = self.factory(*args, **kwargs)
         if self.verbose:
             self.logger.info(self.record.getMessage())
+        self.handle(self.record)
+        self.flush()
+
+if __name__ == '__main__':
+    l = Log()
+    l.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                              "Length of sentence", None, None)
+
+
 

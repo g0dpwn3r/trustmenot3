@@ -651,6 +651,7 @@ class Core(Log.Log):
                     time.sleep(self.t2 + 4)
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                       True):
+                    time.sleep(self.t2)
                     for homecor in self.HomeList:
                         self.m.x = homecor[0]
                         self.m.y = homecor[1]
