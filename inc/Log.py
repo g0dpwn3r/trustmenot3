@@ -21,6 +21,7 @@ class Log(logging.StreamHandler):
 
     def __init__(self):
         super().__init__(stream=sys.stderr)
+        self.db = Core.Core.db
         self.verbose = Core.Core.verbose
         self.flushamount = Core.Core.flushamount
         self.logger = logging.getLogger(__name__)
