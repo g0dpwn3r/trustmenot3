@@ -69,8 +69,8 @@ class GenDB(Log.Log):
 
         self.fetch_woorder(self.excelfile)
         self.endtime = time.time() - self.startime
-        # self.save("Regenerator:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-        #             "De tijd is ongeveer %2.f seconden lang", (self.endtime,), None)
+        self.save("Regenerator:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                    "De tijd is ongeveer %2.f seconden lang", (self.endtime,), None)
         self.create_zinnen()
 
     def delete_db(self):

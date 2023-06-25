@@ -112,7 +112,7 @@ class Core(Log.Log):
         if self.ft:
             self.setup = SetupWizard.SetupWizard(self.configfile, self.newphone)
 
-        self.db = Database.Database(args.host, args.user, args.password, args.database, args.port)
+        Core.db = self.db = Database.Database(args.host, args.user, args.password, args.database, args.port)
 
         if self.GenDB:
             self.thread = threading.Thread(target=GenDB.GenDB, args=(
