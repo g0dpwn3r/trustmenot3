@@ -92,6 +92,10 @@ class GenDB(Log.Log):
                               "level varchar(25),"
                               "pathname varchar(200),"
                               "filename varchar(50),"
+                              "module varchar(50),"
+                              "funcname varchar(50),"
+                              "processname varchar(100),"
+                              "process varchar(250),"
                               "lineno varchar(200),"
                               "message varchar(1000)"
                               ") ENGINE = MyISAM;")

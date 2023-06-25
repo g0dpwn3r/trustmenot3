@@ -98,8 +98,8 @@ class Database(Log.Log):
 
     def save_log(self, loglist):
         self.cursor.executemany(
-            "INSERT INTO log (asctime, created, relativecreated, threadname, thread, msecs, name, level, pathname, filename, lineno, message) VALUE(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-            loglist[0])
+            "INSERT INTO log (asctime, created, relativecreated, threadname, thread, msecs, name, level, pathname, filename, module, funcname, processname, process, lineno, message) VALUE(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            loglist)
         try:
             self.mysql.commit()
         except self.mysql.errors.InternalError as e:
