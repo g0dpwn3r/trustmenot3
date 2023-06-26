@@ -1,5 +1,3 @@
-import time
-
 import mysql.connector
 import logging
 import os
