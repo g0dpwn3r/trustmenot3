@@ -538,11 +538,7 @@ class Core(Log.Log):
             if self.exiting:
                 sys.exit()
             if self.running:
-                if self.g.checkPin(self.it1):
-                    # portraitMode[i]
-                    print("Doe iets")
-                else:
-                    self.m.x = cor[0]
+                self.m.x = cor[0]
                 self.m.y = cor[1]
                 self.m.mouseAction(self.t1)
         i += 1
