@@ -313,7 +313,7 @@ class Core(Log.Log):
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Length of sentence (length24) %r", [self.length24], None)
                     if not self.length24:
-                        self.ir = random.randrange(self.i, self.db.count[0], 7778)
+                        self.ir = random.randrange(self.i, self.db.count[0], 25)
                         self.sentence = str(tuple(self.db.get_data_row(self.ir))).strip("(',)")
                         self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
                                   getframeinfo(currentframe()).lineno,
