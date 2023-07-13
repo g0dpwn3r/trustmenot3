@@ -40,7 +40,7 @@ def main():
     parser.add_argument('-P', '--port', required=False, type=int, help='mysql port')
     parser.add_argument('-db', '--database', required=False, type=str, help='Database van je MYSQL database')
     parser.add_argument('-dt', '--datatype', required=True, type=str, help='Het data type E.G. excel mysql')
-    parser.add_argument('-ec', '--excelcol', required=False, type=str,
+    parser.add_argument('-ec', '--excelcol', required=True, type=str,
                         help='De collom waaruit de zinnen gepakt moeten worden')
     parser.add_argument('-sf', '--savefile', required=True, type=str, help='Het pad van je save bestand')
     parser.add_argument('-ef', '--excelfile', required=False, type=str, help="Pad naar je excel bestand")
