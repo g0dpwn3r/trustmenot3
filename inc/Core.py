@@ -425,14 +425,14 @@ class Core(Log.Log):
         f.close()
 
     def resume(self):
-        self.save("Core:", logging.CRITICAL, self.filepath, getframeinfo(currentframe()).lineno,
+        self.save("Core:", logging.CRITICAL, os.path.basename(__file__),, getframeinfo(currentframe()).lineno,
                   "Resume data to (resumeFIle) %s, (Index) %d", (self.res, self.i), AttributeError)
         with open(self.res, 'r') as f:
             self.i = int(f.read())
         f.close()
 
     def savewallet(self):
-        self.save("Core:", logging.WARNING, super().filepath(), getframeinfo(currentframe()).lineno,
+        self.save("Core:", logging.WARNING, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "Saved wallet data to (walletFile) %s, (Index) %d", (self.walletfile, self.i), AttributeError)
         with open(self.walletfile, 'w') as f:
             f.write(self.walletname)
@@ -505,7 +505,7 @@ class Core(Log.Log):
                                 if self.db.get_word_id_24(self.sentence) and self.db.get_sent_id_24(self.sentence):
                                     woordenID = ' '.join(map(str, self.db.get_word_id_24(self.sentence))).strip('(,)')
                                     zinnenID = ' '.join(map(str, self.db.get_sent_id_24(self.sentence)))
-                                    self.save("Core:", logging.DEBUG, super().get_lineno, super().get_filepath,
+                                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                               "(woordenID) %d, (zinnenID) %d", (woordenID, zinnenID), None)
                                     self.db.save_wallet(self.walletname, self.walletamount, woordenID, zinnenID)
                                     self.save("WalletInfo:", logging.DEBUG, os.path.basename(__file__),
@@ -514,7 +514,8 @@ class Core(Log.Log):
                                     self.printWalletInfo()
                         else:
                             self.savewallet()
-                            self.save("Core:", logging.DEBUG, getframeinfo(currentframe()).lineno, super().filepath,
+                            self.save("Core:", logging.DEBUG, os.path.basename(__file__),
+                                              getframeinfo(currentframe()).lineno,
                                       "Wallet saved", None, None)
                     self.m.x = cor[0]
                     self.m.y = cor[1]
@@ -531,7 +532,8 @@ class Core(Log.Log):
 
     def closeApp(self):
         time.sleep(self.t2)
-        self.save("Core:", logging.DEBUG, getframeinfo(currentframe()).lineno, super().filepath, "CLosing app", None,
+        self.save("Core:", logging.DEBUG, os.path.basename(__file__),
+                                              getframeinfo(currentframe()).lineno, "CLosing app", None,
                   None)
         i = 0
         for cor in self.closeList:
