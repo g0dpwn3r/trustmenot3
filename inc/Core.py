@@ -426,14 +426,14 @@ class Core(Log.Log):
 
     def resume(self):
         self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                  "Resume data to (resumeFIle) %s, (Index) %d", (self.res, self.i), AttributeError)
+                  "Resume data to (resumeFIle) %s, (Index) %d", (self.res, self.i), None)
         with open(self.res, 'r') as f:
             self.i = int(f.read())
         f.close()
 
     def savewallet(self):
         self.save("Core:", logging.WARNING, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                  "Saved wallet data to (walletFile) %s, (Index) %d", (self.walletfile, self.i), AttributeError)
+                  "Saved wallet data to (walletFile) %s, (Index) %d", (self.walletfile, self.i), None)
         with open(self.walletfile, 'w') as f:
             f.write(self.walletname)
         f.close()
