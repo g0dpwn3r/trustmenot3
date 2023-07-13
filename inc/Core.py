@@ -425,7 +425,7 @@ class Core(Log.Log):
         f.close()
 
     def resume(self):
-        self.save("Core:", logging.CRITICAL, os.path.basename(__file__),, getframeinfo(currentframe()).lineno,
+        self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "Resume data to (resumeFIle) %s, (Index) %d", (self.res, self.i), AttributeError)
         with open(self.res, 'r') as f:
             self.i = int(f.read())
