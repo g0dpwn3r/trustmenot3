@@ -83,8 +83,8 @@ class Database(Log.Log):
     def get_data_count(self):
         self.cursor.execute("SELECT COUNT(zinnenID) FROM zinnen")
         self.count = self.cursor.fetchone()
-        self.save("Database:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                     "Select count from zinnen (zinnenID) %d", self.count, None)
+        # self.save("Database:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+        #              "Select count from zinnen (zinnenID) %d", self.count, None)
 
 
     def get_wallet_info(self):
