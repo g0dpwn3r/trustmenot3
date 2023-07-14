@@ -19,4 +19,3 @@ class Mouse(Log.Log):
         self.save("Mouse:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                      "Mouse coordinates are; (X: %d), (Y: %d)", (self.x, self.y), None, None)
         mouse.click('left')
-        time.sleep(t1)
