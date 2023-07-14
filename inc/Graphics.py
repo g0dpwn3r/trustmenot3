@@ -94,7 +94,7 @@ class Graphics(Log.Log):
                      (int(err), int(it), "Import Multi-Coin Wallet" not in data, "Discover" in data or "importing wallet" in data), None)
         while "Import Multi-Coin Wallet" not in data:
             while "Discover" in data or "importing wallet" in data:
-                while err < (it - 10000):
+                while err > (it - 10000):
                     return True
                 else:
                     return False
