@@ -620,7 +620,7 @@ class Core(Log.Log):
             if self.running:
                 self.m.x = cor[0]
                 self.m.y = cor[1]
-                time.sleep(self.t1)
+                time.sleep(self.t2)
                 self.m.mouseAction(self.t1)
         time.sleep(self.t2 + 3)
         self.g.testSchreenshot('img/pin.png', self.window_region)
