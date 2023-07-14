@@ -372,7 +372,7 @@ class Core(Log.Log):
                                           "Checking for new wallet (CompareImage) %r",
                                           [self.g.compareImage(self.it1)], None)
                                 if self.g.compareImage(self.it1):
-                                    time.sleep(self.t2)
+                                    time.sleep(self.t1)
                                     self.resetWallet()
                                     self.g.checkImage()
                                     break
