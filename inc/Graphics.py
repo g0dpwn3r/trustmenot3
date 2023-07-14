@@ -98,6 +98,8 @@ class Graphics(Log.Log):
                     return True
                 else:
                     return False
+            else:
+                return False
         else:
             return False
 
