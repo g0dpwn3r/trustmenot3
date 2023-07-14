@@ -601,7 +601,6 @@ class Core(Log.Log):
                     self.resetApp()
 
     def enterPin(self):
-        time.sleep(self.t2)
         for p in self.pin:
             if self.exiting:
                 sys.exit()
