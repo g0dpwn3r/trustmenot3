@@ -88,6 +88,7 @@ class Core(Log.Log):
 
     def __init__(self, args):
         super(Core, self).__init__()
+        Core.log = self.log = super(Core, self)
         self.dataType = args.datatype
         self.host = args.host
         self.password = args.password
