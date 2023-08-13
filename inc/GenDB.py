@@ -4,6 +4,7 @@ import mysql.connector
 import random
 import argparse
 import logging
+import os
 
 import pandas as pd
 
