@@ -572,11 +572,11 @@ class Core(Log.Log):
         time.sleep(self.t2)
         if self.newphone:
             self.initPhone()
-        time.sleep(self.t2 + 3)
         if self.g.checkPin(self.it1):
-            self.enterPin()
             time.sleep(self.t2)
+            self.enterPin()
         if self.g.checkPin(self.it1):
+            time.sleep(self.t2)
             self.enterPin()
         for cor in self.startList:
             time.sleep(self.t2)
