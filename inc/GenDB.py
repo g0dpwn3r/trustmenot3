@@ -3,6 +3,7 @@ import time
 import mysql.connector
 import random
 import argparse
+import logging
 
 import pandas as pd
 
