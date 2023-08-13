@@ -87,7 +87,7 @@ class Core(Log.Log):
     flushamount = 500
 
     def __init__(self, args):
-        self.log = super()
+        super(Core, self).__init__()
         self.dataType = args.datatype
         self.host = args.host
         self.password = args.password
