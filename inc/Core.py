@@ -306,9 +306,9 @@ class Core(Log.Log):
             if self.running:
                 self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                           "ChrashDetection (all conditions are) %r",
-                          [not self.g.checkCrashed(self.it1) or not self.g.checkBlack()
+                          [not self.g.checkCrashed(self.it2) or not self.g.checkBlack()
                            or not self.g.checkState() or not self.g.checkPin(self.it1)], None)
-                if not self.g.checkCrashed(self.it1) or not self.g.checkBlack() or not self.g.checkState() or not self.g.checkPin(
+                if not self.g.checkCrashed(self.it2) or not self.g.checkBlack() or not self.g.checkState() or not self.g.checkPin(
                         self.it1):
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Length of sentence (length24) %r", [self.length24], None)

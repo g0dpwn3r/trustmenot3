@@ -129,9 +129,9 @@ class Graphics():
         err2 = np.sum((crashed2.astype("float") - imcomp.astype("float")) ** 2)
         err2 /= float(crashed2.shape[0] * crashed2.shape[1])
         data = detectText(imcomp)
-        self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The thresholds for CheckCrashed; (err1) %d, (err2) %d, (it) %d, (it2) %d, (condition 1) %r, (condition 2) %r", (err1, err2, it, it2, (err1 > it and err2 > it), ("Import Multi-Coin Wallet" not in data)), None)
+        self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The thresholds for CheckCrashed; (err1) %d, (err2) %d, (it) %d, (condition 1) %r, (condition 2) %r", (err1, err2, it, (err1 > it and err2 > it), ("Import Multi-Coin Wallet" not in data)), None)
         while "Import Multi-Coin Wallet" not in data:
-            while err1 > it2:
+            while err1 > it:
                 return True
             else:
                 return False
