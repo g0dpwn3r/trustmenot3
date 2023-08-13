@@ -573,10 +573,8 @@ class Core(Log.Log):
         if self.newphone:
             self.initPhone()
         if self.g.checkPin(self.it1):
-            time.sleep(self.t2)
             self.enterPin()
         if self.g.checkPin(self.it1):
-            time.sleep(self.t2)
             self.enterPin()
         for cor in self.startList:
             time.sleep(self.t2)
@@ -601,6 +599,7 @@ class Core(Log.Log):
                     self.resetApp()
 
     def enterPin(self):
+        time.sleep(self.t2)
         for p in self.pin:
             if self.exiting:
                 sys.exit()
