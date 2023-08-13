@@ -366,6 +366,7 @@ class Core(Log.Log):
                                       getframeinfo(currentframe()).lineno,
                                       "Check error msg (CheckError) %r",
                                       ["Invalid mnemonic phrase" in self.g.checkError()], None)
+                            print(self.g.checkError())
                             if "Error:" in self.g.checkError() or "Invalid" in self.g.checkError():
                                 self.m.y = self.okError
                             if not "Error importing keystore" in self.g.checkError():
