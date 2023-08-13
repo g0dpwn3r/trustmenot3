@@ -128,7 +128,7 @@ class Graphics():
         data = detectText(imcomp)
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The thresholds for CheckCrashed; (err1) %d, (it) %d, (condition 1) %r, (condition 2) %r", (err1, it, (err1 < it), ("Import Multi-Coin Wallet" not in data)), None)
         while "Import Multi-Coin Wallet" not in data:
-            while err1 > it:
+            while err1 < it:
                 return True
             else:
                 return False
