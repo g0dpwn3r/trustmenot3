@@ -310,6 +310,11 @@ class Core(Log.Log):
                            or not self.g.checkState() or not self.g.checkPin(self.it1)], None)
                 if not self.g.checkCrashed(self.it2) or not self.g.checkBlack() or not self.g.checkState() or not self.g.checkPin(
                         self.it1):
+                    if self.g.compareImage(self.it1):
+                        time.sleep(self.t1)
+                        self.resetWallet()
+                        self.g.checkImage()
+                        break
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Length of sentence (length24) %r", [self.length24], None)
                     if not self.length24:
@@ -373,11 +378,6 @@ class Core(Log.Log):
                                           getframeinfo(currentframe()).lineno,
                                           "Checking for new wallet (CompareImage) %r",
                                           [self.g.compareImage(self.it1)], None)
-                                if self.g.compareImage(self.it1):
-                                    time.sleep(self.t1)
-                                    self.resetWallet()
-                                    self.g.checkImage()
-                                    break
                     else:
                         if functools.reduce(lambda x, y: x and y,
                                             map(lambda p, q: p == q, cor, self.corList[0]),
