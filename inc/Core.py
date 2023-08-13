@@ -2,7 +2,7 @@ import random
 
 import Database
 import Excel
-#import Log
+import Log
 import GenDB
 import Graphics
 import Mouse
@@ -24,7 +24,7 @@ import winsound
 from inspect import currentframe, getframeinfo
 
 
-class Core():
+class Core(Log.Log):
     data = None
     db = None
     xl = None
@@ -87,7 +87,8 @@ class Core():
     flushamount = 500
 
     def __init__(self, args):
-
+        super.__init__()
+        self.log = super()
         self.dataType = args.datatype
         self.host = args.host
         self.password = args.password
