@@ -117,7 +117,7 @@ class Graphics():
        rect = win32gui.GetWindowRect(hwnd)
 
 
-    def checkCrashed(self, it, it2):
+    def checkCrashed(self, it):
         crashed = np.array(Image.open("img/crashed.png").convert("RGBA"))
         crashed2 = np.array(Image.open('img/crashed2.png').convert("RGBA"))
 
@@ -131,7 +131,7 @@ class Graphics():
         data = detectText(imcomp)
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The thresholds for CheckCrashed; (err1) %d, (err2) %d, (it) %d, (it2) %d, (condition 1) %r, (condition 2) %r", (err1, err2, it, it2, (err1 > it and err2 > it), ("Import Multi-Coin Wallet" not in data)), None)
         while "Import Multi-Coin Wallet" not in data:
-            while err1 > it2 and err2 > it2:
+            while err1 > it2:
                 return True
             else:
                 return False

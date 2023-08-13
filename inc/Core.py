@@ -306,10 +306,9 @@ class Core(Log.Log):
             if self.running:
                 self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                           "ChrashDetection (all conditions are) %r",
-                          [not self.g.checkCrashed(self.it1, self.it2) or not self.g.checkBlack()
+                          [not self.g.checkCrashed(self.it1) or not self.g.checkBlack()
                            or not self.g.checkState() or not self.g.checkPin(self.it1)], None)
-                if not self.g.checkCrashed(self.it1,
-                                           self.it2) or not self.g.checkBlack() or not self.g.checkState() or not self.g.checkPin(
+                if not self.g.checkCrashed(self.it1) or not self.g.checkBlack() or not self.g.checkState() or not self.g.checkPin(
                         self.it1):
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Length of sentence (length24) %r", [self.length24], None)
@@ -583,12 +582,12 @@ class Core(Log.Log):
             if self.running:
                 self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                           "ChrashDetection (checkCrashed) %r, (checkBlack) %r, (checkState) %r, (checkPing) %r (all conditions in the next if statment are) %r",
-                          (self.g.checkCrashed((self.it1 + 1200), self.it2), not self.g.checkBlack(),
+                          (self.g.checkCrashed((self.it1 + 1200)), not self.g.checkBlack(),
                            self.g.checkState(), self.g.checkPin(self.it1),
                            self.g.checkCrashed((self.it1 + 1200),
                                                self.it2) and not self.g.checkBlack() and self.g.checkState()), None)
 
-                if self.g.checkCrashed((self.it1 + 1200), self.it2) and not self.g.checkBlack() and self.g.checkState():
+                if self.g.checkCrashed((self.it1 + 1200)) and not self.g.checkBlack() and self.g.checkState():
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     self.m.mouseAction(self.t1)
@@ -662,7 +661,6 @@ class Core(Log.Log):
                 elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[3]),
                                       True):
                     self.m.mouseAction(self.t1)
-                    self.g.testSchreenshot('img/crashed2.png', self.window_region)
                     time.sleep(self.t2 + 7)
                     return False
 
