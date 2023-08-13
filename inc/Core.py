@@ -317,12 +317,14 @@ class Core(Log.Log):
                         self.sentence = str(tuple(self.db.get_data_row(self.ir))).strip("(',)")
                         self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
                                   getframeinfo(currentframe()).lineno,
-                                  "Long sentence password: %s self.ir is %d", (self.sentence, self.ir), None)
+                                  "Short sentence password: %s", self.sentence, None)
+
                     else:
                         self.sentence = str(self.db.get_data_row_24(self.i)).strip("(',)")
                         self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
                                   getframeinfo(currentframe()).lineno,
-                                  "Short sentence password: %s", self.sentence, None)
+                                  "Long sentence password: %s self.ir is %d", (self.sentence, self.ir), None)
+
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     if not self.secure:
@@ -364,7 +366,7 @@ class Core(Log.Log):
                                       getframeinfo(currentframe()).lineno,
                                       "Check error msg (CheckError) %r",
                                       ["Invalid mnemonic phrase" in self.g.checkError()], None)
-                            if "Error:" in self.g.checkError() or "Invalid mnemonic phrase" in self.g.checkError():
+                            if "Error:" in self.g.checkError() or "Invalid" in self.g.checkError():
                                 self.m.y = self.okError
                             if not "Error importing keystore" in self.g.checkError():
                                 self.save("Core:", logging.DEBUG, os.path.basename(__file__),
