@@ -169,7 +169,6 @@ class GenDB():
 
     def combi(self, combi, sql, check_sql):
         for y in combinations(self.zinnen, combi):
-            random.shuffle(y)
             val = ' '.join(map(str, y))
             self.cursor.execute(check_sql, (val,))
             check_val = self.cursor.fetchone()
