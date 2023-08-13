@@ -3,9 +3,9 @@ import logging
 import os
 from inspect import currentframe, getframeinfo
 
-import Log
+import Core
 
-class Database(Log.Log):
+class Database():
 
     mysql = None
     cursor = None
@@ -19,7 +19,7 @@ class Database(Log.Log):
     result = []
 
     def __init__(self, host, user, password, database, port):
-        super().__init__()
+        self.log = Core.Core.log
         self.host = host
         self.user = user
         self.password = password

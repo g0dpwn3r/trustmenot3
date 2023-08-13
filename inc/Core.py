@@ -2,7 +2,7 @@ import random
 
 import Database
 import Excel
-import Log
+#import Log
 import GenDB
 import Graphics
 import Mouse
@@ -24,7 +24,7 @@ import winsound
 from inspect import currentframe, getframeinfo
 
 
-class Core(Log.Log):
+class Core():
     data = None
     db = None
     xl = None

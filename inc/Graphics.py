@@ -7,16 +7,14 @@ import cv2
 import mss
 import logging
 
+import Core
+
 from inspect import currentframe, getframeinfo
 
 import numpy as np
 import os
 
 from PIL import Image
-
-import Log
-import Core
-
 
 def detectText(img):
 
@@ -26,7 +24,7 @@ def detectText(img):
     return data
 
 
-class Graphics(Log.Log):
+class Graphics():
     im = None
     tesseract = None
     log = None
@@ -39,7 +37,7 @@ class Graphics(Log.Log):
     cash = ""
 
     def __init__(self, window_region, error_region, check_coins, check_wallet_name):
-        super().__init__()
+        self.log = Core.Core.log
         self.window_region = window_region
         self.get_box = window_region
         self.window_region = tuple(window_region)
