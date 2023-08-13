@@ -18,6 +18,7 @@ from PIL import Image
 
 def detectText(img, mode):
     mode += ' --tessdata-dir C:\\Program Files\\Tesseract-OCR\\tessdata\\eng.traineddata'
+    print(mode)
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     img = 255 - cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
     data = pytesseract.image_to_string(img, config=mode)
