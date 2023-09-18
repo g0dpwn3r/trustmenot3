@@ -1,11 +1,18 @@
-import pyautogui
-
-import pyperclip as pc
+import configparser
 
 import sys
+import argparse
+import time
 
+
+import pyautogui
 import Log
 import Mouse
+import pyperclip as pc
+
+from pynput import mouse
+from pynput import keyboard
+from pynput.keyboard import Key
 
 class SetupWizard(Log.Log):
 

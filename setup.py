@@ -1,4 +1,4 @@
-from distutils.core import setup
+from setuptools import setup
 
 
 import time
@@ -21,10 +21,12 @@ import Graphics
 import Database
 import Excel
 
-from setuptools import setup
+from setuptools import setup, find_packages
 from Cython.Build import cythonize
 
 setup(
     name='Trustmenot3',
-    ext_modules=cythonize("main.pyx"),
+    version='0.8',
+    packages=find_packages(),
+    ext_modules=cythonize("Inc/**/*.py"),
 )

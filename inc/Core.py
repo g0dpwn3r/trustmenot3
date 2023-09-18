@@ -1,3 +1,11 @@
+
+
+
+
+
+
+
+
 import random
 
 import Database
@@ -296,7 +304,6 @@ class Core(Log.Log):
                 sys.exit()
             if self.l:
                 if self.i >= self.l:
-                    print(os.path.basename(__file__))
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Limit reached (i) %d, (l) %d", (self.i, self.l), None)
                     sys.exit()

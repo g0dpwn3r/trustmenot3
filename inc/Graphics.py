@@ -6,6 +6,7 @@ import math
 import cv2
 import mss
 import logging
+import win32gui
 
 import Core
 
@@ -21,7 +22,6 @@ def detectText(img, mode):
     img = 255 - cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
     data = pytesseract.image_to_string(img, config=mode)
     return data
-
 
 class Graphics():
 

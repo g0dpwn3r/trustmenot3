@@ -28,15 +28,7 @@ class Log(logging.StreamHandler):
         logging.basicConfig(level=logging.INFO)
         self.logger.setLevel(logging.INFO)
 
-        self.formatter = logging.Formatter(fmt="%(asctime)s. %(created)f. "
-                                               "%(relativeCreated)s"
-                                               "%(threadName)s: %(thread)d"
-                                               "%(msecs)s. %(name)s."
-                                               "%(levelname)s, "
-                                               "%(pathname)s/%(filename)s, "
-                                               "%(module)s. %(funcName)s, "
-                                               "%(processName)s. %(process)d"
-                                               "%(lineno)s :%(message)s",
+        self.formatter = logging.Formatter(fmt="%(asctime)s, %(created)f, %(relativeCreated)s, %(threadName)s, %(thread)d, %(msecs)s, %(name)s, %(levelname)s, %(pathname)s, %(filename)s, %(module)s, %(funcName)s, %(processName)s, %(process)d, %(lineno)d, %(message)s",
                                            datefmt="%Y-%m-%d %H:%M:%S")
         self.setFormatter(self.formatter)
         self.logger.addHandler(self)

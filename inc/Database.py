@@ -48,7 +48,6 @@ class Database():
 
     def get_word_id(self, data):
         data = data.split()
-        print(data)
         self.cursor.execute("SELECT woordenID FROM woorden "
                             "WHERE data = %s LIMIT 1", (data))
         self.result = int(self.cursor.fetchone()[0])
