@@ -6,7 +6,6 @@ import math
 import cv2
 import mss
 import logging
-import win32gui
 
 import Core
 
