@@ -134,4 +134,104 @@ cdef class Graphics:
             imcomp = np.array(sct.grab(self.window_region))
         self.testSchreenshot('teststate.png', self.window_region)
         data = detectText(imcomp, '--psm 5')
-        self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframe
+        self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "CheckState (condition) %r", ["Import Multi-Coin Wallet" in data], None)
+        while "Import Multi-Coin Wallet" in data or "Importing wallet" in data:
+            return False
+        else:
+            return True
+
+    def checkBlack(self):
+        with mss.mss() as sct:
+            im = sct.grab(self.window_region)
+            im = Image.frombytes("RGB", im.size, im.bgra, "raw", "BGRX")
+        self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "This is the black value %s", str(np.mean(im)), None)
+        while np.mean(im) < 100:
+            return True
+        else:
+            return False
+
+    def checkError(self):
+        with mss.mss() as sct:
+            imcomp = np.array(sct.grab(self.error_region))
+            self.testSchreenshot('check_error.png', self.error_region)
+        data = detectText(imcomp, '--psm 7')
+        return data
+
+    def checkCoins(self):
+        with mss.mss() as sct:
+            self.im = np.array(sct.grab(self.check_coins))
+        data = detectText(self.im, '--psm 7')
+        try:
+            ret = math.trunc(float(data.replace('$', '')))
+            self.log.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                         "Coin value is %.2f", (ret, None))
+            return ret
+        except:
+            return 0
+
+    def checkwalletName(self):
+        with mss.mss() as sct:
+            self.im = np.array(sct.grab(self.check_wallet_name))
+        pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+        data = pytesseract.image_to_string(self.im)
+        self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                     "checkWalletName: (data) %s", str(data), None)
+        return str(data)
+
+    def checkBluestacks(self, it):
+        crashed = np.array(Image.open("img/bluestacks_error.png").convert("RGBA"))
+        with mss.mss() as sct:
+            bluestacks = np.array(sct.grab(self.window_region))
+            self.testSchreenshot('bluestacks.png', self.window_region)
+        err = np.sum((crashed.astype("float") - bluestacks.astype("float")) ** 2)
+        err /= float(crashed.shape[0] * crashed.shape[1])
+        self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                    "checkBluestacks; (err) %.2f, (it) %d, (condition) %r",
+                     (err, it, (err < it and "BlueStacks" not in detectText(bluestacks, '--psm 1'))), None, None)
+        while err < it and "BlueStacks" not in detectText(bluestacks, '--psm 1'):
+            return True
+        else:
+            return False
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")
+    parser.add_argument('-cf', '--configfile', required=True, type=str,
+                        help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
+    parser.add_argument('-sn', '--screenshotname', required=True, type=str, help="Een naam voor een testscreenshot")
+    args = parser.parse_args()
+
+    file = args.configfile
+    config = configparser.ConfigParser()
+
+    window_region = ""
+    error_region = ""
+    check_coins = ""
+    check_wallet_name = ""
+
+    if config.read(file):
+        config.read(file)
+        for section in config.sections():
+            if section == 'region':
+                for k, v in config.items(section):
+                    v = json.loads(v)
+                    if k == 'window_region':
+                        window_region = v
+                    elif k == 'error_region':
+                        error_region = v
+                    elif k == 'check_coins':
+                        check_coins = v
+                    elif k == 'check_wallet_name':
+                        check_wallet_name = v
+                    else:
+                        print("Corupted config file !")
+
+    g = Graphics(window_region, error_region, check_coins, check_wallet_name)
+    with mss.mss() as sct:
+        monitor = sct.monitors[1]
+
+    left = monitor['left']
+    top = monitor['top']
+    width = monitor['width']
+    height = monitor['height']
+
+    g.testSchreenshot(args.screenshotname, window_region)
