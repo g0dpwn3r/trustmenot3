@@ -590,9 +590,9 @@ class Core(Log.Log):
                           "ChrashDetection (checkCrashed) %r, (checkBlack) %r, (checkState) %r, (checkPing) %r (all conditions in the next if statment are) %r",
                           (self.g.checkCrashed((self.it2 + 1200)), not self.g.checkBlack(),
                            self.g.checkState(), self.g.checkPin(self.it1),
-                           self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and self.g.checkState()), None)
+                           self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and not self.g.checkState()), None)
 
-                if self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and not self.g.checkState():
+                if not self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and not self.g.checkState():
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     self.m.mouseAction(self.t1)
