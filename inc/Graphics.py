@@ -44,13 +44,6 @@ class Graphics():
         self.error_region = tuple(error_region)
         self.check_coins = tuple(check_coins)
         self.check_wallet_name = tuple(check_wallet_name)
-        self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                     "Init graphics, (window_region) (X1: %d, Y1: %d, X2: %d, Y2: %d); (error_region) (X1: %d, Y1: %d, X2: %d, Y2: %d);"
-                     "(check_coins) (X1: %d, Y1: %d, X2: %d, Y2: %d); (check_wallet_name) (X1: %d, Y1: %d, X2: %d, Y2: %d)", (self.window_region[0], self.window_region[1], self.window_region[2], self.window_region[3],
-                                                                                                                              self.error_region[0], self.error_region[1], self.error_region[2], self.error_region[3],
-                                                                                                                              self.check_coins[0], self.check_coins[1], self.check_coins[2], self.check_coins[3],
-                                                                                                                              self.check_wallet_name[0], self.check_wallet_name[1],
-                                                                                                                              self.check_wallet_name[2], self.check_wallet_name[3]), None)
         pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
         self.getFullscreen()
 

@@ -48,6 +48,8 @@ class Log(logging.StreamHandler):
             return False
         except NotImplementedError as e:
             self.logger.error("Error NotImplementedError: %s", (str(e)))
+        except KeyError as e:
+            self.logger.error("Error NotImplementedError: %s", (str(e)))
 
     def flush(self) -> bool:
         if len(self.loglist) == self.flushamount:
