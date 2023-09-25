@@ -108,7 +108,7 @@ class Graphics():
         err = np.sum((pin.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(pin.shape[0] * pin.shape[1])
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De threshold voor waarde (checkPin:) is (err) %d, (it) %d, (condition) %r", (err, it, (err < it)), None)
-        if err < it:
+        if err > it:
             return True
         else:
             return False
