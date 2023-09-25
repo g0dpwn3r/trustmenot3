@@ -475,7 +475,7 @@ class Core(Log.Log):
                 self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                           "Checkbalck = %s, CheckPin = %s, checkState = %s",
                           (self.g.checkBlack(), self.g.checkPin(self.it1), self.g.checkState()), None)
-                if not self.g.checkBlack() and not self.g.checkPin(self.it1) and self.g.checkState():
+                if not self.g.checkBlack() and not self.g.checkPin(self.it1) and not self.g.checkState():
 
                     if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                         if self.g.checkCoins() != 0:
