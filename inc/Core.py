@@ -311,9 +311,9 @@ class Core(Log.Log):
             if self.running:
                 self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                           "ChrashDetection (all conditions are) %r",
-                          [self.g.checkCrashed(self.it2) or not self.g.checkBlack()
+                          [not self.g.checkCrashed(self.it2) or not self.g.checkBlack()
                            or not self.g.checkState() or not self.g.checkPin(self.it1)], None)
-                if self.g.checkCrashed(self.it2) or not self.g.checkBlack() or not self.g.checkState() or not self.g.checkPin(
+                if not self.g.checkCrashed(self.it2) or not self.g.checkBlack() or not self.g.checkState() or not self.g.checkPin(
                         self.it1):
                     if self.g.compareImage(self.it1):
                         time.sleep(self.t1)
