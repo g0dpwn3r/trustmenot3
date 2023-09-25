@@ -592,7 +592,7 @@ class Core(Log.Log):
                            self.g.checkState(), self.g.checkPin(self.it1),
                            self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and self.g.checkState()), None)
 
-                if self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and self.g.checkState():
+                if self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and not self.g.checkState():
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     self.m.mouseAction(self.t1)
