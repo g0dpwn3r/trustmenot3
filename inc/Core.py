@@ -542,7 +542,6 @@ class Core(Log.Log):
         self.save("Core:", logging.DEBUG, os.path.basename(__file__),
                                               getframeinfo(currentframe()).lineno, "CLosing app", None,
                   None)
-        i = 0
         for cor in self.closeList:
             if self.exiting:
                 sys.exit()
@@ -550,8 +549,8 @@ class Core(Log.Log):
                 self.m.x = cor[0]
                 self.m.y = cor[1]
                 self.m.mouseAction(self.t1)
-        i += 1
-        time.sleep(self.t2 + 3)
+                time.sleep(self.t2 + 3)
+
 
     def startApp(self):
         self.save("Appcontroll:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
