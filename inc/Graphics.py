@@ -127,13 +127,11 @@ class Graphics():
         err1 /= float(crashed.shape[0] * crashed.shape[1])
         data = detectText(imcomp, '--psm 11')
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The thresholds for CheckCrashed; (err1) %d, (it) %d, (condition 1) %r, (condition 2) %r", (err1, it, (err1 < it), ("Import Multi-Coin Wallet" not in data)), None)
-        while "Import Multi-Coin Wallet" in data:
-            while err1 > it:
-                return True
-            else:
-                return False
+        while err1 > it:
+            return True
         else:
             return False
+
 
 
     def checkState(self):
