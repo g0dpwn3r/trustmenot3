@@ -40,7 +40,7 @@ def main():
     parser.add_argument('-P', '--port', required=False, type=int, help='mysql port')
     parser.add_argument('-db', '--database', required=False, type=str, help='Database van je MYSQL database')
     parser.add_argument('-dt', '--datatype', required=True, type=str, help='Het data type E.G. excel mysql')
-    parser.add_argument('-ec', '--excelcol', required=True, type=str,
+    parser.add_argument('-ec', '--excelcol', required=False, type=str,
                         help='De collom waaruit de zinnen gepakt moeten worden')
     parser.add_argument('-sf', '--savefile', required=True, type=str, help='Het pad van je save bestand')
     parser.add_argument('-ef', '--excelfile', required=False, type=str, help="Pad naar je excel bestand")
@@ -54,11 +54,13 @@ def main():
     parser.add_argument('-v', '--verbose', required=False, help="Prints output in terminal window", action='store_true')
     parser.add_argument('-rn', '--resumenumber', required=False, type=int, help="Het nummer waarvan je wilt beginnen")
     parser.add_argument('-l', '--limit', required=False, type=int, help="Hoeveel zinnen moet hij verwerken")
-    parser.add_argument('-pin', '--pin', required=False, type=str, help="De pincode van je wallet")
-    parser.add_argument('-it1', '--thres1', required=False, type=int,
-                        help="De hoeveelheid verschill tussen plaatjes")
-    parser.add_argument('-it2', '--thres2', required=False, type=int, help="Threshold 2")
-    parser.add_argument('-cf', '--configfile', required=False, type=str,
+    parser.add_argument('-pin', '--pin', required=True, type=str, help="De pincode van je wallet")
+    parser.add_argument('-it1', '--thres1', required=True, type=int,
+                        help="Het verschil tussen plaatjes")
+    parser.add_argument('-it2', '--thres2', required=True, type=int, help="Het verschil tussen plaatjes maar dan hoger")
+
+    parser.add_argument('-bst', '--bthres', required=True, type=int, help="Threshold 2")
+    parser.add_argument('-cf', '--configfile', required=True, type=str,
                         help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
     parser.add_argument('-F', '--firstime', required=False, action='store_true',
                         help="Voegt de nieuwe cooordinaten toe via de setup wizzard")
@@ -73,7 +75,7 @@ def main():
                         help="Begin meteen met wachtwoorden cracken !")
     parser.add_argument('-C', '--countdown', required=False, type=int,
                         help="Begin programma met aftellen")
-    parser.add_argument('-lF', '--flush', required=False, type=int, help="Hoe vaak moet de log informatie opgeslagen worden")
+    parser.add_argument('-lF', '--flush', required=True, type=int, help="Hoe vaak moet de log informatie opgeslagen worden")
     parser.add_argument('-24', '--length24', required=False, action='store_true',
                         help='24 woorden in plaats van 12')
 

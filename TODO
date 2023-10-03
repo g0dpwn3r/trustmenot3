@@ -1,4 +1,3 @@
 Check wallets in datbase trigger function try
-Change mainloop logic for better pause and exit speeds plus compareimage check
-replace if with while else
 Dynamic setup set stepnumber with input
+Portrait landscape mode detection

@@ -5,16 +5,16 @@ import configparser
 import math
 import cv2
 import mss
+import win32gui
 import logging
+import os
 
 import Core
 
 from inspect import currentframe, getframeinfo
+from PIL import Image
 
 import numpy as np
-import os
-
-from PIL import Image
 
 def detectText(img, mode):
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
