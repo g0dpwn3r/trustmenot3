@@ -62,6 +62,8 @@ def main():
     parser.add_argument('-bst', '--bthres', required=True, type=int, help="Threshold 2")
     parser.add_argument('-cf', '--configfile', required=True, type=str,
                         help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
+    parser.add_argument('-wT', '--window_title', required=True, type=str,
+                        help="De titel van het venster van emulator")
     parser.add_argument('-F', '--firstime', required=False, action='store_true',
                         help="Voegt de nieuwe cooordinaten toe via de setup wizzard")
     parser.add_argument('-Np', '--newphone', required=False, action='store_true',

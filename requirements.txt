@@ -15,3 +15,4 @@ opencv-python
 pywin32
 varname
 cython
+Xlib

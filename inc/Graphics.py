@@ -3,6 +3,7 @@ import json
 import argparse
 import configparser
 import math
+import platform
 import cv2
 import mss
 import win32gui
@@ -12,6 +13,7 @@ import os
 import Core
 
 from inspect import currentframe, getframeinfo
+from Xlib import display
 from PIL import Image
 
 import numpy as np
@@ -34,8 +36,9 @@ class Graphics():
     check_coins = ()
     check_wallet_name = ()
     cash = ""
+    window_title = "Bluestacks App Player 2"
 
-    def __init__(self, window_region, error_region, check_coins, check_wallet_name):
+    def __init__(self, window_region, error_region, check_coins, check_wallet_name, window_title):
         self.log = Core.Core.log
         self.window_region = window_region
         self.get_box = window_region
@@ -43,6 +46,7 @@ class Graphics():
         self.error_region = tuple(error_region)
         self.check_coins = tuple(check_coins)
         self.check_wallet_name = tuple(check_wallet_name)
+        self.window_title = window_title
         pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
         self.getFullscreen()
 
@@ -105,9 +109,61 @@ class Graphics():
         else:
             return False
 
-    def checkPortrait(self, hwnd, extra):
-       rect = win32gui.GetWindowRect(hwnd)
+    def checkLandscape(self):
+        self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__),
+                      getframeinfo(currentframe()).lineno, "The operating system is %s", platform.system())
+        if platform.system() == "Windows":
+            hwnd = win32gui.FindWindow(None, self.window_title)
+            if hwnd:
+                rect = win32gui.GetWindowRect(hwnd)
+                self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__),
+                              getframeinfo(currentframe()).lineno, "The window cordinates are: %s\n, the window region landscape is: %s \n, the window region portrait: %s\n,the landscape condition is: %r\n, the portrait condition is %r", (str(rect), str(self.window_region), str(self.window_portrait), (self.window_region == rect), (self.window_portrait == rect)))
+                if self.window_region == rect:
+                    self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__),
+                                  getframeinfo(currentframe()).lineno, "The window is in landscape mode")
+                    return True
+                elif self.window_portrait == rect:
+                    self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__),
+                                  getframeinfo(currentframe()).lineno, "The window is in portrait mode")
+                    return False
+                else:
+                    return False
+            else:
+                self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The window %s is not found !", self.window_title)
+                return False
+        else:
+            d = display.Display()
+            root = d.screen().root
+            window_ids = root.get_full_property(display.Xatom._NET_CLIENT_LIST, 0).value
 
+            for window_id in window_ids:
+                window = d.create_resource_object('window', window_id)
+                window_name_prop = window.get_full_property(display.Xatom.WM_NAME, 0)
+                if window_name_prop and self.window_title in window_name_prop.value:
+                    geometry = window.get_geometry()
+                    top_left_x = geometry.x
+                    top_left_y = geometry.y
+                    bottom_right_x = top_left_x + geometry.width
+                    bottom_right_y = top_left_y + geometry.height
+                    rect = [[top_left_x, top_left_y], [bottom_right_x, bottom_right_y]]
+                    self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__),
+                                  getframeinfo(currentframe()).lineno,
+                                  "The window cordinates are: %s\n, the window region landscape is: %s \n, the window region portrait: %s\n,the landscape condition is: %r\n, the portrait condition is %r",
+                                  (str(rect), str(self.window_region), str(self.window_portrait),
+                                   (self.window_region == rect), (self.window_portrait == rect)))
+                    if self.window_region == rect:
+                        self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__),
+                                      getframeinfo(currentframe()).lineno, "The window is in landscape mode")
+                        return True
+                    elif self.window_portrait == rect:
+                        self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__),
+                                      getframeinfo(currentframe()).lineno, "The window is in portrait mode")
+                        return False
+                    else:
+                        return False
+                else:
+                    return False
+            return False
 
     def checkCrashed(self, it):
         crashed = np.array(Image.open("img/crashed.png").convert("RGBA"))
