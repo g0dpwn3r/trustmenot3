@@ -111,14 +111,10 @@ class SetupWizard:
             hwnd = win32gui.FindWindow(None, self.window_title)
             self.window_region = win32gui.GetWindowRect(hwnd)
             print("Zorg dat het venster in portret modus is en druk verder: ")
-            self.max = 2
             self.key_confirm()
-            self.setup()
             self.window_portrait = win32gui.GetWindowRect(hwnd)
             print("Selecteer de error boodschap")
-            self.max = 2
             self.key_confirm()
-            self.setup()
             self.error_region = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
             print("Selecteer waar de prijs komt te staan")
             self.max = 2
