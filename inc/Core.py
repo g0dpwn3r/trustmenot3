@@ -117,7 +117,7 @@ class Core(Log.Log):
         Core.flushamount = self.flushamount = args.flush
 
         if self.ft and not self.direct:
-            self.setup = SetupWizard.SetupWizard(self.configfile, self.newphone)
+            self.setup = SetupWizard.SetupWizard(self.configfile, self.window_title)
 
         Core.db = self.db = Database.Database(args.host, args.user, args.password, args.database, args.port)
 

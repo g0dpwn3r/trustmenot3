@@ -7,6 +7,7 @@ import time
 
 import pyautogui
 import Core
+import win32gui
 
 from pynput import mouse
 from pynput import keyboard
@@ -36,54 +37,49 @@ class SetupWizard:
     running = False
     exiting = False
     defaultWallet = "soon salon replace pelican recipe ritual float vintage satisfy organ swallow square"
+    window_title = ""
     configDict = {'mainList': [], 'startList': [], 'appList': [], 'pincodeList': [], 'cashList': [], 'okList': [], 'pasteList': [], 'freshList': [], 'notsoFreshList': [], 'closeList': [], 'okError': 0}
     max = 1
     i = 1
     okError = 1000
 
 
-    def __init__(self, config, fresh):
+    def __init__(self, config, window_title):
         if not self.exiting:
             self.m = Core.Core.m
+            self.window_title = window_title
             print("Select bluestacks and then the app  Select app")
             self.max = 2
             self.key_confirm()
             self.setup()
             self.appList = self.cordinateList
-            if fresh:
-                print("Ga verder met bestaande wallet")
-                self.max = 3
-                self.key_confirm()
-                self.setup()
-                self.freshList = self.cordinateList
-                print("Select all the numbers on the pincode aapp")
-                self.max = 10
-                self.key_confirm()
-                self.setup()
-                self.pincodeList = self.cordinateList
-                print("Select multicoin wallet en het passphrase text veldt en de bevestegingsknop")
-                self.max = 2
-                self.key_confirm()
-                self.setup()
-                self.notsoFreshList = self.cordinateList
-                pc.copy(self.defaultWallet)
-                pyautogui.hotkey('ctrl', 'v')
-                print("Ga verder")
-                self.max = 1
-                self.key_confirm()
-                self.setup()
-                self.notsoFreshList.extend(self.cordinateList)
-                print("Selecteer home en heropen de app")
-                self.max = 1
-                self.key_confirm()
-                self.setup()
-                self.notsoFreshList.extend(self.cordinateList)
-            else:
-                print("Select all the numbers on the pincode aapp")
-                self.max = 10
-                self.key_confirm()
-                self.setup()
-                self.pincodeList = self.cordinateList
+            print("Ga verder met bestaande wallet")
+            self.max = 3
+            self.key_confirm()
+            self.setup()
+            self.freshList = self.cordinateList
+            print("Select all the numbers on the pincode aapp")
+            self.max = 10
+            self.key_confirm()
+            self.setup()
+            self.pincodeList = self.cordinateList
+            print("Select multicoin wallet en het passphrase text veldt en de bevestegingsknop")
+            self.max = 2
+            self.key_confirm()
+            self.setup()
+            self.notsoFreshList = self.cordinateList
+            pc.copy(self.defaultWallet)
+            pyautogui.hotkey('ctrl', 'v')
+            print("Ga verder")
+            self.max = 1
+            self.key_confirm()
+            self.setup()
+            self.notsoFreshList.extend(self.cordinateList)
+            print("Selecteer home en heropen de app")
+            self.max = 1
+            self.key_confirm()
+            self.setup()
+            self.notsoFreshList.extend(self.cordinateList)
             print("select multicoin wallet ")
             self.max = 5
             self.key_confirm()
@@ -104,25 +100,21 @@ class SetupWizard:
             self.key_confirm()
             self.setup()
             self.homeList = self.cordinateList
-            if not fresh:
-                self.cashList = self.startList[0]
-            else:
-                self.cashList = self.notsoFreshList[3]
+            self.cashList = self.notsoFreshList[3]
             self.pasteList = self.mainList[1]
             self.okList = self.mainList[2]
             self.okError = self.mainList[2][1] + (self.mainList[2][1]/100)*5.264
-            print("Selecteer de linker boven hoek en de rechter onderhoek van het volgende")
-            print("Selecteer het venster")
+            print("Zorg dat het venster in landscape modus is en druk verder:")
             self.max = 2
             self.key_confirm()
             self.setup()
-            self.window_region = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
-            print("Selecteer de hoeken van het venster in portret modus ")
+            hwnd = win32gui.FindWindow(None, self.window_title)
+            self.window_region = win32gui.GetWindowRect(hwnd)
+            print("Zorg dat het venster in portret modus is en druk verder: ")
             self.max = 2
             self.key_confirm()
             self.setup()
-            self.window_portrait = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0],
-                                  self.cordinateList[1][1]]
+            self.window_portrait = win32gui.GetWindowRect(hwnd)
             print("Selecteer de error boodschap")
             self.max = 2
             self.key_confirm()
