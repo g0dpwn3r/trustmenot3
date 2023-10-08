@@ -131,17 +131,11 @@ class SetupWizard:
             self.setup()
             self.check_wallet_name = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
             self.config = configparser.ConfigParser()
-            if not fresh:
-                self.configDict = {'mainList': self.mainList, 'startList': self.startList,
-                                   'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList,
-                                   'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList, 'homeList': self.homeList,
-                                   'okError': self.okError}
-            else:
-                self.configDict = {'mainList': self.mainList, 'startList': self.startList,
-                                   'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList,
-                                   'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList,  'homeList': self.homeList,
-                                   'freshList': self.freshList, 'notsoFreshList': self.notsoFreshList,
-                                   'okError': self.okError}
+            self.configDict = {'mainList': self.mainList, 'startList': self.startList,
+                               'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList,
+                               'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList,  'homeList': self.homeList,
+                               'freshList': self.freshList, 'notsoFreshList': self.notsoFreshList,
+                               'okError': self.okError}
             self.config['cord'] = self.configDict
             self.config['region'] = {'window_region': self.window_region, 'window_portrait': self.window_portrait, 'error_region': self.error_region, 'check_coins': self.check_coins, 'check_wallet_name': self.check_wallet_name}
             with open(config, 'w') as configfile:
