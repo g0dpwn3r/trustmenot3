@@ -159,7 +159,7 @@ class Core(Log.Log):
         if self.secure:
             del (self.corList[1])
 
-        self.g = Graphics.Graphics(self.window_region, self.error_region, self.check_coins, self.check_wallet_name, self.window_title)
+        self.g = Graphics.Graphics(self.window_region, self.error_region, self.check_coins, self.check_wallet_name, self.window_portrait, self.window_title)
         self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "Graphics initialized"
                   "(window_region)"

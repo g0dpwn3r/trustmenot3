@@ -38,7 +38,7 @@ class Graphics():
     cash = ""
     window_title = "Bluestacks App Player 2"
 
-    def __init__(self, window_region, error_region, check_coins, check_wallet_name, window_title):
+    def __init__(self, window_region, error_region, check_coins, check_wallet_name, window_portrait, window_title):
         self.log = Core.Core.log
         self.window_region = window_region
         self.get_box = window_region
@@ -47,6 +47,7 @@ class Graphics():
         self.check_coins = tuple(check_coins)
         self.check_wallet_name = tuple(check_wallet_name)
         self.window_title = window_title
+        self.window_portrait = window_portrait
         pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
         self.getFullscreen()
 
