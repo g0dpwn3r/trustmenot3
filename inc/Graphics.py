@@ -117,19 +117,19 @@ class Graphics():
             if hwnd:
                 rect = win32gui.GetWindowRect(hwnd)
                 self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__),
-                              getframeinfo(currentframe()).lineno, "The window cordinates are: %s\n, the window region landscape is: %s \n, the window region portrait: %s\n,the landscape condition is: %r\n, the portrait condition is %r", (str(rect), str(self.window_region), str(self.window_portrait), (self.window_region == rect), (self.window_portrait == rect)))
+                              getframeinfo(currentframe()).lineno, "The window cordinates are: %s\n, the window region landscape is: %s \n, the window region portrait: %s\n,the landscape condition is: %r\n, the portrait condition is %r", (str(rect), str(self.window_region), str(self.window_portrait), (self.window_region == rect), (self.window_portrait == rect)), None)
                 if self.window_region == rect:
                     self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__),
-                                  getframeinfo(currentframe()).lineno, "The window is in landscape mode")
+                                  getframeinfo(currentframe()).lineno, "The window is in landscape mode", None, None)
                     return True
                 elif self.window_portrait == rect:
                     self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__),
-                                  getframeinfo(currentframe()).lineno, "The window is in portrait mode")
+                                  getframeinfo(currentframe()).lineno, "The window is in portrait mode", None, None)
                     return False
                 else:
                     return False
             else:
-                self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The window %s is not found !", self.window_title)
+                self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The window %s is not found !", self.window_title, None)
                 return False
         else:
             d = display.Display()
