@@ -420,8 +420,8 @@ class Core(Log.Log):
     def mainMysql(self):
         with keyboard.Listener(on_press=self.on_press) as k:
             if self.newphone:
-            while self.i <= int(self.db.count[0]):
-                self.mainLoop()
+                while self.i <= int(self.db.count[0]):
+                    self.mainLoop()
             k.join()
 
 
