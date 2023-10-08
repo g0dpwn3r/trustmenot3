@@ -111,7 +111,7 @@ class Graphics():
 
     def checkLandscape(self):
         self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__),
-                      getframeinfo(currentframe()).lineno, "The operating system is %s", platform.system())
+                      getframeinfo(currentframe()).lineno, "The operating system is %s", (platform.system()), None)
         if platform.system() == "Windows":
             hwnd = win32gui.FindWindow(None, self.window_title)
             if hwnd:
