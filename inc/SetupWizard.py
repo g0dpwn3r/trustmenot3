@@ -107,10 +107,10 @@ class SetupWizard:
             print("Zorg dat het venster in landscape modus is en druk verder:")
             self.key_confirm()
             hwnd = win32gui.FindWindow(None, self.window_title)
-            self.window_region = win32gui.GetWindowRect(hwnd)
+            self.window_region = list(win32gui.GetWindowRect(hwnd))
             print("Zorg dat het venster in portret modus is en druk verder: ")
             self.key_confirm()
-            self.window_portrait = win32gui.GetWindowRect(hwnd)
+            self.window_portrait = list(win32gui.GetWindowRect(hwnd))
             print("Selecteer de error boodschap")
             self.max = 2
             self.key_confirm()
