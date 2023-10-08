@@ -141,8 +141,8 @@ class Core(Log.Log):
             self.it1 = args.thres1
         if args.thres2:
             self.it2 = args.thres2
-        if args.bst:
-            self.bst = args.bst
+        if args.bthres:
+            self.bst = args.bthres
         if args.limit:
             self.l = args.limit
         if args.resumenumber:

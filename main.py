@@ -64,6 +64,7 @@ def main():
                         help='24 woorden in plaats van 12')
 
     args = parser.parse_args()
+    Core.Core(args)
 
 if __name__ == '__main__':
     main()
