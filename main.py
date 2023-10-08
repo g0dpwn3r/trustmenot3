@@ -4,7 +4,6 @@ import argparse
 import logging
 
 from pynput import keyboard
-from pynput.keyboard import Key
 
 from inspect import currentframe, getframeinfo
 
@@ -13,23 +12,6 @@ import Core
 import Log
 
 log = None
-
-def on_press(key):
-    global log
-    log = Log.Log()
-
-    if key == Key.space:
-        log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                     "Hij neemt even  pauze (running) %r",
-                 [Core.Core.running], None)
-        Core.Core.running = not Core.Core.running
-    elif key == Key.esc:
-        print(log)
-        log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                    "Hij stop ermee (exiting)",
-                 [Core.Core.exiting], None)
-        Core.Core.exiting = True
-        return False
 
 def main():
 
@@ -59,7 +41,7 @@ def main():
                         help="Het verschil tussen plaatjes")
     parser.add_argument('-it2', '--thres2', required=True, type=int, help="Het verschil tussen plaatjes maar dan hoger")
 
-    parser.add_argument('-bst', '--bthres', required=True, type=int, help="Threshold 2")
+    parser.add_argument('-bst', '--bthres', required=True, type=float, help="Bluestacks sleep timer")
     parser.add_argument('-cf', '--configfile', required=True, type=str,
                         help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
     parser.add_argument('-wT', '--window_title', required=True, type=str,
@@ -82,12 +64,6 @@ def main():
                         help='24 woorden in plaats van 12')
 
     args = parser.parse_args()
-
-    with keyboard.Listener(on_press=on_press) as k:
-        Core.Core(args)
-        k.join()
-
-
 
 if __name__ == '__main__':
     main()

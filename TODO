@@ -1,2 +1,6 @@
 Check wallets in datbase trigger function try
 Dynamic setup set stepnumber with input
+Fix pauze in setup *
+Fix Dat direct mode niet werkt met -Np en -F *
+Multi winow support Testen
+New wallet BNB niet selecteren *

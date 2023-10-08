@@ -20,6 +20,8 @@ import configparser
 import pyautogui
 
 from inspect import currentframe, getframeinfo
+from pynput import keyboard
+from pynput.keyboard import Key
 
 import pyperclip as pc
 
@@ -55,6 +57,7 @@ class Core(Log.Log):
     check_coins = [1510, 517, 1717, 579]
     check_wallet_name = [1517, 585, 1718, 633]
     running = True
+    direct = False
     length24 = False
     exiting = False
     Ndb = False
@@ -101,11 +104,11 @@ class Core(Log.Log):
         self.cnum = args.countdown
         self.t1 = args.timer1
         self.t2 = args.timer2
-        self.bst = args.bst
         self.newphone = args.newphone
         self.length24 = args.length24
         self.ft = args.firstime
         self.GenDB = args.genDB
+        self.direct = args.direct
         self.window_title = args.window_title
         self.Ndb = args.newdatabase
         self.pin = list(args.pin)
@@ -113,7 +116,7 @@ class Core(Log.Log):
         self.configfile = args.configfile
         Core.flushamount = self.flushamount = args.flush
 
-        if self.ft:
+        if self.ft and not self.direct:
             self.setup = SetupWizard.SetupWizard(self.configfile, self.newphone)
 
         Core.db = self.db = Database.Database(args.host, args.user, args.password, args.database, args.port)
@@ -126,7 +129,7 @@ class Core(Log.Log):
             self.thread.daemon = True
             self.thread.start()
             self.threadlog.start(self.thread.name)
-            if self.Ndb:
+            if self.Ndb and self.newphone and not self.direct:
                 i = 35
                 self.countdown(i)
 
@@ -138,6 +141,8 @@ class Core(Log.Log):
             self.it1 = args.thres1
         if args.thres2:
             self.it2 = args.thres2
+        if args.bst:
+            self.bst = args.bst
         if args.limit:
             self.l = args.limit
         if args.resumenumber:
@@ -231,6 +236,8 @@ class Core(Log.Log):
         else:
             self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                       "Invalid datatype (dataType) %s", self.dataType, None)
+
+
 
     def read_config(self, file):
         if self.config.read(file):
@@ -411,14 +418,19 @@ class Core(Log.Log):
         self.startApp()
 
     def mainMysql(self):
-        if self.newphone:
-            self.g.testSchreenshot('img/chrashed.png', self.window_region)
-        while self.i <= int(self.db.count[0]):
-            self.mainLoop()
+        with keyboard.Listener(on_press=self.on_press) as k:
+            if self.newphone:
+                self.g.testSchreenshot('img/chrashed.png', self.window_region)
+            while self.i <= int(self.db.count[0]):
+                self.mainLoop()
+            k.join()
+
 
     def mainXL(self):
-        for i, d in enumerate(self.xl.data[self.i:]):
-            self.mainLoop(i, d)
+        with keyboard.Listener(on_press=self.on_press) as k:
+            for i, d in enumerate(self.xl.data[self.i:]):
+                self.mainLoop(i, d)
+            k.join()
 
     def save_data(self):
         self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
@@ -691,11 +703,27 @@ class Core(Log.Log):
                                 time.sleep(self.t2 + 5)
                         elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[3]),
                                               True):
-                            self.m.mouseAction(self.t1)
                             time.sleep(self.t2 + 7)
                             return False
                     else:
                         self.resetApp()
+
+    def on_press(key):
+        global log
+        log = Log.Log()
+
+        if key == Key.space:
+            log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                     "Hij neemt even  pauze (running) %r",
+                     [Core.Core.running], None)
+            Core.Core.running = not Core.Core.running
+        elif key == Key.esc:
+            print(log)
+            log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                     "Hij stop ermee (exiting)",
+                     [Core.Core.exiting], None)
+            Core.Core.exiting = True
+            return False
 
     def __del__(self):
         stop = threading.Event()
