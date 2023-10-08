@@ -183,6 +183,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")
     parser.add_argument('-cf', '--configfile', required=True, type=str,
                         help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
-    parser.add_argument('-R', '--completereinstall', required=False, action='store_true')
+    parser.add_argument('-wT', '--windowtitle', required=True, type=str)
     args = parser.parse_args()
-    SetupWizard(args.configfile, args.completereinstall)
+    SetupWizard(args.configfile, args.windowtitle)
