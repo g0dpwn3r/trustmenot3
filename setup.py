@@ -29,5 +29,5 @@ setup(
     name='Trustmenot3',
     version='0.8',
     packages=find_packages(),
-    ext_modules=cythonize("Inc/**/*.py"),
+    ext_modules=cythonize(["*.py", "Inc/**/*.py"]),
 )
