@@ -167,17 +167,19 @@ class Graphics():
             return False
 
     def checkCrashed(self, it):
-        crashed = np.array(Image.open("img/crashed.png").convert("RGBA"))
-
+        chrashed1 = np.array(Image.open("img/chrashed.1.png").convert("RGBA"))
+        chrashed2 = np.array(Image.open("img/chrashed.2.png").convert("RGBA"))
         with mss.mss() as sct:
            imcomp = np.array(sct.grab(self.window_region))
 
-        err1 = np.sum((crashed.astype("float") - imcomp.astype("float")) ** 2)
-        err1 /= float(crashed.shape[0] * crashed.shape[1])
+        err1 = np.sum((chrashed1.astype("float") - imcomp.astype("float")) ** 2)
+        err1 /= float(chrashed1.shape[0] * chrashed1.shape[1])
+        err2 = np.sum((chrashed2.astype("float") - imcomp.astype("float")) ** 2)
+        err2 /= float(chrashed2.shape[0] * chrashed2.shape[1])
         data = detectText(imcomp, '--psm 11')
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The thresholds for CheckCrashed; (err1) %d, (it) %d, (condition 1) %r, (condition 2) %r", (err1, it, (err1 < it), ("Import Multi-Coin Wallet" not in data)), None)
         while "Import Multi-Coin Wallet" not in data:
-            while err1 < it:
+            while err1 < it and err2 < it:
                 return True
             else:
                 return False
