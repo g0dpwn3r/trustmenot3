@@ -563,8 +563,8 @@ class Core(Log.Log):
                     else:
                         self.m.x = cor[0]
                     self.m.y = cor[1]
-                    self.m.mouseAction(self.t1)
                     time.sleep(self.t2 + 3)
+                    self.m.mouseAction(self.t1)
             else:
                 self.resetApp()
 
