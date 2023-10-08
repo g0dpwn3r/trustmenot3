@@ -420,7 +420,6 @@ class Core(Log.Log):
     def mainMysql(self):
         with keyboard.Listener(on_press=self.on_press) as k:
             if self.newphone:
-                self.g.testSchreenshot('img/chrashed.1.png', self.window_region)
             while self.i <= int(self.db.count[0]):
                 self.mainLoop()
             k.join()
@@ -579,7 +578,7 @@ class Core(Log.Log):
             self.m.y = self.appList[0][1]
             self.m.mouseAction(self.t1)
             time.sleep(self.bst)
-        self.g.testSchreenshot('img/chrashed.2.png', self.window_region)
+        self.g.testSchreenshot('img/chrashed.png', self.window_region)
         if not self.g.checkLandscape():
             self.m.x = self.appList[1][0] - (self.appList[1][0] / 100) * 33.75
         else:
@@ -648,7 +647,7 @@ class Core(Log.Log):
                 sys.exit()
             while self.running:
                 if self.g.checkLandscape():
-                    while not self.g.checkBlack() and not self.g.checkPin(
+                    while not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
                             self.it1) and not self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]
