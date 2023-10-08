@@ -4,6 +4,7 @@ from setuptools import setup
 import time
 import numpy as np
 import argparse
+import win32gui
 
 import ctypes
 import pyperclip as pc
