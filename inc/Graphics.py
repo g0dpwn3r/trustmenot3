@@ -6,6 +6,8 @@ import math
 import platform
 import cv2
 import mss
+import pywin32_bootstrap
+import win32gui_struct
 import win32gui
 import logging
 import os
