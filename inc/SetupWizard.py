@@ -105,16 +105,16 @@ class SetupWizard:
             self.okList = self.mainList[2]
             self.okError = self.mainList[2][1] + (self.mainList[2][1]/100)*5.264
             print("Zorg dat het venster in landscape modus is en druk verder:")
-            self.max = 2
             self.key_confirm()
-            self.setup()
             hwnd = win32gui.FindWindow(None, self.window_title)
             self.window_region = win32gui.GetWindowRect(hwnd)
             print("Zorg dat het venster in portret modus is en druk verder: ")
             self.key_confirm()
             self.window_portrait = win32gui.GetWindowRect(hwnd)
             print("Selecteer de error boodschap")
+            self.max = 2
             self.key_confirm()
+            self.setup()
             self.error_region = [self.cordinateList[0][0], self.cordinateList[0][1], self.cordinateList[1][0], self.cordinateList[1][1]]
             print("Selecteer waar de prijs komt te staan")
             self.max = 2
