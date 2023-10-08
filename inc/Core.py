@@ -590,7 +590,10 @@ class Core(Log.Log):
             while self.g.checkPin(self.it1):
                 self.enterPin()
             else:
-                self.m.x = self.appList[1][0]
+                if not self.g.checkLandscape():
+                    self.m.x = self.appList[1][0] - (self.appList[1][0] / 100) * 33.75
+                else:
+                    self.m.x = self.appList[1][0]
                 self.m.y = self.appList[1][1]
                 self.m.mouseAction(self.t1)
 
@@ -716,7 +719,6 @@ class Core(Log.Log):
                      [Core.Core.running], None)
             Core.Core.running = not Core.Core.running
         elif key == Key.esc:
-            print(log)
             log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                      "Hij stop ermee (exiting)",
                      [Core.Core.exiting], None)
