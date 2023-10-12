@@ -36,7 +36,7 @@ class GenDB():
     woorden = []
     tables = {}
 
-    def __init__(self, host, user, password, database, port, excelfile, col, resume, length24, destroy):
+    def __init__(self, host, user, password, database, port, excelfile, col, length24, destroy):
         self.log = Core.Core.log
         self.host = host
         self.user = user
@@ -46,16 +46,14 @@ class GenDB():
         self.excelfile = excelfile
         self.col = col
         self.verbose = Core.Core.verbose
-        self.resume = resume
         self.length24 = length24
         self.destroy = destroy
         self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password, port=self.port)
         self.cursor = self.mysql.cursor(buffered=True)
 
         self.startime = time.time()
-        if not self.resume:
-            if self.destroy:
-                self.delete_db()
+        if self.destroy:
+            self.delete_db()
             self.create_log_table()
             self.create_tables()
             self.log.save("Regenerator:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,

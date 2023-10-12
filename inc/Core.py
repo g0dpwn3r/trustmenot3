@@ -123,8 +123,7 @@ class Core(Log.Log):
 
         if self.GenDB:
             self.thread = threading.Thread(target=GenDB.GenDB, args=(
-                args.host, args.user, args.password, args.database, args.port, args.excelfile, args.excelcol,
-                not self.newphone, self.length24, self.Ndb))
+                args.host, args.user, args.password, args.database, args.port, args.excelfile, args.excelcol, self.length24, self.Ndb))
             self.threadlog = ThreadLogger.ThreadLogger(self.thread.name)
             self.thread.daemon = True
             self.thread.start()
