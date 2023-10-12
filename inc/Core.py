@@ -642,7 +642,7 @@ class Core(Log.Log):
         self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "De telefoon nu opnieuw instellen", None, None)
         for cor in self.freshList:
-            while self.exiting:
+            if self.exiting:
                 sys.exit()
             while self.running:
                 if self.g.checkLandscape():
@@ -704,6 +704,8 @@ class Core(Log.Log):
                             return False
                     else:
                         self.resetApp()
+                else:
+                    self.resetApp()
 
     def on_press(self, key):
         global log
