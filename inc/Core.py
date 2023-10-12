@@ -712,13 +712,13 @@ class Core(Log.Log):
         if key == Key.space:
             log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                      "Hij neemt even  pauze (running) %r",
-                     [Core.Core.running], None)
-            Core.Core.running = not Core.Core.running
+                     [self.running], None)
+            self.running = not self.running
         elif key == Key.esc:
             log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                      "Hij stop ermee (exiting)",
-                     [Core.Core.exiting], None)
-            Core.Core.exiting = True
+                     [self.exiting], None)
+            self.exiting = True
             return False
 
     def __del__(self):
