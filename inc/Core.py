@@ -705,7 +705,7 @@ class Core(Log.Log):
                     else:
                         self.resetApp()
 
-    def on_press(key):
+    def on_press(self, key):
         global log
         log = Log.Log()
 
