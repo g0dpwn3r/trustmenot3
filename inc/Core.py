@@ -578,7 +578,7 @@ class Core(Log.Log):
             self.m.mouseAction(self.t1)
             time.sleep(self.bst)
         self.g.testSchreenshot('img/chrashed.png', self.window_region)
-        if self.g.checkLandscape():
+        if not self.g.checkLandscape():
             self.m.x = self.appList[1][0] - (self.appList[1][0] / 100) * 33.75
         else:
             self.m.x = self.appList[1][0]

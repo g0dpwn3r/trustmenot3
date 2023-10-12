@@ -245,7 +245,7 @@ class Graphics():
         self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                     "checkBluestacks; (err) %.2f, (it) %d, (condition) %r",
                      (err, it, (err < it and "BlueStacks" not in detectText(bluestacks, '--psm 1'))), None, None)
-        while err < it and "BlueStacks" not in detectText(bluestacks, '--psm 1'):
+        while err < it:
             return True
         else:
             return False
