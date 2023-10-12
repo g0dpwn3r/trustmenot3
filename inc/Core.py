@@ -177,64 +177,66 @@ class Core(Log.Log):
                                                        self.g.check_wallet_name[0], self.g.check_wallet_name[1],
                                                        self.g.check_wallet_name[2], self.g.check_wallet_name[3]), None,
                   None)
-        if self.dataType == "mysql":
-            if args.countdown:
-                self.countdown(self.cnum)
-                self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                          "Counting down (countdown) %r", [args.countdown], None, None)
-            if args.newphone:
-                self.g.testSchreenshot('img/bluestacks_error.png', self.g.window_region)
-                self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                          "Setting up new phone (newphone) %r", [args.newphone], None, None)
-            if not args.direct:
-                self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                          "Starting app (direct) %r", [args.direct], None, None)
-                self.startApp()
+        with keyboard.Listener(on_press=self.on_press) as k:
+            if self.dataType == "mysql":
+                if args.countdown:
+                    self.countdown(self.cnum)
+                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                              "Counting down (countdown) %r", [args.countdown], None, None)
+                if args.newphone:
+                    self.g.testSchreenshot('img/bluestacks_error.png', self.g.window_region)
+                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                              "Setting up new phone (newphone) %r", [args.newphone], None, None)
+                if not args.direct:
+                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                              "Starting app (direct) %r", [args.direct], None, None)
+                    self.startApp()
 
-            self.db.get_data_count()
-            self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                      "Counting data", None, None)
-            self.g.checkImage()
-            self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                      "Checking Image", None, None)
-            self.mainMysql()
-            self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                      "Starting mysql loop", None, None)
-        elif self.dataType == 'excel':
-            self.walletfile = args.walletfile
-            if not self.walletfile:
-                self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                          "Geen walletfile gevonden (walletfile) %s", self.walletfile, None)
-                sys.exit()
-            self.xl = Excel.Excel(args.excelfile, args.excelcol)
-            self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                      "Loading excel file", None, None)
-            self.xl.loadXL()
-            self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                      "Excel file loaded", None, None)
-            if args.countdown:
-                self.countdown(self.cnum)
+                self.db.get_data_count()
                 self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                          "Counting down (countdown) %r", [args.countdown], None)
-            if args.newphone:
-                self.g.testSchreenshot('img/bluestacks_error.png', self.g.window_region)
+                          "Counting data", None, None)
+                self.g.checkImage()
                 self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                          "Setting up new phone (newphone) %r", [args.newphone], None)
+                          "Checking Image", None, None)
+                self.mainMysql()
+                self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                          "Starting mysql loop", None, None)
+            elif self.dataType == 'excel':
+                self.walletfile = args.walletfile
+                if not self.walletfile:
+                    self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                              "Geen walletfile gevonden (walletfile) %s", self.walletfile, None)
+                    sys.exit()
+                self.xl = Excel.Excel(args.excelfile, args.excelcol)
+                self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                          "Loading excel file", None, None)
+                self.xl.loadXL()
+                self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                          "Excel file loaded", None, None)
+                if args.countdown:
+                    self.countdown(self.cnum)
+                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                              "Counting down (countdown) %r", [args.countdown], None)
+                if args.newphone:
+                    self.g.testSchreenshot('img/bluestacks_error.png', self.g.window_region)
+                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                              "Setting up new phone (newphone) %r", [args.newphone], None)
 
-            if not args.direct:
-                self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                          "Starting app (direct) %r", [args.direct], None)
-                self.startApp()
+                if not args.direct:
+                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                              "Starting app (direct) %r", [args.direct], None)
+                    self.startApp()
 
-            self.g.checkImage()
-            self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                      "Checking Image", None, None)
-            self.mainXL()
-            self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                      "Starting excel loop", None, None)
-        else:
-            self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                      "Invalid datatype (dataType) %s", self.dataType, None)
+                self.g.checkImage()
+                self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                          "Checking Image", None, None)
+                self.mainXL()
+                self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                          "Starting excel loop", None, None)
+            else:
+                self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                          "Invalid datatype (dataType) %s", self.dataType, None)
+        k.join()
 
 
 
@@ -417,18 +419,13 @@ class Core(Log.Log):
         self.startApp()
 
     def mainMysql(self):
-        with keyboard.Listener(on_press=self.on_press) as k:
-            if self.newphone:
-                while self.i <= int(self.db.count[0]):
-                    self.mainLoop()
-            k.join()
+        while self.i <= int(self.db.count[0]):
+            self.mainLoop()
 
 
     def mainXL(self):
-        with keyboard.Listener(on_press=self.on_press) as k:
-            for i, d in enumerate(self.xl.data[self.i:]):
-                self.mainLoop(i, d)
-            k.join()
+        for i, d in enumerate(self.xl.data[self.i:]):
+            self.mainLoop(i, d)
 
     def save_data(self):
         self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
