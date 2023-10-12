@@ -191,6 +191,7 @@ class Graphics():
            imcomp = np.array(sct.grab(self.window_region))
         self.testSchreenshot('teststate.png', self.window_region)
         data = detectText(imcomp, '--psm 5')
+        print(data)
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "CheckState (condition) %r", ["Import Multi-Coin Wallet" in data], None)
         while "Import Multi-Coin Wallet" in data or "Importing wallet" in data:
             return False

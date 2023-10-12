@@ -647,7 +647,7 @@ class Core(Log.Log):
             while self.running:
                 if self.g.checkLandscape():
                     while not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
-                            self.it1) and not self.g.checkState():
+                            self.it1) and self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]
                         time.sleep(self.t2)
