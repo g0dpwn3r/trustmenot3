@@ -646,10 +646,8 @@ class Core(Log.Log):
             if self.exiting:
                 sys.exit()
             if self.running:
-                print("self.running is" + str(self.running))
                 if self.g.checkLandscape():
-                    if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
-                            self.it1) and self.g.checkState():
+                    if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]
                         time.sleep(self.t2)
