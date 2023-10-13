@@ -578,7 +578,7 @@ class Core(Log.Log):
             self.m.x = self.appList[1][0]
         self.m.y = self.appList[1][1]
         self.m.mouseAction(self.t2)
-        self.g.testSchreenshot('img/pin.png', self.window_region)
+        self.g.testSchreenshot('img/pin.png', self.window_portrait)
         if not self.newphone:
             if self.g.checkPin(self.it2):
                 self.enterPin()
