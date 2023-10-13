@@ -548,17 +548,20 @@ class Core(Log.Log):
                                               getframeinfo(currentframe()).lineno, "CLosing app", None,
                   None)
         for cor in self.closeList:
-            if self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and self.g.checkState():
-                if self.exiting:
-                    sys.exit()
-                if self.running:
-                    if not self.g.checkLandscape():
+            if self.exiting:
+                sys.exit()
+            if self.running:
+                if not self.g.checkLandscape():
+                    if self.g.checkCrashed(self.it2,
+                                           self.window_portrait) and not self.g.checkBlack() and self.g.checkState():
                         self.m.x = cor[0] - (cor[0]/100)*33.75
-                    else:
+                else:
+                    if self.g.checkCrashed(self.it2,
+                                           self.window_region) and not self.g.checkBlack() and self.g.checkState():
                         self.m.x = cor[0]
-                    self.m.y = cor[1]
-                    time.sleep(self.t2 + 3)
-                    self.m.mouseAction(self.t1)
+                self.m.y = cor[1]
+                time.sleep(self.t2 + 3)
+                self.m.mouseAction(self.t1)
 
 
     def startApp(self):
