@@ -283,15 +283,15 @@ class Core(Log.Log):
                     for k, v in self.config.items(section):
                         v = json.loads(v)
                         if k == 'window_region':
-                            self.window_region = v
+                            self.window_region = tuple(v)
                         elif k == 'window_portrait':
-                            self.window_portrait = v
+                            self.window_portrait = tuple(v)
                         elif k == 'error_region':
-                            self.error_region = v
+                            self.error_region = tuple(v)
                         elif k == 'check_coins':
-                            self.check_coins = v
+                            self.check_coins = tuple(v)
                         elif k == 'check_wallet_name':
-                            self.check_wallet_name = v
+                            self.check_wallet_name = tuple(v)
                         else:
                             self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
                                       getframeinfo(currentframe()).lineno,
@@ -627,7 +627,7 @@ class Core(Log.Log):
                 sys.exit()
             if self.running:
                 if not self.g.checkLandscape():
-                    if not self.g.checkCrashed(self.it2, self.window_portrait) and not self.g.checkBlack() and self.g.checkPin(self.it2) and self.g.checkState():
+                    if not self.g.checkCrashed(self.it2, tuple(self.window_portrait)) and not self.g.checkBlack() and self.g.checkPin(self.it2) and self.g.checkState():
                         i = int(p)
                         self.m.x = self.pincodeList[i][0]
                         self.m.y = self.pincodeList[i][1]
