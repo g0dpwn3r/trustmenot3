@@ -637,6 +637,9 @@ class Core(Log.Log):
                 sys.exit()
             if self.running:
                 if not self.g.checkLandscape():
+                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                              "CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
+                              (self.g.checkCrashed((self.it2 - 1500)), not self.g.checkBlack(), self.g.checkPin(self.it2), self.g.checkState()), None)
                     if not self.g.checkCrashed((self.it2 - 1500), tuple(self.window_portrait)) and not self.g.checkBlack() and self.g.checkPin(self.it2) and self.g.checkState():
                         i = int(p)
                         self.m.x = self.pincodeList[i][0]
