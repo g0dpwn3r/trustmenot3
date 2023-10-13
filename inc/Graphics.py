@@ -103,7 +103,7 @@ class Graphics():
     def checkPin(self, it):
         pin = np.array(Image.open("img/pin.png").convert("RGBA"))
         with mss.mss() as sct:
-            imcomp = np.array(sct.grab(self.window_region))
+            imcomp = np.array(sct.grab(self.window_portrait))
         err = np.sum((pin.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(pin.shape[0] * pin.shape[1])
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De threshold voor waarde (checkPin:) is (err) %d, (it) %d, (condition) %r", (err, it, (err < it)), None)
