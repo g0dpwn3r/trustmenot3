@@ -714,6 +714,7 @@ class Core(Log.Log):
                             self.m.x = cor[0]
                             self.m.y = cor[1]
                             self.m.mouseAction(self.t1)
+                            time.sleep(self.t2 + 3)
                             if not self.g.checkLandscape():
                                 for homecor in self.HomeList:
                                     self.m.x = homecor[0]
