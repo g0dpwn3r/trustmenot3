@@ -548,7 +548,7 @@ class Core(Log.Log):
                                               getframeinfo(currentframe()).lineno, "CLosing app", None,
                   None)
         for cor in self.closeList:
-            if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and self.g.checkState():
+            if self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and self.g.checkState():
                 if self.exiting:
                     sys.exit()
                 if self.running:
