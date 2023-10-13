@@ -24,6 +24,7 @@ def detectText(img, mode):
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     img = 255 - cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
     data = pytesseract.image_to_string(img, config=mode)
+    img = None
     return data
 
 class Graphics():
@@ -253,10 +254,11 @@ class Graphics():
             self.testSchreenshot('bluestacks.png', self.window_region)
         err = np.sum((crashed.astype("float") - bluestacks.astype("float")) ** 2)
         err /= float(crashed.shape[0] * crashed.shape[1])
-        bluestacks = None
+
         self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                     "checkBluestacks; (err) %.2f, (it) %d, (condition) %r",
                      (err, it, (err < it and "BlueStacks" not in detectText(bluestacks, '--psm 1'))), None, None)
+        bluestacks = None
         if err < it:
             return True
         else:
