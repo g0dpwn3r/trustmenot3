@@ -1,15 +1,8 @@
 #!/bin/python
 
 import argparse
-import logging
-
-from pynput import keyboard
-
-from inspect import currentframe, getframeinfo
-
-import os
+import gc
 import Core
-import Log
 
 log = None
 
@@ -64,6 +57,7 @@ def main():
                         help='24 woorden in plaats van 12')
 
     args = parser.parse_args()
+    gc.collect()
     Core.Core(args)
 
 if __name__ == '__main__':
