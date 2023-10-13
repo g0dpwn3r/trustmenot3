@@ -549,7 +549,7 @@ class Core(Log.Log):
                   None)
         for cor in self.closeList:
             if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
-                    self.it1) and not self.g.checkState():
+                    self.it1) and self.g.checkState():
                 if self.exiting:
                     sys.exit()
                 if self.running:
