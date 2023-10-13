@@ -104,9 +104,7 @@ class Core(Log.Log):
         self.secure = args.secure
         self.cnum = args.countdown
         self.t1 = args.timer1
-        print(type(self.t1))
         self.t2 = args.timer2
-        print(type(self.t2))
         self.newphone = args.newphone
         self.length24 = args.length24
         self.ft = args.firstime
@@ -699,7 +697,7 @@ class Core(Log.Log):
                                not self.g.checkPin(self.it2), self.g.checkState()), None)
                     if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and not self.g.checkPin(
                             self.it2) and self.g.checkState():
-                        if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[0]),
+                        if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                             True):
                             time.sleep(self.t2)
                             self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
@@ -708,8 +706,9 @@ class Core(Log.Log):
                             time.sleep(self.t2 + 4)
                             self.m.x = self.pasteList[0]
                             self.m.y = self.pasteList[1]
+                            print(self.m.x)
                             self.m.mouseAction(self.t1)
-                        if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
+                        elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[3]),
                                               True):
                             time.sleep(self.t2)
                             if not self.g.checkLandscape():
@@ -721,14 +720,15 @@ class Core(Log.Log):
                                 if self.pin and self.g.checkPin(self.it2):
                                     self.enterPin()
                                 time.sleep(self.t2 + 5)
-                        if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[3]),
+                        elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[4]),
                                               True):
                             time.sleep(self.t2 + 7)
                             return False
-                        self.m.x = cor[0]
-                        self.m.y = cor[1]
-                        self.m.mouseAction(self.t1)
-                        time.sleep(self.t2 + 3)
+                        else:
+                            self.m.x = cor[0]
+                            self.m.y = cor[1]
+                            self.m.mouseAction(self.t1)
+                            time.sleep(self.t2 + 3)
                     else:
                         self.resetApp()
                 else:
