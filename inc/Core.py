@@ -548,8 +548,7 @@ class Core(Log.Log):
                                               getframeinfo(currentframe()).lineno, "CLosing app", None,
                   None)
         for cor in self.closeList:
-            if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
-                    self.it1) and self.g.checkState():
+            if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and self.g.checkState():
                 if self.exiting:
                     sys.exit()
                 if self.running:
@@ -560,8 +559,6 @@ class Core(Log.Log):
                     self.m.y = cor[1]
                     time.sleep(self.t2 + 3)
                     self.m.mouseAction(self.t1)
-            else:
-                self.resetApp()
 
 
     def startApp(self):
@@ -654,8 +651,6 @@ class Core(Log.Log):
                         self.m.mouseAction(self.t1)
                     else:
                         self.resetApp()
-                else:
-                    self.resetApp()
 
         time.sleep(self.t2 + 3)
         if self.pin and self.g.checkPin(self.it1):

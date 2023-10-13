@@ -67,7 +67,7 @@ class Graphics():
     def testSchreenshot(self, name, region):
         with mss.mss() as sct:
             self.log.save("Graphics:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                         "Taking test schreenshot fosr you", None
+                         "Taking test schreenshot for you", None
                          , None)
             test = sct.grab(tuple(region))
             mss.tools.to_png(test.rgb, test.size, output=name)
