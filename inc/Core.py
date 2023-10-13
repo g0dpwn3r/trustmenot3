@@ -667,7 +667,7 @@ class Core(Log.Log):
                 if self.g.checkLandscape():
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
-                              (self.g.checkCrashed((self.it2 - 1500), self.window_region), not self.g.checkBlack(),
+                              (not self.g.checkCrashed((self.it2 - 1500), self.window_region), not self.g.checkBlack(),
                                self.g.checkPin(self.it2), self.g.checkState()), None)
                     if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and self.g.checkState():
                         self.m.x = cor[0]
@@ -693,7 +693,7 @@ class Core(Log.Log):
                 if self.g.checkLandscape():
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
-                              (not self.g.checkCrashed((self.it2 - 1500), self.window_region), not self.g.checkBlack(),
+                              (not self.g.checkCrashed(self.it2, self.window_region), not self.g.checkBlack(),
                                not self.g.checkPin(self.it2), self.g.checkState()), None)
                     if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and not self.g.checkPin(
                             self.it2) and self.g.checkState():
