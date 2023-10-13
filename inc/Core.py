@@ -675,6 +675,8 @@ class Core(Log.Log):
                         self.m.mouseAction(self.t1)
                     else:
                         self.resetApp()
+                else:
+                    self.resetApp()
 
         time.sleep(self.t2 + 3)
         if self.pin and self.g.checkPin(self.it2):
