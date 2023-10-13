@@ -18,6 +18,7 @@ import sys
 import time
 import configparser
 import pyautogui
+import gc
 
 from inspect import currentframe, getframeinfo
 from pynput import keyboard
@@ -724,4 +725,5 @@ class Core(Log.Log):
         stop.set()
         if (not stop.is_set()):
             print("Shutting down !")
+        gc.collect()
         sys.exit(0)

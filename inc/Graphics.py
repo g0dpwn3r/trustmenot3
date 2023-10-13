@@ -71,6 +71,7 @@ class Graphics():
                          , None)
             test = sct.grab(tuple(region))
             mss.tools.to_png(test.rgb, test.size, output=name)
+            test = None
 
     def checkImage(self):
         with mss.mss() as sct:
@@ -87,6 +88,7 @@ class Graphics():
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
         data = detectText(imcomp, '--psm 11')
+        imcomp = None
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De tresholdwaarde voor compare is (compareImage) (err) %d, (threshold) %d, (condition 1) %r (condition 2) %r",
                      (int(err), int(it), "Import Multi-Coin Wallet" not in data, "Discover" in data or "importing wallet" in data), None)
         if "Import Multi-Coin Wallet" not in data:
@@ -106,6 +108,7 @@ class Graphics():
             imcomp = np.array(sct.grab(self.window_portrait))
         err = np.sum((pin.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(pin.shape[0] * pin.shape[1])
+        imcomp = None
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De threshold voor waarde (checkPin:) is (err) %d, (it) %d, (condition) %r", (err, it, (err < it)), None)
         if err < it:
             return True
@@ -181,6 +184,7 @@ class Graphics():
             err1 = np.sum((chrashed_port.astype("float") - imcomp.astype("float")) ** 2)
             err1 /= float(chrashed_port.shape[0] * chrashed_port.shape[1])
         data = detectText(imcomp, '--psm 11')
+        imcomp = None
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The thresholds for CheckCrashed; (err1) %d, (it) %d, (condition 1) %r, (condition 2) %r", (err1, it, (err1 < it), ("Import Multi-Coin Wallet" not in data)), None)
         if "Import Multi-Coin Wallet" not in data:
             if err1 < it:
@@ -196,6 +200,7 @@ class Graphics():
            imcomp = np.array(sct.grab(self.window_region))
         self.testSchreenshot('teststate.png', self.window_region)
         data = detectText(imcomp, '--psm 11')
+        imcomp = None
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "CheckState (condition) %r", ["Import Multi-Coin Wallet" in data], None)
         if "Import Multi-Coin Wallet" in data or "Importing wallet" in data:
             return False
@@ -217,6 +222,7 @@ class Graphics():
             imcomp = np.array(sct.grab(self.error_region))
             self.testSchreenshot('check_error.png', self.error_region)
         data = detectText(imcomp, '--psm 7')
+        imcomp = None
         return data
 
     def checkCoins(self):
@@ -247,6 +253,7 @@ class Graphics():
             self.testSchreenshot('bluestacks.png', self.window_region)
         err = np.sum((crashed.astype("float") - bluestacks.astype("float")) ** 2)
         err /= float(crashed.shape[0] * crashed.shape[1])
+        bluestacks = None
         self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                     "checkBluestacks; (err) %.2f, (it) %d, (condition) %r",
                      (err, it, (err < it and "BlueStacks" not in detectText(bluestacks, '--psm 1'))), None, None)
@@ -254,6 +261,9 @@ class Graphics():
             return True
         else:
             return False
+
+    def __del__(self):
+        self.im = None
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Argumenten voor dit leipe programma")
