@@ -356,7 +356,7 @@ class Core(Log.Log):
                                     self.save("Core:", logging.DEBUG, os.path.basename(__file__),
                                               getframeinfo(currentframe()).lineno,
                                               "Coppied password to clipboard", None, None)
-                            if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
+                            elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
                                 if not self.l and not i and not d:
                                     self.save("Core", logging.CRITICAL, os.path.basename(__file__),
                                               getframeinfo(currentframe()).lineno,
@@ -388,6 +388,9 @@ class Core(Log.Log):
                                               getframeinfo(currentframe()).lineno,
                                               "Checking for new wallet (CompareImage) %r",
                                               [self.g.compareImage(self.it1)], None)
+                            else:
+                                self.m.mouseAction(self.t1)
+                                self.save_data()
                         else:
                             if functools.reduce(lambda x, y: x and y,
                                                 map(lambda p, q: p == q, cor, self.corList[0]),
@@ -406,8 +409,9 @@ class Core(Log.Log):
                                     self.save("Core:", logging.DEBUG, os.path.basename(__file__),
                                               getframeinfo(currentframe()).lineno,
                                               "Coppied password to clipboard", None, None)
-                        self.m.mouseAction(self.t1)
-                        self.save_data()
+                            else:
+                                self.m.mouseAction(self.t1)
+                                self.save_data()
                     else:
                         self.resetApp()
 
@@ -528,11 +532,12 @@ class Core(Log.Log):
                                 self.save("Core:", logging.DEBUG, os.path.basename(__file__),
                                                   getframeinfo(currentframe()).lineno,
                                           "Wallet saved", None, None)
-                        self.m.x = cor[0]
-                        self.m.y = cor[1]
-                        self.m.mouseAction(self.t1)
-                        self.g.checkImage()
-                        time.sleep(self.t2)
+                        else:
+                            self.m.x = cor[0]
+                            self.m.y = cor[1]
+                            self.m.mouseAction(self.t1)
+                            self.g.checkImage()
+                            time.sleep(self.t2)
                     else:
                         self.resetApp()
                 else:
@@ -630,9 +635,6 @@ class Core(Log.Log):
                         self.m.x = cor[0]
                         self.m.y = cor[1]
                         self.m.mouseAction(self.t1)
-                        if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[1]),
-                                            True):
-                            time.sleep(self.t2)
                     else:
                         self.resetApp()
                 else:
@@ -704,7 +706,7 @@ class Core(Log.Log):
                             self.m.x = self.pasteList[0]
                             self.m.y = self.pasteList[1]
                             self.m.mouseAction(self.t1)
-                        if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
+                        elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                               True):
                             time.sleep(self.t2)
                             if not self.g.checkLandscape():
@@ -716,15 +718,15 @@ class Core(Log.Log):
                                 if self.pin and self.g.checkPin(self.it2):
                                     self.enterPin()
                                 time.sleep(self.t2 + 5)
-                        if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[3]),
+                        elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[3]),
                                               True):
                             time.sleep(self.t2 + 7)
                             return False
-
-                        self.m.x = cor[0]
-                        self.m.y = cor[1]
-                        self.m.mouseAction(self.t1)
-                        time.sleep(self.t2 + 3)
+                        else:
+                            self.m.x = cor[0]
+                            self.m.y = cor[1]
+                            self.m.mouseAction(self.t1)
+                            time.sleep(self.t2 + 3)
                     else:
                         self.resetApp()
                 else:
@@ -746,7 +748,7 @@ class Core(Log.Log):
             if (not stop.is_set()):
                 print("Shutting down !")
             gc.collect()
-            return False
+            sys.exit(0)
 
     def __del__(self):
         stop = threading.Event()
