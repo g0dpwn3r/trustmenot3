@@ -49,7 +49,7 @@ class Graphics():
         self.check_coins = tuple(check_coins)
         self.check_wallet_name = tuple(check_wallet_name)
         self.window_title = window_title
-        self.window_portrait = window_portrait
+        self.window_portrait = tuple(window_portrait)
         pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
         self.getFullscreen()
 
