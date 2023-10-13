@@ -709,18 +709,19 @@ class Core(Log.Log):
                             self.m.x = self.pasteList[0]
                             self.m.y = self.pasteList[1]
                             self.m.mouseAction(self.t1)
-                        elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
+                        if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                               True):
                             time.sleep(self.t2)
                             if not self.g.checkLandscape():
                                 for homecor in self.HomeList:
                                     self.m.x = homecor[0]
                                     self.m.y = homecor[1]
+                                    self.m.mouseAction(self.t1)
                                     time.sleep(self.t2 + 3)
                                 if self.pin and self.g.checkPin(self.it2):
                                     self.enterPin()
                                 time.sleep(self.t2 + 5)
-                        elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[3]),
+                        if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[3]),
                                               True):
                             time.sleep(self.t2 + 7)
                             return False
