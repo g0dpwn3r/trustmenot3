@@ -608,7 +608,7 @@ class Core(Log.Log):
                           (not self.g.checkCrashed((self.it2 + 1200)), not self.g.checkBlack(),
                           (not self.g.checkCrashed((self.it2 + 1200)), not self.g.checkBlack(),
                            self.g.checkState(), self.g.checkPin(self.it2),
-                           not self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and not self.g.checkState()), None)
+                           not self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and not self.g.checkState()), None))
                 if self.g.checkLandscape():
                     if not self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and not self.g.checkState():
                         self.m.x = cor[0]
