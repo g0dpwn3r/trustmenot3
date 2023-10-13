@@ -723,6 +723,15 @@ class Core(Log.Log):
                                 if self.pin and self.g.checkPin(self.it2):
                                     self.enterPin()
                                 time.sleep(self.t2 + 5)
+                            else:
+                                for homecor in self.HomeList:
+                                    self.m.x = homecor[0]
+                                    self.m.y = homecor[1]
+                                    self.m.mouseAction(self.t1)
+                                    time.sleep(self.t2 + 3)
+                                if self.pin and self.g.checkPin(self.it2):
+                                    self.enterPin()
+                                time.sleep(self.t2 + 5)
                         else:
                             self.m.x = cor[0]
                             self.m.y = cor[1]
