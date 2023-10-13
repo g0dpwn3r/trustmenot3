@@ -711,6 +711,9 @@ class Core(Log.Log):
                         elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[3]),
                                               True):
                             time.sleep(self.t2)
+                            self.m.x = cor[0]
+                            self.m.y = cor[1]
+                            self.m.mouseAction(self.t1)
                             if not self.g.checkLandscape():
                                 for homecor in self.HomeList:
                                     self.m.x = homecor[0]
