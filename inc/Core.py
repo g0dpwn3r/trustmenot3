@@ -615,14 +615,12 @@ class Core(Log.Log):
             if self.exiting:
                 sys.exit()
             if self.running:
-                self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                          "ChrashDetection (checkCrashed) %r, (checkBlack) %r, (checkState) %r, (checkPing) %r (all conditions in the next if statment are) %r",
-                          (not self.g.checkCrashed((self.it2 + 1200)), not self.g.checkBlack(),
-                          (not self.g.checkCrashed((self.it2 + 1200)), not self.g.checkBlack(),
-                           self.g.checkState(), self.g.checkPin(self.it2),
-                           not self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and not self.g.checkState()), None))
                 if self.g.checkLandscape():
-                    if not self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and not self.g.checkState():
+                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                              "CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
+                              (self.g.checkCrashed((self.it2 - 1500), self.window_region), not self.g.checkBlack(),
+                               self.g.checkPin(self.it2), self.g.checkState()), None)
+                    if not self.g.checkCrashed((self.it2 + 1200), self.window_region) and not self.g.checkBlack() and not self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]
                         self.m.mouseAction(self.t1)
@@ -659,6 +657,10 @@ class Core(Log.Log):
                 sys.exit()
             if self.running:
                 if self.g.checkLandscape():
+                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                              "CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
+                              (self.g.checkCrashed((self.it2 - 1500), self.window_region), not self.g.checkBlack(),
+                               self.g.checkPin(self.it2), self.g.checkState()), None)
                     if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]
@@ -679,6 +681,10 @@ class Core(Log.Log):
                 sys.exit()
             if self.running:
                 if self.g.checkLandscape():
+                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                              "CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
+                              (self.g.checkCrashed((self.it2 - 1500), self.window_region), not self.g.checkBlack(),
+                               self.g.checkPin(self.it2), self.g.checkState()), None)
                     if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and not self.g.checkPin(
                             self.it1) and not self.g.checkState():
                         self.m.x = cor[0]
@@ -728,6 +734,11 @@ class Core(Log.Log):
             self.log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                           "Hij stop ermee (exiting)",
                           [self.exiting], None)
+            stop = threading.Event()
+            stop.set()
+            if (not stop.is_set()):
+                print("Shutting down !")
+            gc.collect()
             return False
 
     def __del__(self):
