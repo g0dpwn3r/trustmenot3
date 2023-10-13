@@ -89,9 +89,9 @@ class Graphics():
         data = detectText(imcomp, '--psm 11')
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De tresholdwaarde voor compare is (compareImage) (err) %d, (threshold) %d, (condition 1) %r (condition 2) %r",
                      (int(err), int(it), "Import Multi-Coin Wallet" not in data, "Discover" in data or "importing wallet" in data), None)
-        while "Import Multi-Coin Wallet" not in data:
-            while "Discover" in data or "importing wallet" in data:
-                while err > (it - 10000):
+        if "Import Multi-Coin Wallet" not in data:
+            if "Discover" in data or "importing wallet" in data:
+                if err > (it - 10000):
                     return True
                 else:
                     return False
@@ -177,8 +177,8 @@ class Graphics():
         err1 /= float(chrashed1.shape[0] * chrashed1.shape[1])
         data = detectText(imcomp, '--psm 11')
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The thresholds for CheckCrashed; (err1) %d, (it) %d, (condition 1) %r, (condition 2) %r", (err1, it, (err1 < it), ("Import Multi-Coin Wallet" not in data)), None)
-        while "Import Multi-Coin Wallet" not in data:
-            while err1 < it:
+        if "Import Multi-Coin Wallet" not in data:
+            if err1 < it:
                 return True
             else:
                 return False
@@ -193,7 +193,7 @@ class Graphics():
         data = detectText(imcomp, '--psm 11')
         print(data)
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "CheckState (condition) %r", ["Import Multi-Coin Wallet" in data], None)
-        while "Import Multi-Coin Wallet" in data or "Importing wallet" in data:
+        if "Import Multi-Coin Wallet" in data or "Importing wallet" in data:
             return False
         else:
             return True
@@ -203,7 +203,7 @@ class Graphics():
             im = sct.grab(self.window_region)
             im = Image.frombytes("RGB", im.size, im.bgra, "raw", "BGRX")
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "This is the black value %s", str(np.mean(im)), None)
-        while np.mean(im) < 100:
+        if np.mean(im) < 100:
             return True
         else:
             return False
@@ -246,7 +246,7 @@ class Graphics():
         self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                     "checkBluestacks; (err) %.2f, (it) %d, (condition) %r",
                      (err, it, (err < it and "BlueStacks" not in detectText(bluestacks, '--psm 1'))), None, None)
-        while err < it:
+        if err < it:
             return True
         else:
             return False

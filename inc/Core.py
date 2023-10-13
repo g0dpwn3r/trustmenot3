@@ -301,17 +301,17 @@ class Core(Log.Log):
 
     def mainLoop(self, i=0, d=False):
         for cor in self.corList:
-            while self.exiting:
+            if self.exiting:
                 self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                           "Exiting from MainLoop (exiting) %r", [self.exiting], None)
                 sys.exit()
             if self.l:
-                while self.i >= self.l:
+                if self.i >= self.l:
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Limit reached (i) %d, (l) %d", (self.i, self.l), None)
                     sys.exit()
 
-            while self.running:
+            if self.running:
                 if self.g.checkLandscape():
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "ChrashDetection (all conditions are) %r",
@@ -319,7 +319,7 @@ class Core(Log.Log):
                                or not self.g.checkState() or not self.g.checkPin(self.it1)], None)
                     if not self.g.checkCrashed(self.it2) or not self.g.checkBlack() or not self.g.checkState() or not self.g.checkPin(
                             self.it1):
-                        while self.g.compareImage(self.it1):
+                        if self.g.compareImage(self.it1):
                             time.sleep(self.t1)
                             self.resetWallet()
                             self.g.checkImage()
@@ -342,7 +342,7 @@ class Core(Log.Log):
                         self.m.x = cor[0]
                         self.m.y = cor[1]
                         if not self.secure:
-                            while functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.pasteList), True):
+                            if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.pasteList), True):
                                 if (not i and not d):
                                     pc.copy(
                                         str(self.sentence))
@@ -355,7 +355,7 @@ class Core(Log.Log):
                                     self.save("Core:", logging.DEBUG, os.path.basename(__file__),
                                               getframeinfo(currentframe()).lineno,
                                               "Coppied password to clipboard", None, None)
-                            while functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
+                            if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
                                 if not self.l and not i and not d:
                                     self.save("Core", logging.CRITICAL, os.path.basename(__file__),
                                               getframeinfo(currentframe()).lineno,
@@ -380,15 +380,15 @@ class Core(Log.Log):
                                           getframeinfo(currentframe()).lineno,
                                           "Check error msg (CheckError) %r",
                                           ["Invalid" in self.g.checkError()], None)
-                                while "Error:" in self.g.checkError() or "Invalid" in self.g.checkError():
+                                if "Error:" in self.g.checkError() or "Invalid" in self.g.checkError():
                                     self.m.y = self.okError
-                                while not "Error importing keystore" in self.g.checkError():
+                                if not "Error importing keystore" in self.g.checkError():
                                     self.save("Core:", logging.DEBUG, os.path.basename(__file__),
                                               getframeinfo(currentframe()).lineno,
                                               "Checking for new wallet (CompareImage) %r",
                                               [self.g.compareImage(self.it1)], None)
                         else:
-                            while functools.reduce(lambda x, y: x and y,
+                            if functools.reduce(lambda x, y: x and y,
                                                 map(lambda p, q: p == q, cor, self.corList[0]),
                                                 True):
                                 if not i and not d:
@@ -419,7 +419,7 @@ class Core(Log.Log):
         self.startApp()
 
     def mainMysql(self):
-        while self.i <= int(self.db.count[0]):
+        if self.i <= int(self.db.count[0]):
             self.mainLoop()
 
 
@@ -469,19 +469,19 @@ class Core(Log.Log):
         self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "Er is een nieuwe wallet gevonden", None, None)
         time.sleep(self.t2 + 5)
-        while self.pin and self.g.checkPin(self.it1):
+        if self.pin and self.g.checkPin(self.it1):
             self.enterPin()
         for cor in self.startList:
-            while self.exiting:
+            if self.exiting:
                 break
-            while self.running:
+            if self.running:
                 if self.g.checkLandscape():
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Checkbalck = %s, CheckPin = %s, checkState = %s",
                               (self.g.checkBlack(), self.g.checkPin(self.it1), self.g.checkState()), None)
                     if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(self.it1) and not self.g.checkState():
-                        while functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
-                            while self.g.checkCoins() != 0:
+                        if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
+                            if self.g.checkCoins() != 0:
                                 self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
                                           getframeinfo(currentframe()).lineno,
                                           "Hij heeft buit de hoeveelheid is %d", self.walletamount, None)
@@ -550,9 +550,9 @@ class Core(Log.Log):
         for cor in self.closeList:
             if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
                     self.it1) and not self.g.checkState():
-                while self.exiting:
+                if self.exiting:
                     sys.exit()
-                while self.running:
+                if self.running:
                     if not self.g.checkLandscape():
                         self.m.x = cor[0] - (cor[0]/100)*33.75
                     else:
@@ -569,7 +569,7 @@ class Core(Log.Log):
                   "starting app", None,
                   None)
         time.sleep(self.t2)
-        while self.g.checkBluestacks(self.it1):
+        if self.g.checkBluestacks(self.it1):
             self.m.x = self.appList[0][0]
             self.m.y = self.appList[0][1]
             self.m.mouseAction(self.t1)
@@ -583,7 +583,7 @@ class Core(Log.Log):
         self.m.mouseAction(self.t2)
         self.g.testSchreenshot('img/pin.png', self.window_region)
         if not self.newphone:
-            while self.g.checkPin(self.it1):
+            if self.g.checkPin(self.it1):
                 self.enterPin()
             else:
                 if not self.g.checkLandscape():
@@ -596,15 +596,15 @@ class Core(Log.Log):
         time.sleep(self.t2)
         if self.newphone:
             self.initPhone()
-        while self.g.checkPin(self.it1):
+        if self.g.checkPin(self.it1):
             self.enterPin()
-        while self.g.checkPin(self.it1):
+        if self.g.checkPin(self.it1):
             self.enterPin()
         for cor in self.startList:
             time.sleep(self.t2)
-            while self.exiting:
+            if self.exiting:
                 sys.exit()
-            while self.running:
+            if self.running:
                 self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                           "ChrashDetection (checkCrashed) %r, (checkBlack) %r, (checkState) %r, (checkPing) %r (all conditions in the next if statment are) %r",
                           (not self.g.checkCrashed((self.it2 + 1200)), not self.g.checkBlack(),
@@ -615,7 +615,7 @@ class Core(Log.Log):
                         self.m.x = cor[0]
                         self.m.y = cor[1]
                         self.m.mouseAction(self.t1)
-                        while functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[1]),
+                        if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[1]),
                                             True):
                             time.sleep(self.t2)
                     else:
@@ -626,9 +626,9 @@ class Core(Log.Log):
     def enterPin(self):
         time.sleep(self.t2)
         for p in self.pin:
-            while self.exiting:
+            if self.exiting:
                 sys.exit()
-            while self.running:
+            if self.running:
                 if not self.g.checkLandscape():
                     if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and self.g.checkPin(self.it1) and self.g.checkState():
                         i = int(p)
@@ -660,16 +660,16 @@ class Core(Log.Log):
                     self.resetApp()
 
         time.sleep(self.t2 + 3)
-        while self.pin and self.g.checkPin(self.it1):
+        if self.pin and self.g.checkPin(self.it1):
             self.enterPin()
         time.sleep(self.t2)
-        while self.pin and self.g.checkPin(self.it1):
+        if self.pin and self.g.checkPin(self.it1):
             self.enterPin()
         time.sleep(self.t2 + 4)
         for i, cor in enumerate(self.notsoFreshList):
-            while self.exiting:
+            if self.exiting:
                 sys.exit()
-            while self.running:
+            if self.running:
                 if self.g.checkLandscape():
                     if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
                             self.it1) and not self.g.checkState():
@@ -725,6 +725,6 @@ class Core(Log.Log):
     def __del__(self):
         stop = threading.Event()
         stop.set()
-        while (not stop.is_set()):
+        if (not stop.is_set()):
             print("Shutting down !")
         sys.exit(0)
