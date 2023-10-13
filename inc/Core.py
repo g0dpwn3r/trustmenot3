@@ -645,6 +645,7 @@ class Core(Log.Log):
             if self.exiting:
                 sys.exit()
             if self.running:
+                print("self.running is" + str(self.running))
                 if self.g.checkLandscape():
                     while not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
                             self.it1) and self.g.checkState():
@@ -709,15 +710,15 @@ class Core(Log.Log):
 
     def on_press(self, key):
         if key == Key.space:
-            self.log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                     "Hij neemt even  pauze (running) %r",
-                     [self.running], None)
             self.running = not self.running
-        elif key == Key.esc:
             self.log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                     "Hij stop ermee (exiting)",
-                     [self.exiting], None)
+                          "Hij neemt even  pauze (running) %r",
+                          [self.running], None)
+        elif key == Key.esc:
             self.exiting = True
+            self.log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                          "Hij stop ermee (exiting)",
+                          [self.exiting], None)
             return False
 
     def __del__(self):
