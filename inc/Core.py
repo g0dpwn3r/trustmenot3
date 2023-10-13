@@ -315,9 +315,9 @@ class Core(Log.Log):
                 if self.g.checkLandscape():
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "ChrashDetection (all conditions are) %r",
-                              [not self.g.checkCrashed(self.it2) or not self.g.checkBlack()
+                              [not self.g.checkCrashed(self.it2, self.window_region) or not self.g.checkBlack()
                                or not self.g.checkState() or not self.g.checkPin(self.it2)], None)
-                    if not self.g.checkCrashed(self.it2) or not self.g.checkBlack() or not self.g.checkState() or not self.g.checkPin(
+                    if not self.g.checkCrashed(self.it2, self.window_region) or not self.g.checkBlack() or not self.g.checkState() or not self.g.checkPin(
                             self.it1):
                         if self.g.compareImage(self.it1):
                             time.sleep(self.t1)
@@ -479,7 +479,7 @@ class Core(Log.Log):
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Checkbalck = %s, CheckPin = %s, checkState = %s",
                               (self.g.checkBlack(), self.g.checkPin(self.it2), self.g.checkState()), None)
-                    if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(self.it2) and not self.g.checkState():
+                    if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and not self.g.checkPin(self.it2) and not self.g.checkState():
                         if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                             if self.g.checkCoins() != 0:
                                 self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
@@ -548,7 +548,7 @@ class Core(Log.Log):
                                               getframeinfo(currentframe()).lineno, "CLosing app", None,
                   None)
         for cor in self.closeList:
-            if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and self.g.checkState():
+            if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and self.g.checkState():
                 if self.exiting:
                     sys.exit()
                 if self.running:
@@ -627,13 +627,11 @@ class Core(Log.Log):
                 sys.exit()
             if self.running:
                 if not self.g.checkLandscape():
-                    if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and self.g.checkPin(self.it2) and self.g.checkState():
+                    if not self.g.checkCrashed(self.it2, self.window_portrait) and not self.g.checkBlack() and self.g.checkPin(self.it2) and self.g.checkState():
                         i = int(p)
                         self.m.x = self.pincodeList[i][0]
                         self.m.y = self.pincodeList[i][1]
                         self.m.mouseAction(self.t1)
-                else:
-                    self.resetApp()
 
     def initPhone(self):
         print(self.running)
@@ -644,7 +642,7 @@ class Core(Log.Log):
                 sys.exit()
             if self.running:
                 if self.g.checkLandscape():
-                    if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and self.g.checkState():
+                    if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]
                         time.sleep(self.t2)
@@ -664,7 +662,7 @@ class Core(Log.Log):
                 sys.exit()
             if self.running:
                 if self.g.checkLandscape():
-                    if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
+                    if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and not self.g.checkPin(
                             self.it1) and not self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]

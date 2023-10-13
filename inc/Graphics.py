@@ -168,10 +168,10 @@ class Graphics():
                     return False
             return False
 
-    def checkCrashed(self, it):
+    def checkCrashed(self, it, region):
         chrashed1 = np.array(Image.open("img/chrashed.png").convert("RGBA"))
         with mss.mss() as sct:
-           imcomp = np.array(sct.grab(self.window_region))
+           imcomp = np.array(sct.grab(region))
 
         err1 = np.sum((chrashed1.astype("float") - imcomp.astype("float")) ** 2)
         err1 /= float(chrashed1.shape[0] * chrashed1.shape[1])
