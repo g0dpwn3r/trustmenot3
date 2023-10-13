@@ -317,7 +317,7 @@ class Core(Log.Log):
                               "ChrashDetection (all conditions are) %r",
                               [not self.g.checkCrashed(self.it2) or not self.g.checkBlack()
                                or not self.g.checkState() or not self.g.checkPin(self.it1)], None)
-                    while not self.g.checkCrashed(self.it2) or not self.g.checkBlack() or not self.g.checkState() or not self.g.checkPin(
+                    if not self.g.checkCrashed(self.it2) or not self.g.checkBlack() or not self.g.checkState() or not self.g.checkPin(
                             self.it1):
                         while self.g.compareImage(self.it1):
                             time.sleep(self.t1)
@@ -479,7 +479,7 @@ class Core(Log.Log):
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Checkbalck = %s, CheckPin = %s, checkState = %s",
                               (self.g.checkBlack(), self.g.checkPin(self.it1), self.g.checkState()), None)
-                    while not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(self.it1) and not self.g.checkState():
+                    if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(self.it1) and not self.g.checkState():
                         while functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                             while self.g.checkCoins() != 0:
                                 self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
@@ -548,7 +548,7 @@ class Core(Log.Log):
                                               getframeinfo(currentframe()).lineno, "CLosing app", None,
                   None)
         for cor in self.closeList:
-            while not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
+            if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
                     self.it1) and not self.g.checkState():
                 while self.exiting:
                     sys.exit()
@@ -611,7 +611,7 @@ class Core(Log.Log):
                            self.g.checkState(), self.g.checkPin(self.it1),
                            not self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and not self.g.checkState()), None)
                 if self.g.checkLandscape():
-                    while not self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and not self.g.checkState():
+                    if not self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and not self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]
                         self.m.mouseAction(self.t1)
@@ -630,7 +630,7 @@ class Core(Log.Log):
                 sys.exit()
             while self.running:
                 if not self.g.checkLandscape():
-                    while not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and self.g.checkPin(self.it1) and self.g.checkState():
+                    if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and self.g.checkPin(self.it1) and self.g.checkState():
                         i = int(p)
                         self.m.x = self.pincodeList[i][0]
                         self.m.y = self.pincodeList[i][1]
@@ -648,7 +648,7 @@ class Core(Log.Log):
             if self.running:
                 print("self.running is" + str(self.running))
                 if self.g.checkLandscape():
-                    while not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
+                    if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
                             self.it1) and self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]
@@ -671,7 +671,7 @@ class Core(Log.Log):
                 sys.exit()
             while self.running:
                 if self.g.checkLandscape():
-                    while not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
+                    if not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
                             self.it1) and not self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]
