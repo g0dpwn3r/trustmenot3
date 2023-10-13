@@ -548,27 +548,26 @@ class Core(Log.Log):
         self.save("Core:", logging.DEBUG, os.path.basename(__file__),
                                               getframeinfo(currentframe()).lineno, "CLosing app", None,
                   None)
-        for cor in self.closeList:
+        for i, cor in enumerate(self.closeList):
             if self.exiting:
                 sys.exit()
             if self.running:
-                if not self.g.checkLandscape():
-                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                              "CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
-                              (self.g.checkCrashed((self.it2 - 1500), self.window_portrait), not self.g.checkBlack(),
-                               self.g.checkPin(self.it2), self.g.checkState()), None)
-                    if self.g.checkCrashed(self.it2,
-                                           self.window_portrait) and not self.g.checkBlack() and self.g.checkState():
-                        self.m.x = cor[0] - (cor[0]/100)*33.75
-                        print(cor[0] - (cor[0]/100)*33.75)
-                        print("Portrait mode")
+                if i < 1:
+                    if not self.g.checkLandscape():
+                        self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                                  "CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
+                                  (self.g.checkCrashed((self.it2 - 1500), self.window_portrait), not self.g.checkBlack(),
+                                   self.g.checkPin(self.it2), self.g.checkState()), None)
+                        if self.g.checkCrashed(self.it2,
+                                               self.window_portrait) and not self.g.checkBlack() and self.g.checkState():
+                            self.m.x = cor[0] - (cor[0]/100)*33.75
+                            print(cor[0] - (cor[0]/100)*33.75)
+                            print("Portrait mode")
 
-                else:
-                    if self.g.checkCrashed(self.it2,
-                                           self.window_region) and not self.g.checkBlack() and self.g.checkState():
-                        self.m.x = cor[0]
-                        print(cor[0])
-                    print(cor[0])
+                    else:
+                        if self.g.checkCrashed(self.it2,
+                                               self.window_region) and not self.g.checkBlack() and self.g.checkState():
+                            self.m.x = cor[0]
                 self.m.y = cor[1]
                 time.sleep(self.t2 + 3)
                 self.m.mouseAction(self.t1)
