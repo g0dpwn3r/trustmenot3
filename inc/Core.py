@@ -644,10 +644,10 @@ class Core(Log.Log):
         for cor in self.freshList:
             if self.exiting:
                 sys.exit()
-            while self.running:
+            if self.running:
                 if self.g.checkLandscape():
                     while not self.g.checkCrashed(self.it2) and not self.g.checkBlack() and not self.g.checkPin(
-                            self.it1) and self.g.checkState():
+                            self.it1) and not self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]
                         time.sleep(self.t2)
@@ -708,16 +708,13 @@ class Core(Log.Log):
                     self.resetApp()
 
     def on_press(self, key):
-        global log
-        log = Log.Log()
-
         if key == Key.space:
-            log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+            self.log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                      "Hij neemt even  pauze (running) %r",
                      [self.running], None)
             self.running = not self.running
         elif key == Key.esc:
-            log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+            self.log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                      "Hij stop ermee (exiting)",
                      [self.exiting], None)
             self.exiting = True
