@@ -639,6 +639,7 @@ class Core(Log.Log):
                     self.resetApp()
 
     def initPhone(self):
+        print(self.running)
         self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "De telefoon nu opnieuw instellen", None, None)
         for cor in self.freshList:
