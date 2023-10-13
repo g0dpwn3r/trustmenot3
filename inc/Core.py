@@ -692,9 +692,9 @@ class Core(Log.Log):
             if self.running:
                 if self.g.checkLandscape():
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                              "CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
+                              "Test loop: CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s, it2 = %d",
                               (not self.g.checkCrashed(self.it2, self.window_region), not self.g.checkBlack(),
-                               not self.g.checkPin(self.it2), self.g.checkState()), None)
+                               not self.g.checkPin(self.it2), self.g.checkState(), self.it2), None)
                     if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and not self.g.checkPin(
                             self.it2) and self.g.checkState():
                         if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
