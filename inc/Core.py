@@ -572,6 +572,7 @@ class Core(Log.Log):
             self.m.mouseAction(self.t1)
             time.sleep(self.bst)
         self.g.testSchreenshot('img/chrashed.png', self.window_region)
+        self.g.testSchreenshot('img/chrashed_port.png', self.window_portrait)
         if not self.g.checkLandscape():
             self.m.x = self.appList[1][0] - (self.appList[1][0] / 100) * 33.75
         else:
@@ -604,6 +605,7 @@ class Core(Log.Log):
             if self.running:
                 self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                           "ChrashDetection (checkCrashed) %r, (checkBlack) %r, (checkState) %r, (checkPing) %r (all conditions in the next if statment are) %r",
+                          (not self.g.checkCrashed((self.it2 + 1200)), not self.g.checkBlack(),
                           (not self.g.checkCrashed((self.it2 + 1200)), not self.g.checkBlack(),
                            self.g.checkState(), self.g.checkPin(self.it2),
                            not self.g.checkCrashed((self.it2 + 1200)) and not self.g.checkBlack() and not self.g.checkState()), None)
