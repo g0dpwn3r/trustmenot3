@@ -213,7 +213,7 @@ class Graphics():
             im = sct.grab(self.window_region)
             im = Image.frombytes("RGB", im.size, im.bgra, "raw", "BGRX")
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "This is the black value %s", str(np.mean(im)), None)
-        if np.mean(im) < 100:
+        if np.mean(im) < 75:
             return True
         else:
             return False
