@@ -210,7 +210,10 @@ class Graphics():
 
     def checkBlack(self):
         with mss.mss() as sct:
-            im = sct.grab(self.window_region)
+            if self.checkLandscape():
+                im = sct.grab(self.window_region)
+            else:
+                im = sct.grab(self.window_portrait)
             im = Image.frombytes("RGB", im.size, im.bgra, "raw", "BGRX")
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "This is the black value %s", str(np.mean(im)), None)
         if np.mean(im) < 75:
