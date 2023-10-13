@@ -636,7 +636,7 @@ class Core(Log.Log):
                 sys.exit()
             if self.running:
                 if not self.g.checkLandscape():
-                    if not self.g.checkCrashed(self.it2, tuple(self.window_portrait)) and not self.g.checkBlack() and self.g.checkPin(self.it2) and self.g.checkState():
+                    if not self.g.checkCrashed((self.it2 + 1500), tuple(self.window_portrait)) and not self.g.checkBlack() and self.g.checkPin(self.it2) and self.g.checkState():
                         i = int(p)
                         self.m.x = self.pincodeList[i][0]
                         self.m.y = self.pincodeList[i][1]
