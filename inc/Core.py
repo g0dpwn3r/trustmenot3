@@ -560,8 +560,8 @@ class Core(Log.Log):
                                    self.g.checkPin(self.it2), self.g.checkState()), None)
                         if self.g.checkCrashed(self.it2,
                                                self.window_portrait) and not self.g.checkBlack() and self.g.checkState():
-                            self.m.x = cor[0] - (cor[0]/100)*30
-                            print(cor[0] - (cor[0]/100)*30)
+                            self.m.x = cor[0] - (cor[0]/100)*27.5
+                            print(cor[0] - (cor[0]/100)*27.5)
                             print("Portrait mode")
 
                     else:
@@ -694,10 +694,6 @@ class Core(Log.Log):
                                not self.g.checkPin(self.it2), self.g.checkState()), None)
                     if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and not self.g.checkPin(
                             self.it2) and self.g.checkState():
-                        self.m.x = cor[0]
-                        self.m.y = cor[1]
-                        self.m.mouseAction(self.t1)
-                        time.sleep(self.t2 + 3)
                         if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[0]),
                                             True):
                             time.sleep(self.t2)
@@ -724,6 +720,11 @@ class Core(Log.Log):
                                               True):
                             time.sleep(self.t2 + 7)
                             return False
+
+                        self.m.x = cor[0]
+                        self.m.y = cor[1]
+                        self.m.mouseAction(self.t1)
+                        time.sleep(self.t2 + 3)
                     else:
                         self.resetApp()
                 else:
