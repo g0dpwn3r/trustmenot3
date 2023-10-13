@@ -720,10 +720,6 @@ class Core(Log.Log):
                                 if self.pin and self.g.checkPin(self.it2):
                                     self.enterPin()
                                 time.sleep(self.t2 + 5)
-                        elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[4]),
-                                              True):
-                            time.sleep(self.t2 + 7)
-                            return False
                         else:
                             self.m.x = cor[0]
                             self.m.y = cor[1]
