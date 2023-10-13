@@ -562,6 +562,7 @@ class Core(Log.Log):
                     if self.g.checkCrashed(self.it2,
                                            self.window_region) and not self.g.checkBlack() and self.g.checkState():
                         self.m.x = cor[0]
+                        print(cor[0])
                     print(cor[0])
                 self.m.y = cor[1]
                 time.sleep(self.t2 + 3)
