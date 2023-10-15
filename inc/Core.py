@@ -679,13 +679,13 @@ class Core(Log.Log):
                 else:
                     self.resetApp()
 
-        time.sleep(sself.t2 + (self.t2)*2)
+        time.sleep(self.t2 + (self.t2*2))
         if self.pin and self.g.checkPin(self.it2):
             self.enterPin()
         time.sleep(self.t2)
         if self.pin and self.g.checkPin(self.it2):
             self.enterPin()
-        time.sleep(self.t2 + (self.t2)*3)
+        time.sleep(self.t2 + (self.t2 * 2))
         for i, cor in enumerate(self.notsoFreshList):
             if self.exiting:
                 sys.exit()
@@ -699,11 +699,11 @@ class Core(Log.Log):
                             self.it2) and self.g.checkState():
                         if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                             True):
-                            time.sleep(self.t2 + (self.t2)*2)
+                            time.sleep(self.t2 + (self.t2 * 2))
                             self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                       "Copiying Password: (sentence) %s", (self.defaultWallet), None)
                             pc.copy(self.defaultWallet.strip(',()'))
-                            time.sleep(self.t2 + (self.t2)*2)
+                            time.sleep(self.t2 + (self.t2*2))
                             self.m.x = self.pasteList[0]
                             self.m.y = self.pasteList[1]
                             print(self.m.x)
@@ -714,30 +714,30 @@ class Core(Log.Log):
                             self.m.x = cor[0]
                             self.m.y = cor[1]
                             self.m.mouseAction(self.t1)
-                            time.sleep(self.t2 + (self.t2)*4)
+                            time.sleep(self.t2 + (self.t2*4))
                             if not self.g.checkLandscape():
                                 for homecor in self.HomeList:
                                     self.m.x = homecor[0]
                                     self.m.y = homecor[1]
                                     self.m.mouseAction(self.t1)
-                                    time.sleep((self.t2)*3)
+                                    time.sleep(self.t2 + (self.t2 * 4))
                                 if self.pin and self.g.checkPin(self.it2):
                                     self.enterPin()
-                                time.sleep((self.t2) * 3)
+                                time.sleep(self.t2 + (self.t2*2))
                             else:
                                 for homecor in self.HomeList:
                                     self.m.x = homecor[0]
                                     self.m.y = homecor[1]
                                     self.m.mouseAction(self.t1)
-                                    time.sleep((self.t2) * 3)
+                                    time.sleep(self.t2 + (self.t2*3))
                                 if self.pin and self.g.checkPin(self.it2):
                                     self.enterPin()
-                                time.sleep((self.t2) * 2)
+                                time.sleep(self.t2 + (self.t2*2))
                         else:
                             self.m.x = cor[0]
                             self.m.y = cor[1]
                             self.m.mouseAction(self.t1)
-                            time.sleep((self.t2) * 2)
+                            time.sleep(self.t2 + (self.t2*2))
                     else:
                         self.resetApp()
                 else:
