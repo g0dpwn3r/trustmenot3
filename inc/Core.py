@@ -623,7 +623,7 @@ class Core(Log.Log):
         self.g.testSchreenshot('img/chrashed.png', self.window_region)
         self.g.testSchreenshot('img/chrashed_port.png', self.window_portrait)
         if not self.g.checkLandscape():
-            self.m.x = self.appList[1][0] - (self.appList[1][0] / 100) * 33.75
+            self.m.x = self.appList[1][0] - (self.appList[1][0] / 100) * 17.40
         else:
             self.m.x = self.appList[1][0]
         self.m.y = self.appList[1][1]
