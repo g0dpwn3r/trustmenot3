@@ -28,6 +28,7 @@ class SetupWizard:
     pasteList = []
     closeList = []
     homeList = []
+    deleteList = []
 
     window_region = ()
     window_portrait = ()
@@ -48,6 +49,11 @@ class SetupWizard:
         if not self.exiting:
             self.m = Core.Core.m
             self.window_title = window_title
+            print("Delete app data and close app data window")
+            self.max = 7
+            self.key_confirm()
+            self.setup()
+            self.deleteList = self.cordinateList
             print("Select bluestacks and then the app  Select app")
             self.max = 2
             self.key_confirm()
@@ -131,7 +137,7 @@ class SetupWizard:
                                'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList,
                                'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList,  'homeList': self.homeList,
                                'freshList': self.freshList, 'notsoFreshList': self.notsoFreshList,
-                               'okError': self.okError}
+                               'okError': self.okError, 'deleteList': self.deleteList}
             self.config['cord'] = self.configDict
             self.config['region'] = {'window_region': self.window_region, 'window_portrait': self.window_portrait, 'error_region': self.error_region, 'check_coins': self.check_coins, 'check_wallet_name': self.check_wallet_name}
             with open(config, 'w') as configfile:
@@ -162,7 +168,7 @@ class SetupWizard:
 
     def on_click(self, x, y, button, pressed):
         if pressed and button == mouse.Button.left:
-            if self.i <= self.max and self.running:
+            if self.i < self.max and self.running:
                 print([x, y])
                 self.cordinateList.append([x, y])
                 self.i += 1

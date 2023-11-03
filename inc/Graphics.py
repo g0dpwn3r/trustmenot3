@@ -32,6 +32,12 @@ class Graphics():
     im = None
     tesseract = None
     log = None
+
+    x = 0
+    y = 0
+    width = 0
+    length = 0
+
     fullscreen = ()
     window_region = ()
     window_portrait = ()
@@ -53,6 +59,44 @@ class Graphics():
         self.window_portrait = tuple(window_portrait)
         pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
         self.getFullscreen()
+
+    def detectDisplayFckery(self):
+        hwnd = win32gui.FindWindow(None, self.window_title)
+        rect = win32gui.GetWindowRect(hwnd)
+        displacement = 0
+        if self.checkLandscape():
+            displacement = self.checkWindow(rect, self.window_region)
+        else:
+            displacement = self.checkWindow(rect, self.window_portrait)
+
+    def checkWindow(self, rect, windowtype):
+        if rect != windowtype:
+            ex_window_x = windowtype[0]
+            ex_window_y = windowtype[1]
+            ex_window_length = windowtype[2] - windowtype[0]
+            ex_window_width = windowtype[4] - windowtype[1]
+
+            self.x = rect[0]
+            self.y = rect[1]
+            self.width = rect[2] - rect[0]
+            self.length = rect[4] - rect[1]
+
+            if ex_window_x < self.x or ex_window_y < self.y:
+                return self.calculateWindowDisplacement(ex_window_width, ex_window_length)
+            elif ex_window_x > self.x or ex_window_y > self.y:
+                return self.calculateWindowDisplacement(ex_window_width, ex_window_length)
+            else:
+                return False
+
+    def calculateWindowDisplacement(self, ex_window_width, ex_window_length):
+        #venster wordt groter
+        if ex_window_width < self.width or ex_window_length < self.length:
+            return [(self.width - ex_window_width), (self.length - ex_window_length)]
+        #venster wordt kleiner
+        elif ex_window_width > self.width or ex_window_length > self.length:
+            return [(self.width - ex_window_width), (self.length - ex_window_length)]
+        else:
+            return [0, 0]
 
     def getFullscreen(self):
         with mss.mss() as sct:

@@ -50,6 +50,7 @@ class Core(Log.Log):
     cashList = [2031, 1475]
     pasteList = [1296, 787]
     okList = [1605, 1052]
+    deleteList = []
     freshList = [[1535, 1416], [702, 1343], [1637, 1444]]
     notsoFreshList = [[1263, 642], [1192, 772], [1453, 1055], [1601, 837], [1904, 483], [1977, 768]]
     window_portrait = [1429, 125, 2407, 1783]
@@ -85,7 +86,6 @@ class Core(Log.Log):
     t1 = 0.2
     t2 = 1.5
     okError = 1104.6
-    portraitMode = 0
     it = 55000
     t = 0
     port = 0
@@ -249,33 +249,31 @@ class Core(Log.Log):
                     for k, v in self.config.items(section):
                         v = json.loads(v)
                         if k == 'mainlist':
-                            self.corList = v
+                            Core.corList = self.corList = v
                         elif k == 'resetlist':
-                            self.resetList = v
+                            Core.resetList = self.resetList = v
                         elif k == 'startlist':
-                            self.startList = v
+                            Core.startList = self.startList = v
                         elif k == 'applist':
-                            self.appList = v
+                            Core.appList = self.appList = v
                         elif k == 'pincodelist':
-                            self.pincodeList = v
+                            Core.pincodeList = self.pincodeList = v
                         elif k == 'cashlist':
-                            self.cashList = v
+                            Core.cashList = self.cashList = v
                         elif k == 'oklist':
-                            self.okList = v
+                            Core.okList = self.okList = v
                         elif k == 'pastelist':
-                            self.pasteList = v
+                            Core.pasteList = self.pasteList = v
                         elif k == 'freshlist':
-                            self.freshList = v
+                            Core.freshList = self.freshList = v
                         elif k == 'notsofreshlist':
-                            self.notsoFreshList = v
+                            Core.notsoFreshList = self.notsoFreshList = v
                         elif k == 'okerror':
-                            self.okError = v
-                        elif k == 'portraitmode':
-                            self.portraitMode = v
+                            Core.okError = self.okError = v
                         elif k == 'closelist':
-                            self.closeList = v
+                            Core.closeList = self.closeList = v
                         elif k == 'homelist':
-                            self.HomeList = v
+                            Core.HomeList = self.HomeList = v
                         else:
                             self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
                                       getframeinfo(currentframe()).lineno,
@@ -284,21 +282,50 @@ class Core(Log.Log):
                     for k, v in self.config.items(section):
                         v = json.loads(v)
                         if k == 'window_region':
-                            self.window_region = tuple(v)
+                            Core.window_region = self.window_region = tuple(v)
                         elif k == 'window_portrait':
-                            self.window_portrait = tuple(v)
+                            Core.window_portrait = self.window_portrait = tuple(v)
                         elif k == 'error_region':
-                            self.error_region = tuple(v)
+                            Core.error_region = self.error_region = tuple(v)
                         elif k == 'check_coins':
-                            self.check_coins = tuple(v)
+                            Core.check_coins = self.check_coins = tuple(v)
                         elif k == 'check_wallet_name':
-                            self.check_wallet_name = tuple(v)
+                            Core.check_wallet_name = self.check_wallet_name = tuple(v)
                         else:
                             self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
                                       getframeinfo(currentframe()).lineno,
                                       "Key %s doesnt exists", k, None)
         else:
             return False
+
+    def reloadValues(self, displacement):
+        self.corList = self.calc_list(self.corList, displacement)
+        self.resetList = self.calc_list(self.resetList, displacement)
+        self.startList = self.calc_list(self.startList, displacement)
+        self.appList = self.calc_list(self.appList, displacement)
+        self.pincodeList = self.calc_list(self.pincodeList, displacement)
+        self.freshList = self.calc_list(self.freshList, displacement)
+        self.notsoFreshList = self.calc_list(self.notsoFreshList, displacement)
+        self.closeList = self.calc_list(self.closeList, displacement)
+        self.HomeList = self.calc_list(self.HomeList, displacement)
+
+        self.okError = [(self.okError[0] - displacement[0]), (self.okError[1] - displacement[1])]
+        self.cashList = [(self.cashList[0] - displacement[0]), (self.cashList[1] - displacement[1])]
+        self.okList = [(self.okList[0] - displacement[0]), (self.okList[1] - displacement[1])]
+        self.pasteList = [(self.pasteList[0] - displacement[0]), (self.pasteList[1] - displacement[1])]
+   
+
+    def calc_list(self, list, disp):
+        recalculated = []
+        for l in list:
+            recalculated.append([(l[0] - disp[0]), (l[1] - disp[1])])
+        return recalculated
+
+    def calc_list_positive(self, list, disp):
+        recalculated = []
+        for l in list:
+            recalculated.append([(l[0] + disp[0]), (l[1] + disp[1])])
+        return recalculated
 
     def mainLoop(self, i=0, d=False):
         for cor in self.corList:
@@ -566,8 +593,6 @@ class Core(Log.Log):
                         if self.g.checkCrashed(self.it2,
                                                self.window_portrait) and not self.g.checkBlack() and self.g.checkState():
                             self.m.x = cor[0] - (cor[0]/100)*27.5
-                            print(cor[0] - (cor[0]/100)*27.5)
-                            print("Portrait mode")
 
                     else:
                         self.save("Core:", logging.DEBUG, os.path.basename(__file__),
@@ -743,6 +768,26 @@ class Core(Log.Log):
                 else:
                     self.resetApp()
 
+    def delete_app_data(self):
+        self.log.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                      "Verwijdert de app data", None, None)
+
+        for cor in self.deleteList:
+            if self.running and not self.exiting and self.g.checkLandscape():
+                if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.deleteList[0]),
+                                    True):
+                    self.m.x = cor[0]
+                    self.m.y = cor[1]
+                    self.m.mouseDown(self.t1, (self.t2 + (self.t2)*2))
+                else:
+                    self.m.x = cor[0]
+                    self.m.y = cor[1]
+                    self.m.mouseAction(self.t1)
+            else:
+                self.log.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                              "Hij kan de appdata niet verwijderen op deze manier", None, None)
+                sys.exit(0)
+
     def on_press(self, key):
         if key == Key.space:
             self.running = not self.running
@@ -752,7 +797,7 @@ class Core(Log.Log):
         elif key == Key.esc:
             self.exiting = True
             self.log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                          "Hij stop ermee (exiting)",
+                          "Hij stop ermee (exiting) %r",
                           [self.exiting], None)
             stop = threading.Event()
             stop.set()
