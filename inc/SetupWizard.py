@@ -160,20 +160,18 @@ class SetupWizard:
         if key == Key.space:
             self.running = not self.running
             self.cordinateList = []
-            self.i = 1
+            self.i = 0
             return False
-        elif key == Key.esc:
-            self.exiting = True
-            return False
+        if key == Key.esc:
+            sys.exit()
 
     def on_click(self, x, y, button, pressed):
         if pressed and button == mouse.Button.left:
-            if self.i < self.max and self.running:
+            if self.i < self.max:
                 print([x, y])
                 self.cordinateList.append([x, y])
                 self.i += 1
             else:
-                self.running = not self.running
                 return False
 
     def enterPin(self, pin):

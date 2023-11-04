@@ -274,6 +274,8 @@ class Core(Log.Log):
                             Core.closeList = self.closeList = v
                         elif k == 'homelist':
                             Core.HomeList = self.HomeList = v
+                        elif k == 'deletelist':
+                            Core.deleteList = self.deleteList = v
                         else:
                             self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
                                       getframeinfo(currentframe()).lineno,
@@ -454,7 +456,6 @@ class Core(Log.Log):
         if self.i <= int(self.db.count[0]):
             self.mainLoop()
 
-
     def mainXL(self):
         for i, d in enumerate(self.xl.data[self.i:]):
             self.mainLoop(i, d)
@@ -620,6 +621,8 @@ class Core(Log.Log):
             self.m.y = self.appList[0][1]
             self.m.mouseAction(self.t1)
             time.sleep(self.bst)
+        if self.newphone:
+            self.delete_app_data()
         self.g.testSchreenshot('img/chrashed.png', self.window_region)
         self.g.testSchreenshot('img/chrashed_port.png', self.window_portrait)
         if not self.g.checkLandscape():
@@ -674,15 +677,14 @@ class Core(Log.Log):
                 if not self.g.checkLandscape():
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
-                              (self.g.checkCrashed((self.it2 - 1500), self.window_portrait), not self.g.checkBlack(), self.g.checkPin(self.it2), self.g.checkState()), None)
-                    if not self.g.checkCrashed((self.it2 - 1500), tuple(self.window_portrait)) and not self.g.checkBlack() and self.g.checkPin(self.it2) and self.g.checkState():
+                              (self.g.checkCrashed((self.it2 - 15000), self.window_portrait), not self.g.checkBlack(), self.g.checkPin(self.it2), self.g.checkState()), None)
+                    if not self.g.checkCrashed((self.it2 - 15000), tuple(self.window_portrait)) and not self.g.checkBlack() and self.g.checkPin(self.it2) and self.g.checkState():
                         i = int(p)
                         self.m.x = self.pincodeList[i][0]
                         self.m.y = self.pincodeList[i][1]
                         self.m.mouseAction(self.t1)
 
     def initPhone(self):
-        print(self.running)
         self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "De telefoon nu opnieuw instellen", None, None)
         for cor in self.freshList:
@@ -692,9 +694,9 @@ class Core(Log.Log):
                 if self.g.checkLandscape():
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
-                              (not self.g.checkCrashed((self.it2 - 1500), self.window_region), not self.g.checkBlack(),
+                              (not self.g.checkCrashed((self.it2 - 15000), self.window_region), not self.g.checkBlack(),
                                self.g.checkPin(self.it2), self.g.checkState()), None)
-                    if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and self.g.checkState():
+                    if not self.g.checkCrashed((self.it2 - 15000), tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]
                         time.sleep(self.t2)
@@ -718,10 +720,10 @@ class Core(Log.Log):
                 if self.g.checkLandscape():
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Test loop: CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s, it2 = %d",
-                              (not self.g.checkCrashed(self.it2, self.window_region), not self.g.checkBlack(),
-                               not self.g.checkPin(self.it2), self.g.checkState(), self.it2), None)
-                    if not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and not self.g.checkPin(
-                            self.it2) and self.g.checkState():
+                              (not self.g.checkCrashed((self.it2 - 15000), self.window_region), not self.g.checkBlack(),
+                               not self.g.checkPin((self.it2 - 15000)), self.g.checkState(), (self.it2 - 15000)), None)
+                    if not self.g.checkCrashed((self.it2 - 15000), self.window_region) and not self.g.checkBlack() and self.g.checkPin((
+                            self.it2 - 15000)) and self.g.checkState():
                         if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[2]),
                                             True):
                             time.sleep(self.t2 + (self.t2 * 2))
@@ -731,7 +733,6 @@ class Core(Log.Log):
                             time.sleep(self.t2 + (self.t2*2))
                             self.m.x = self.pasteList[0]
                             self.m.y = self.pasteList[1]
-                            print(self.m.x)
                             self.m.mouseAction(self.t1)
                         elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.notsoFreshList[3]),
                                               True):
@@ -779,10 +780,13 @@ class Core(Log.Log):
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     self.m.mouseDown(self.t1, (self.t2 + (self.t2)*2))
+                    time.sleep(self.t2)
                 else:
                     self.m.x = cor[0]
                     self.m.y = cor[1]
                     self.m.mouseAction(self.t1)
+                    time.sleep(self.t2)
+
             else:
                 self.log.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Hij kan de appdata niet verwijderen op deze manier", None, None)
