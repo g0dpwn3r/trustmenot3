@@ -29,6 +29,7 @@ class SetupWizard:
     closeList = []
     homeList = []
     deleteList = []
+    confirmList = []
 
     window_region = ()
     window_portrait = ()
@@ -37,7 +38,7 @@ class SetupWizard:
     check_wallet_name = ()
     running = False
     exiting = False
-    defaultWallet = "soon salon replace pelican recipe ritual float vintage satisfy organ swallow square"
+    defaultWallet = "blame timber lock trip wrist decide erode door nest market barrel unique"
     window_title = ""
     configDict = {'mainList': [], 'startList': [], 'appList': [], 'pincodeList': [], 'cashList': [], 'okList': [], 'pasteList': [], 'freshList': [], 'notsoFreshList': [], 'closeList': [], 'okError': 0}
     max = 1
@@ -54,48 +55,38 @@ class SetupWizard:
             self.key_confirm()
             self.setup()
             self.deleteList = self.cordinateList
-            print("Select bluestacks and then the app  Select app")
+            print("Select bluestacks and then the app Select app")
             self.max = 2
             self.key_confirm()
             self.setup()
             self.appList = self.cordinateList
             print("Ga verder met bestaande wallet")
-            self.max = 3
+            self.max = 4
             self.key_confirm()
             self.setup()
             self.freshList = self.cordinateList
+            print("Select password field plak knop en confirm")
+            self.max = 3
+            self.key_confirm()
+            self.setup()
+            self.mainList = self.cordinateList
+            pc.copy(self.defaultWallet)
+            pyautogui.hotkey('ctrl', 'v')
             print("Select all the numbers on the pincode aapp")
             self.max = 10
             self.key_confirm()
             self.setup()
             self.pincodeList = self.cordinateList
-            print("Select multicoin wallet en het passphrase text veldt en de bevestegingsknop")
-            self.max = 2
-            self.key_confirm()
-            self.setup()
-            self.notsoFreshList = self.cordinateList
-            pc.copy(self.defaultWallet)
-            pyautogui.hotkey('ctrl', 'v')
-            print("Ga verder")
+            print("Sluit de popup")
             self.max = 1
             self.key_confirm()
             self.setup()
-            self.notsoFreshList.extend(self.cordinateList)
-            print("Selecteer home en heropen de app")
-            self.max = 1
-            self.key_confirm()
-            self.setup()
-            self.notsoFreshList.extend(self.cordinateList)
+            self.confirmList = self.cordinateList  
             print("select multicoin wallet ")
-            self.max = 5
+            self.max = 6
             self.key_confirm()
             self.setup()
             self.startList = self.cordinateList
-            print("Select the prhase field, paste btn and confirm button")
-            self.max = 3
-            self.key_confirm()
-            self.setup()
-            self.mainList = self.cordinateList
             print("Sluit de app af")
             self.max = 2
             self.key_confirm()
@@ -106,7 +97,6 @@ class SetupWizard:
             self.key_confirm()
             self.setup()
             self.homeList = self.cordinateList
-            self.cashList = self.notsoFreshList[3]
             self.pasteList = self.mainList[1]
             self.okList = self.mainList[2]
             self.okError = self.mainList[2][1] + (self.mainList[2][1]/100)*5.264
@@ -136,8 +126,8 @@ class SetupWizard:
             self.configDict = {'mainList': self.mainList, 'startList': self.startList,
                                'appList': self.appList, 'pincodeList': self.pincodeList, 'cashList': self.cashList,
                                'okList': self.okList, 'pasteList': self.pasteList, 'closeList': self.closeList,  'homeList': self.homeList,
-                               'freshList': self.freshList, 'notsoFreshList': self.notsoFreshList,
-                               'okError': self.okError, 'deleteList': self.deleteList}
+                               'freshList': self.freshList,
+                               'okError': self.okError, 'deleteList': self.deleteList, 'confirmList': self.confirmList}
             self.config['cord'] = self.configDict
             self.config['region'] = {'window_region': self.window_region, 'window_portrait': self.window_portrait, 'error_region': self.error_region, 'check_coins': self.check_coins, 'check_wallet_name': self.check_wallet_name}
             with open(config, 'w') as configfile:

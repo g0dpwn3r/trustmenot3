@@ -1,13 +1,9 @@
 Check wallets in datbase trigger function try
 Dynamic setup set stepnumber with input
-Fix pauze in setup *
-Checkchrased during pin entry
+Fix pauze in init *
 Fix Dat direct mode niet werkt met -Np en -F *
 Multi winow support Testen
 New wallet BNB niet selecteren *
-Closeapp timeout fixen *
 memory leaking issue plaatjes*
 Interurpt check
-Fix delete appdata knop
 Verplaats venster fix
-array loop methodizeren

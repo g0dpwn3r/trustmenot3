@@ -131,12 +131,11 @@ class Graphics():
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
         data = detectText(imcomp, '--psm 11')
-        imcomp = None
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De tresholdwaarde voor compare is (compareImage) (err) %d, (threshold) %d, (condition 1) %r (condition 2) %r",
-                     (int(err), int(it), "Import Multi-Coin Wallet" not in data, "Discover" in data or "importing wallet" in data), None)
+                     (int(err), int((it + 1500)), "Import Multi-Coin Wallet" not in data, "Discover" in data or "importing wallet" in data), None)
         if "Import Multi-Coin Wallet" not in data:
             if "Discover" in data or "importing wallet" in data:
-                if err > (it - 10000):
+                if err < (it + 1500):
                     return True
                 else:
                     return False
@@ -258,23 +257,23 @@ class Graphics():
                 im = sct.grab(self.window_portrait)
             im = Image.frombytes("RGB", im.size, im.bgra, "raw", "BGRX")
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "This is the black value %s", str(np.mean(im)), None)
-        if np.mean(im) < 75:
-            return True
-        else:
+        if np.mean(im) < 250:
             return False
+        else:
+            return True
 
     def checkError(self):
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.error_region))
             self.testSchreenshot('check_error.png', self.error_region)
-        data = detectText(imcomp, '--psm 7')
+        data = detectText(imcomp, '--psm 11')
         imcomp = None
         return data
 
     def checkCoins(self):
         with mss.mss() as sct:
             self.im = np.array(sct.grab(self.check_coins))
-        data = detectText(self.im, '--psm 7')
+        data = detectText(self.im, '--psm 11')
         try:
             ret = math.trunc(float(data.replace('$', '')))
             self.log.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
