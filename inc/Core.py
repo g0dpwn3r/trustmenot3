@@ -84,6 +84,7 @@ class Core(Log.Log):
     bst = 12
     t1 = 0.2
     t2 = 1.5
+    tndb = 5
     okError = 1104.6
     it = 55000
     t = 0
@@ -109,6 +110,7 @@ class Core(Log.Log):
         self.ft = args.firstime
         self.GenDB = args.genDB
         self.direct = args.direct
+        self.tndb = args.timenewdatabase
         self.window_title = args.window_title
         self.Ndb = args.newdatabase
         self.pin = list(args.pin)
@@ -129,8 +131,7 @@ class Core(Log.Log):
             self.thread.start()
             self.threadlog.start(self.thread.name)
             if self.Ndb and self.newphone and not self.direct:
-                i = 35
-                self.countdown(i)
+                self.countdown(self.tndb)
 
         self.m = Mouse.Mouse()
 
@@ -273,7 +274,7 @@ class Core(Log.Log):
                             Core.HomeList = self.HomeList = v
                         elif k == 'deletelist':
                             Core.deleteList = self.deleteList = v
-                        elif k == 'confirmList':
+                        elif k == 'confirmlist':
                             Core.confirmList = self.confirmList = v
                         else:
                             self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
@@ -345,10 +346,10 @@ class Core(Log.Log):
                               "Mainloop: CehckChrashed = %s, Checkbalck = %s, checkState = %s",
                               (not self.g.checkCrashed((self.t2), tuple(self.window_region)), not self.g.checkBlack(),
                                self.g.checkState()), None)
-                    if not self.g.checkCrashed(self.it2 - 8000, tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkState() and not self.g.checkPin(
+                    if not self.g.checkCrashed(self.it2, tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkState() and not self.g.checkPin(
                             self.it1):
                         if self.g.compareImage(self.it1):
-                            time.sleep(self.t2)
+                            time.sleep(self.t1)
                             self.resetWallet()
                             self.g.checkImage()
                             break
@@ -504,9 +505,9 @@ class Core(Log.Log):
                 if self.g.checkLandscape():
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "ResettWallet: checkChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
-                              (not self.g.checkCrashed(self.t2 - 5000, tuple(self.window_region)), not self.g.checkBlack(), not self.g.checkPin(self.it2 - 5000), self.g.checkState()), None)
+                              (not self.g.checkCrashed(self.t2, tuple(self.window_region)), not self.g.checkBlack(), not self.g.checkPin(self.it2 - 5000), self.g.checkState()), None)
                     self.g.checkImage()
-                    if not self.g.checkCrashed(self.it2 - 5000, tuple(self.window_region)) and not self.g.checkBlack() and not self.g.checkPin(self.it2 - 5000) and self.g.checkState():
+                    if not self.g.checkCrashed(self.it2, tuple(self.window_region)) and not self.g.checkBlack() and not self.g.checkPin(self.it2 - 5000) and self.g.checkState():
                         if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
                             if self.g.checkCoins() != 0:
                                 self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
@@ -557,9 +558,9 @@ class Core(Log.Log):
                         else:
                             self.m.x = cor[0]
                             self.m.y = cor[1]
+                            time.sleep(self.t2)
                             self.m.mouseAction(self.t1)
                             self.g.checkImage()
-                            time.sleep(self.t2)
                     else:
                         self.resetApp()
                 else:
@@ -598,6 +599,7 @@ class Core(Log.Log):
                     self.m.mouseAction(self.t1)
 
     def startApp(self):
+        self.g.testSchreenshot('img/chrashed.png', self.window_region)
         self.save("Appcontroll:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "starting app", None,
                   None)
@@ -610,7 +612,7 @@ class Core(Log.Log):
             time.sleep(self.bst)
         if self.newphone:
             self.delete_app_data()
-        self.g.testSchreenshot('img/chrashed.png', self.window_region)
+
         self.g.testSchreenshot('img/chrashed_port.png', self.window_portrait)
         if not self.g.checkLandscape():
             self.m.x = self.appList[1][0] - (self.appList[1][0] / 100) * 30
@@ -618,8 +620,9 @@ class Core(Log.Log):
             self.m.x = self.appList[1][0]
         self.m.y = self.appList[1][1]
         self.m.mouseAction(self.t2)
-        self.g.testSchreenshot('img/pin.png', self.window_portrait)
+
         if not self.newphone:
+
             if self.g.checkPin(self.it2):
                 self.enterPin()
             else:
@@ -633,52 +636,50 @@ class Core(Log.Log):
         time.sleep(self.t2)
         if self.newphone:
             self.initPhone()
+        time.sleep(5)
+        self.g.testSchreenshot('img/pin.png', self.window_portrait)
         self.g.checkImage()
         if self.g.checkPin(self.it2):
             self.enterPin()
-            time.sleep((self.t2 * self.t2) + self.t2)
+            time.sleep(self.t2)
         self.g.checkImage()
         if self.g.checkPin(self.it2):
             self.enterPin()
-            time.sleep((self.t2 * self.t2) + self.t2)
-        time.sleep((self.t2 * self.t2) + self.t2)
-
-        self.g.checkImage()
-        if self.running:
-            if self.g.checkLandscape():
-                self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                          "ConfirmList: CehckChrashed = %s, Checkbalck = %s, checkState = %s",
-                          (not self.g.checkCrashed((self.it2 - 100000), tuple(self.window_region)),
-                           not self.g.checkBlack(),
-                           self.g.checkState()), None)
-                if not self.g.checkCrashed((self.it2 - 100000),
-                                           tuple(
-                                               self.window_region)) and not self.g.checkBlack() and self.g.checkState():
-                    self.m.x = self.confirmList[0]
-                    self.m.y = self.confirmList[1]
-                    self.m.mouseAction(self.t1)
-                    time.sleep(self.t2)
-
+            time.sleep(self.t2)
+        time.sleep(self.t2 + 5)
+        self.m.x = self.confirmList[0]
+        self.m.y = self.confirmList[1]
+        self.m.mouseAction(self.t1)
         for cor in self.startList:
             if self.exiting:
                 sys.exit()
             if self.running:
                 if self.g.checkLandscape():
-                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                              "Startloop: CehckChrashed = %s, Checkbalck = %s, checkState = %s",
-                              (not self.g.checkCrashed((self.t2), tuple(self.window_region)), not self.g.checkBlack(), self.g.checkState()), None)
-                    if not self.g.checkCrashed((self.it2), tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkState():
-                        if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
-                            self.it2 = 50000
-                        else:
-                            self.it2 = 135000
+                    if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
+                        self.save("Core:", logging.DEBUG, os.path.basename(__file__),
+                                  getframeinfo(currentframe()).lineno,
+                                  "Startloop: CehckChrashed = %s, Checkbalck = %s, checkState = %s",
+                                  (not self.g.checkCrashed((self.t2), tuple(self.window_region)),
+                                   not self.g.checkBlack(), self.g.checkState()), None)
                         self.g.checkImage()
                         self.m.x = cor[0]
                         self.m.y = cor[1]
-                        self.m.mouseAction(self.t1)
-                        time.sleep(self.t2)
+                        time.sleep(self.t2 + 2)
+                        self.m.mouseAction(self.t2)
+                        
+
                     else:
-                        self.resetApp()
+                        self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                                  "Startloop: CehckChrashed = %s, Checkbalck = %s, checkState = %s",
+                                  (not self.g.checkCrashed((self.t2), tuple(self.window_region)), not self.g.checkBlack(), self.g.checkState()), None)
+                        if not self.g.checkCrashed((self.it2 - 85000), tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkState():
+                            self.g.checkImage()
+                            self.m.x = cor[0]
+                            self.m.y = cor[1]
+                            self.m.mouseAction(self.t2)
+                            time.sleep(self.t2)
+                        else:
+                            self.resetApp()
                 else:
                     self.resetApp()
 
@@ -688,14 +689,10 @@ class Core(Log.Log):
                 sys.exit()
             if self.running:
                 if not self.g.checkLandscape():
-                    self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                              "EnterPin: CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
-                              (not self.g.checkCrashed((self.it2 - 10000), tuple(self.window_portrait)), not self.g.checkBlack(), self.g.checkPin(self.it2), self.g.checkState()), None)
-                    if not self.g.checkCrashed((self.it2 - 10000), tuple(self.window_portrait)) and not self.g.checkBlack() and self.g.checkPin(self.it2) and self.g.checkState():
-                        i = int(p)
-                        self.m.x = self.pincodeList[i][0]
-                        self.m.y = self.pincodeList[i][1]
-                        self.m.mouseAction(self.t1)
+                    i = int(p)
+                    self.m.x = self.pincodeList[i][0]
+                    self.m.y = self.pincodeList[i][1]
+                    self.m.mouseAction(self.t1)
 
     def initPhone(self):
         self.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
@@ -706,9 +703,9 @@ class Core(Log.Log):
             if self.running:
                 if self.g.checkLandscape():
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                              "freshList: CehckChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
+                              "freshList: CehckChrashed = %s, Checkbalck = %s, CheckPin = %s",
                               (not self.g.checkCrashed((self.it2), tuple(self.window_region)), self.g.checkBlack(),
-                               self.g.checkPin(self.it2 - 5000), self.g.checkState()), None)
+                               self.g.checkPin(self.it2)), None)
                     if not self.g.checkCrashed((self.it2), tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]

@@ -81,7 +81,7 @@ class SetupWizard:
             self.max = 1
             self.key_confirm()
             self.setup()
-            self.confirmList = self.cordinateList  
+            self.confirmList = self.cordinateList
             print("select multicoin wallet ")
             self.max = 6
             self.key_confirm()

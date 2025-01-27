@@ -5,6 +5,7 @@ import configparser
 import math
 import platform
 import cv2
+import time
 import mss
 import win32gui
 import logging
@@ -145,6 +146,8 @@ class Graphics():
             return False
 
     def checkPin(self, it):
+        time.sleep(2)
+        it -= 15000
         pin = np.array(Image.open("img/pin.png").convert("RGBA"))
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.window_portrait))
@@ -214,6 +217,7 @@ class Graphics():
             return False
 
     def checkCrashed(self, it, region):
+        it -= 40000
         chrashed = np.array(Image.open("img/chrashed.png").convert("RGBA"))
         chrashed_port = np.array(Image.open("img/chrashed_port.png").convert("RGBA"))
         with mss.mss() as sct:

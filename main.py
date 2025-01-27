@@ -34,7 +34,7 @@ def main():
                         help="Het verschil tussen plaatjes")
     parser.add_argument('-it2', '--thres2', required=True, type=int, help="Het verschil tussen plaatjes maar dan hoger")
 
-    parser.add_argument('-bst', '--bthres', required=True, type=float, help="Bluestacks sleep timer")
+    parser.add_argument('-bst', '--bthres', required=False, type=float, help="Bluestacks sleep timer")
     parser.add_argument('-cf', '--configfile', required=True, type=str,
                         help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
     parser.add_argument('-wT', '--window_title', required=True, type=str,
@@ -44,6 +44,8 @@ def main():
     parser.add_argument('-Np', '--newphone', required=False, action='store_true',
                         help="Creeert een nieuwe database dit kan heel lang duren")
     parser.add_argument('-Ndb', '--newdatabase', required=False, action='store_true', help="For Destroying database and drop all tables")
+    parser.add_argument('-tndb', '--timenewdatabase', required=False, type=int,
+                        help="Timedown for creating new database")
     parser.add_argument('-S', '--secure', required=False, action='store_true',
                         help="Als hij niet kan plakken gebruik deze optie")
     parser.add_argument('-gDB', '--genDB', required=False, action='store_true',
