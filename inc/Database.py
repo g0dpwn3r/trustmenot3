@@ -48,12 +48,12 @@ class Database():
 
     def get_word_id(self, data):
         data = data.split()
-        self.cursor.execute("SELECT woordenID FROM woorden "
-                            "WHERE data = %s LIMIT 1", (data))
-        self.result = int(self.cursor.fetchone()[0])
-        self.log.save("Database:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                     "Select data from woorden (woordenID) %s en (data) %s", (self.result, data),
-                                   None)
+        for d in data:
+            self.cursor.execute("SELECT woordenID FROM woorden WHERE data = %s LIMIT 1", (d,))
+            self.result = int(self.cursor.fetchone()[0])
+            self.log.save("Database:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                         "Select data from woorden (woordenID) %s en (data) %s", (self.result, d),
+                                       None)
         return self.result
 
     def get_sent_id(self, data):
@@ -71,12 +71,12 @@ class Database():
                      "Select from l_zinnen (zinnenID) %d, (data) %s", (self.result, data), None)
         return self.result
 
-    def save_wallet(self, walletName, walletAmount, woordenID, zinnenID):
-        self.cursor.execute("INSERT INTO wallets (walletName, walletAmount, woordenID, zinnenID) VALUE(%s, %s, %s, %s)",
-                            (walletName, walletAmount, woordenID, zinnenID))
+    def save_wallet(self, walletName, walletAmount, zinnenID):
+        self.cursor.execute("INSERT INTO wallets (walletName, walletAmount, zinnenID) VALUE(%s, %s, %s)",
+                            (walletName, walletAmount, zinnenID))
         self.log.save("Database:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                     "Insert into wallet (walletName) %s, (walletAmount) %s, (woordenID) %s, (zinnenID) %s",
-                                   (walletName, walletAmount, woordenID, zinnenID), None)
+                     "Insert into wallet (walletName) %s, (walletAmount) %s, (zinnenID) %s",
+                                   (walletName, walletAmount, zinnenID), None)
         self.mysql.commit()
 
     def get_data_count(self):

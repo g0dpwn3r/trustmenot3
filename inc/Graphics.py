@@ -132,22 +132,18 @@ class Graphics():
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
         data = detectText(imcomp, '--psm 11')
-        self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De tresholdwaarde voor compare is (compareImage) (err) %d, (threshold) %d, (condition 1) %r (condition 2) %r",
-                     (int(err), int((it + 1500)), "Import Multi-Coin Wallet" not in data, "Discover" in data or "importing wallet" in data), None)
+        self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De tresholdwaarde voor compare is (compareImage) (err) %d, (threshold) %d, (condition 1) %r",
+                     (int(err), int(it), "Import Multi-Coin Wallet" not in data), None)
         if "Import Multi-Coin Wallet" not in data:
-            if "Discover" in data or "importing wallet" in data:
-                if err < (it + 1500):
-                    return True
-                else:
-                    return False
-            else:
+            if it > err >= 500 and err != 0:
                 return False
+            else:
+                return True
         else:
             return False
 
     def checkPin(self, it):
         time.sleep(2)
-        it -= 15000
         pin = np.array(Image.open("img/pin.png").convert("RGBA"))
         with mss.mss() as sct:
             imcomp = np.array(sct.grab(self.window_portrait))
@@ -178,7 +174,7 @@ class Graphics():
                                   getframeinfo(currentframe()).lineno, "The window is in portrait mode", None, None)
                     return False
                 else:
-                    return False
+                      return False
             else:
                 self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The window %s is not found !", self.window_title, None)
                 return False
@@ -216,10 +212,17 @@ class Graphics():
                     return False
             return False
 
+    def checkAboard(self):
+        with mss.mss() as sct:
+            imcomp = np.array(sct.grab(self.error_region))
+            self.testSchreenshot('check_aboard.png', self.error_region)
+        data = detectText(imcomp, '--psm 11')
+        return data
+
     def checkCrashed(self, it, region):
-        it -= 40000
         chrashed = np.array(Image.open("img/chrashed.png").convert("RGBA"))
         chrashed_port = np.array(Image.open("img/chrashed_port.png").convert("RGBA"))
+        self.testSchreenshot('checkproblem.png', self.window_region)
         with mss.mss() as sct:
            imcomp = np.array(sct.grab(region))
 
@@ -233,7 +236,7 @@ class Graphics():
         imcomp = None
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The thresholds for CheckCrashed; (err1) %d, (it) %d, (condition 1) %r, (condition 2) %r", (err1, it, (err1 < it), ("Import Multi-Coin Wallet" not in data)), None)
         if "Import Multi-Coin Wallet" not in data:
-            if err1 < it:
+            if err1 > it < 0 and err1 != 0:
                 return True
             else:
                 return False
@@ -271,7 +274,6 @@ class Graphics():
             imcomp = np.array(sct.grab(self.error_region))
             self.testSchreenshot('check_error.png', self.error_region)
         data = detectText(imcomp, '--psm 11')
-        imcomp = None
         return data
 
     def checkCoins(self):
@@ -306,7 +308,6 @@ class Graphics():
         self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                     "checkBluestacks; (err) %.2f, (it) %d, (condition) %r",
                      (err, it, (err < it and "BlueStacks" not in detectText(bluestacks, '--psm 1'))), None, None)
-        bluestacks = None
         if err < it:
             return True
         else:
