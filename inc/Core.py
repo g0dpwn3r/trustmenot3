@@ -25,7 +25,6 @@ from pynput import keyboard
 from pynput.keyboard import Key
 
 import pyperclip as pc
-import logging as log
 
 class Core(Log.Log):
     data = None
@@ -390,7 +389,6 @@ class Core(Log.Log):
                                 if functools.reduce(lambda x, y: x and y,
                                                     map(lambda p, q: p == q, cor, self.corList[2]),
                                                     True):
-                                    print("Hallo" + str(result["image_match"]))
                                     if result["image_match"]:
                                         self.g.checkImage()
                                         time.sleep(self.t1)

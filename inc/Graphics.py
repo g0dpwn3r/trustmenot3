@@ -135,7 +135,7 @@ class Graphics():
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De tresholdwaarde voor compare is (compareImage) (err) %d, (threshold) %d, (condition 1) %r",
                      (int(err), int(it), "Import Multi-Coin Wallet" not in data), None)
         if "Import Multi-Coin Wallet" not in data:
-            if it > err >= 500 and err != 0:
+            if err < it >= 500 and err != 0:
                 return False
             else:
                 return True
@@ -149,7 +149,6 @@ class Graphics():
             imcomp = np.array(sct.grab(self.window_portrait))
         err = np.sum((pin.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(pin.shape[0] * pin.shape[1])
-        imcomp = None
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De threshold voor waarde (checkPin:) is (err) %d, (it) %d, (condition) %r", (err, it, (err < it)), None)
         if err < it:
             return True
