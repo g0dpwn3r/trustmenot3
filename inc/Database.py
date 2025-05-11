@@ -3,7 +3,8 @@ import logging
 import os
 from inspect import currentframe, getframeinfo
 
-import Core
+from inc.Core import Core
+from inc.Log import Log
 
 class Database():
 
@@ -19,7 +20,7 @@ class Database():
     result = []
 
     def __init__(self, host, user, password, database, port):
-        self.log = Core.Core.log
+        self.log = Log.Log(Core.Core.verbose)
         self.host = host
         self.user = user
         self.password = password

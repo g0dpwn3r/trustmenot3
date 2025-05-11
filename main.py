@@ -2,7 +2,10 @@
 
 import argparse
 import gc
-import Core
+import cProfile
+import pstats
+
+from inc.Core import Core
 
 log = None
 
@@ -63,9 +66,13 @@ def main():
     Core.Core(args)
 
 if __name__ == '__main__':
+    profiler = cProfile.Profile()
+    profiler.enable()
     main()
-
-
+    profiler.disable()
+    with open("log.txt", "w") as f:
+        stats = pstats.Stats(profiler, stream=f)
+        stats.sort_stats(pstats.SortKey.CUMULATIVE).print_stats(30)
 
 
 

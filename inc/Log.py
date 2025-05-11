@@ -1,7 +1,7 @@
 import logging
 import sys
 import time
-import Core
+from inc.Core import Core
 from inspect import currentframe, getframeinfo
 import os
 
@@ -19,14 +19,17 @@ class Log(logging.StreamHandler):
     flushamount = 5
     loglist = []
 
-    def __init__(self):
+    def __init__(self, verbose):
         super().__init__(stream=sys.stderr)
         self.db = Core.Core.db
         self.verbose = Core.Core.verbose
         self.flushamount = Core.Core.flushamount
         self.logger = logging.getLogger(__name__)
         logging.basicConfig(level=logging.INFO)
-        self.logger.setLevel(logging.INFO)
+        if self.verbose:
+            self.logger.setLevel(logging.INFO)
+        else:
+            self.logger.setLevel(logging.CRITICAL)
 
         self.formatter = logging.Formatter(fmt="%(asctime)s, %(created)f, %(relativeCreated)s, %(threadName)s, %(thread)d, %(msecs)s, %(name)s, %(levelname)s, %(pathname)s, %(filename)s, %(module)s, %(funcName)s, %(processName)s, %(process)d, %(lineno)d, %(message)s",
                                            datefmt="%Y-%m-%d %H:%M:%S")
@@ -60,11 +63,12 @@ class Log(logging.StreamHandler):
         return False
 
     def save(self, *args, **kwargs):
+        if not self.verbose:
+            return
         self.factory = logging.getLogRecordFactory()
         logging.setLogRecordFactory(self.factory)
         self.record = self.factory(*args, **kwargs)
-        if self.verbose:
-            self.logger.info(self.record.getMessage())
+        self.logger.info(self.record.getMessage())
         self.handle(self.record)
         self.flush()
 

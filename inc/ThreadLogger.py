@@ -2,8 +2,8 @@ import threading
 import logging
 import logging.config
 
-import Core
-import Log
+from inc.Core import Core
+from inc.Log import Log
 
 class ThreadLogger(logging.Filter):
 
@@ -14,7 +14,7 @@ class ThreadLogger(logging.Filter):
 
     def __init__(self, name):
         super().__init__(name)
-        self.log = Log.Log()
+        self.log = Log.Log(Core.Core.verbose)
         self.name = name
 
     def filter(self, record: logging.LogRecord) -> bool:

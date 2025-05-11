@@ -1,11 +1,11 @@
-import Database
-import Excel
-import Log
-import GenDB
-import Graphics
-import Mouse
-import SetupWizard
-import ThreadLogger
+from inc.Database import Database
+from inc.Excel import Excel
+from inc.Log import Log
+from inc.GenDB import GenDB
+from inc.Graphics import Graphics
+from inc.Mouse import Mouse
+from inc.SetupWizard import SetupWizard
+from inc.ThreadLogger import ThreadLogger
 
 import os
 import json
@@ -24,7 +24,6 @@ from inspect import currentframe, getframeinfo
 from pynput import keyboard
 from pynput.keyboard import Key
 
-import pyperclip as pc
 
 class Core(Log.Log):
     data = None
@@ -58,6 +57,7 @@ class Core(Log.Log):
     error_region = [653, 904, 1587, 989]
     check_coins = [1510, 517, 1717, 579]
     check_wallet_name = [1517, 585, 1718, 633]
+    t_logging = False
     running = True
     direct = False
     length24 = False
@@ -93,8 +93,8 @@ class Core(Log.Log):
     flushamount = 500
 
     def __init__(self, args):
-        super(Core, self).__init__()
-        Core.log = self.log = super(Core, self)
+        super(Core, self).__init__(args.verbose)
+        Core.log = self.log = Log.Log(args.verbose)
         self.dataType = args.datatype
         self.host = args.host
         self.password = args.password
@@ -188,7 +188,7 @@ class Core(Log.Log):
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Counting down (countdown) %r", [args.countdown], None, None)
                 if args.newphone:
-                    self.g.testSchreenshot('img/bluestacks_error.png', self.g.window_region)
+                    self.g.testSchreenshot('bluestacks_error.tiff', self.g.window_region)
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Setting up new phone (newphone) %r", [args.newphone], None, None)
                 if not args.direct:
@@ -221,7 +221,7 @@ class Core(Log.Log):
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Counting down (countdown) %r", [args.countdown], None)
                 if args.newphone:
-                    self.g.testSchreenshot('img/bluestacks_error.png', self.g.window_region)
+                    self.g.testSchreenshot('bluestacks_error.tiff', self.g.window_region)
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "Setting up new phone (newphone) %r", [args.newphone], None)
 
@@ -316,7 +316,7 @@ class Core(Log.Log):
         self.cashList = [(self.cashList[0] - displacement[0]), (self.cashList[1] - displacement[1])]
         self.okList = [(self.okList[0] - displacement[0]), (self.okList[1] - displacement[1])]
         self.pasteList = [(self.pasteList[0] - displacement[0]), (self.pasteList[1] - displacement[1])]
-   
+
 
     def calc_list(self, list, disp):
         recalculated = []
@@ -344,15 +344,12 @@ class Core(Log.Log):
                     sys.exit()
 
                 if self.running:
-                    # Submit the heavy computation to run in parallel
-                    future = executor.submit(self.check_conditions, self.it1, self.it2, self.window_region, self.g)
-                    result = future.result()  # Get the result
-
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                              "Mainloop: CheckCrashed = %s, CheckBlack = %s, CheckState = %s",
-                              (not result["crashed"], not result["black"], result["state"]), None)
+                              "Mainloop: CheckCrashed = %s, CheckBlack = %s, CheckState = %s, ... Entirety = %s",
+                              (not self.g.checkCrashed(self.it2, self.window_region), not self.g.checkBlack(), self.g.checkState(), not self.g.checkCrashed(self.it2, self.window_region) and not self.g.checkBlack() and self.g.checkState()), None)
 
-                    if not result["crashed"] and not result["black"] and result["state"] and not result["pin"]:
+                    if not self.g.checkCrashed(self.it2, self.window_region) and self.g.checkState():
+
                         self.g.checkImage()
 
                         self.save("Core:", logging.DEBUG, os.path.basename(__file__),
@@ -371,79 +368,66 @@ class Core(Log.Log):
 
                         self.m.x, self.m.y = cor
 
-                        if not self.secure:
-                            if all(p == q for p, q in zip(cor, self.pasteList)):
-                                if not i and not d:
-                                    pc.copy(str(self.sentence))
-                                    self.save("Core:", logging.DEBUG, os.path.basename(__file__),
-                                              getframeinfo(currentframe()).lineno,
-                                              "Copied password to clipboard", None, None)
-                                else:
-                                    self.sentence = str(d).strip("[]'")
-                                    pc.copy(self.sentence)
-                                    self.save("Core:", logging.DEBUG, os.path.basename(__file__),
-                                              getframeinfo(currentframe()).lineno,
-                                              "Copied password to clipboard", None, None)
 
-                                self.m.mouseAction(self.t1)
-                                if functools.reduce(lambda x, y: x and y,
-                                                    map(lambda p, q: p == q, cor, self.corList[2]),
-                                                    True):
-                                    if result["image_match"]:
-                                        self.g.checkImage()
-                                        time.sleep(self.t1)
-                                        self.resetWallet()
-                                        break
-                            elif all(p == q for p, q in zip(cor, self.okList)):
-                                self.save("Core", logging.CRITICAL, os.path.basename(__file__),
-                                          getframeinfo(currentframe()).lineno,
-                                          "Typing password %d of %d", (self.i, self.l if self.l else len(self.xl.data)),
-                                          None)
+                        if all(p == q for p, q in zip(cor, self.pasteList)):
+                            if functools.reduce(lambda x, y: x and y,
+                                                map(lambda p, q: p == q, cor, self.corList[2]),
+                                                True):
+                                if self.g.compareImage(self.it1):
+                                    self.g.checkImage()
+                                    time.sleep(3)
+                                    self.resetWallet()
+                                    break
+                        elif all(p == q for p, q in zip(cor, self.okList)):
+                            self.save("Core", logging.CRITICAL, os.path.basename(__file__),
+                                      getframeinfo(currentframe()).lineno,
+                                      "Typing password %d of %d", (self.i, self.l if self.l else len(self.xl.data)),
+                                      None)
 
-                                self.i += 1
-                                error_msg = self.g.checkError()
-                                self.save("Core:", logging.DEBUG, os.path.basename(__file__),
-                                          getframeinfo(currentframe()).lineno,
-                                          "Check error msg (CheckError) %s",
-                                          ["Error:" in error_msg or "Invalid" in error_msg], None)
+                            self.i += 1
+                            error_msg = self.g.checkError()
+                            self.save("Core:", logging.DEBUG, os.path.basename(__file__),
+                                      getframeinfo(currentframe()).lineno,
+                                      "Check error msg (CheckError) %s",
+                                      ["Error:" in error_msg or "Invalid" in error_msg], None)
 
-                                if "Error:" in error_msg or "Invalid" in error_msg:
-                                    self.m.y = self.okError
+                            if "Error:" in error_msg or "Invalid" in error_msg:
+                                self.m.y = self.okError
 
-                                self.m.mouseAction(self.t1)
-                                if functools.reduce(lambda x, y: x and y,
-                                                    map(lambda p, q: p == q, cor, self.corList[2]),
-                                                    True):
-                                    if result["image_match"]:
-                                        self.g.checkImage()
-                                        time.sleep(self.t1)
-                                        self.resetWallet()
-                                        break
+                            self.m.mouseAction(self.t1)
+                            if functools.reduce(lambda x, y: x and y,
+                                                map(lambda p, q: p == q, cor, self.corList[2]),
+                                                True):
+                                time.sleep(self.t2)
+                                if self.g.compareImage(self.it1):
+                                    self.g.checkImage()
+                                    time.sleep(3)
+                                    self.resetWallet()
+                                    break
                         else:
-                            if all(p == q for p, q in zip(cor, self.corList[0])):
-                                pyautogui.hotkey('ctrl', 'a')
-                                pc.copy(str(d).strip("[]'") if i and d else self.sentence)
-                                pyautogui.hotkey('ctrl', 'v')
-                                self.save("Core:", logging.DEBUG, os.path.basename(__file__),
-                                          getframeinfo(currentframe()).lineno,
-                                          "Copied password to clipboard", None, None)
+                            if not i and not d:
+                                self.m.mouseAction(self.t1)
+                                time.sleep(self.t1)
+                                self.enterPhrase()
                             else:
                                 self.m.mouseAction(self.t1)
-                                if functools.reduce(lambda x, y: x and y,
-                                                    map(lambda p, q: p == q, cor, self.corList[2]),
-                                                    True):
-                                    if result["image_match"]:
-                                        self.g.checkImage()
-                                        time.sleep(self.t1)
-                                        self.resetWallet()
-                                        break
-                                self.save_data()
+                                time.sleep(self.t1)
+                                self.enterPhrase()
+                                self.sentence = str(d).strip("[]'")
 
                     else:
                         self.resetApp()
 
-                self.save_data()
+                    self.save_data()
 
+    def enterPhrase(self):
+        pyautogui.press('end')
+        pyautogui.hotkey('ctrl', 'a')
+        pyautogui.press("backspace", len(self.sentence), 0)
+        pyautogui.write(str(self.sentence), 0)
+        self.save("Core:", logging.DEBUG, os.path.basename(__file__),
+                  getframeinfo(currentframe()).lineno,
+                  "Copied password to clipboard", None, None)
     def resetApp(self):
         self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "Restarting app", None, None)
@@ -499,7 +483,7 @@ class Core(Log.Log):
         self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "Er is een nieuwe wallet gevonden", None, None)
         time.sleep(self.t2 + 5)
-        if self.pin and self.g.checkPin(self.it2):
+        if self.pin and self.g.checkPin(self.it1 - 3500):
             self.enterPin()
         for cor in self.startList:
             if self.exiting:
@@ -508,11 +492,11 @@ class Core(Log.Log):
                 if self.g.checkLandscape():
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                               "ResettWallet: checkChrashed = %s, Checkbalck = %s, CheckPin = %s, checkState = %s",
-                              (not self.g.checkCrashed(self.it2, tuple(self.window_region)), not self.g.checkBlack(), self.g.checkPin(self.it2 - 5000), self.g.checkState()), None)
+                              (not self.g.checkCrashed(self.it2, tuple(self.window_region)), not self.g.checkBlack(), self.g.checkPin(self.it1 - 3500), self.g.checkState()), None)
                     self.g.checkImage()
                     time.sleep(self.t2)
-                    if not self.g.checkCrashed(self.it2, tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkPin(self.it2) and self.g.checkState():
-                        if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.startList[0]), True):
+                    if not self.g.checkCrashed(self.it2, tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkPin(self.it1 - 3500) and self.g.checkState():
+                        if all(p == q for p, q in zip(cor, self.startList[0])):
                             if self.g.checkCoins() != 0:
                                 self.save("Core:", logging.CRITICAL, os.path.basename(__file__),
                                           getframeinfo(currentframe()).lineno,
@@ -558,6 +542,8 @@ class Core(Log.Log):
                                 self.save("Core:", logging.DEBUG, os.path.basename(__file__),
                                                   getframeinfo(currentframe()).lineno,
                                           "Wallet saved", None, None)
+
+                            time.sleep(self.t2)
                             self.m.x = cor[0]
                             self.m.y = cor[1]
                             time.sleep(self.t2)
@@ -567,8 +553,7 @@ class Core(Log.Log):
                             self.m.y = cor[1]
                             time.sleep(self.t2)
                             self.m.mouseAction(self.t1)
-                    else:
-                        self.resetApp()
+
                 else:
                     self.resetApp()
 
@@ -605,12 +590,12 @@ class Core(Log.Log):
                     self.m.mouseAction(self.t1)
 
     def startApp(self):
-        self.g.testSchreenshot('img/chrashed.png', self.window_region)
+        self.g.testSchreenshot( 'chrashed.tiff', self.window_region)
         self.save("Appcontroll:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "starting app", None,
                   None)
         time.sleep(self.t2)
-        if self.g.checkBluestacks(self.it1):
+        if not self.g.checkBluestacks(self.it1):
             self.m.x = self.appList[0][0]
             self.m.y = self.appList[0][1]
             self.m.mouseAction(self.t1)
@@ -618,7 +603,8 @@ class Core(Log.Log):
         if self.newphone:
             self.delete_app_data()
 
-        self.g.testSchreenshot('img/chrashed_port.png', self.window_portrait)
+        self.g.testSchreenshot('chrashed_port.tiff', self.window_portrait)
+        print("DEBUG corList[2] =", self.appList[1], "type:", type(self.appList[1]))
         if not self.g.checkLandscape():
             self.m.x = self.appList[1][0] - (self.appList[1][0] / 100) * 30
         else:
@@ -628,7 +614,7 @@ class Core(Log.Log):
 
         if not self.newphone:
 
-            if self.g.checkPin(self.it2):
+            if self.g.checkPin(self.it1 - 3500):
                 self.enterPin()
             else:
                 if not self.g.checkLandscape():
@@ -642,13 +628,13 @@ class Core(Log.Log):
         if self.newphone:
             self.initPhone()
         time.sleep(5)
-        self.g.testSchreenshot('img/pin.png', self.window_portrait)
+        self.g.testSchreenshot('pin.tiff', self.window_portrait)
         self.g.checkImage()
-        if self.g.checkPin(self.it2):
+        if self.g.checkPin(self.it1 - 3500):
             self.enterPin()
             time.sleep(self.t2)
         self.g.checkImage()
-        if self.g.checkPin(self.it2):
+        if self.g.checkPin(self.it1 - 3500):
             self.enterPin()
             time.sleep(self.t2)
         time.sleep(self.t2 + 5)
@@ -672,13 +658,14 @@ class Core(Log.Log):
                         self.m.y = cor[1]
                         time.sleep(self.t2 + 2)
                         self.m.mouseAction(self.t2)
-                        
+
 
                     else:
                         self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                                   "Startloop: CehckChrashed = %s, Checkbalck = %s, checkState = %s",
                                   (not self.g.checkCrashed((self.it2), tuple(self.window_region)), not self.g.checkBlack(), self.g.checkState()), None)
-                        if not self.g.checkCrashed((self.it2), tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkState():
+                        self.g.checkImage()
+                        if not self.g.checkCrashed((self.it2 + 75000), tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkState():
                             self.g.checkImage()
                             self.m.x = cor[0]
                             self.m.y = cor[1]
@@ -709,9 +696,8 @@ class Core(Log.Log):
             if self.running:
                 if self.g.checkLandscape():
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                              "freshList: CehckChrashed = %s, Checkbalck = %s, CheckPin = %s",
-                              (not self.g.checkCrashed((self.it2), tuple(self.window_region)), self.g.checkBlack(),
-                               self.g.checkPin(self.it2)), None)
+                              "freshList: CehckChrashed = %s, Checkbalck = %s",
+                              (not self.g.checkCrashed((self.it2), tuple(self.window_region)), self.g.checkBlack()), None)
                     if not self.g.checkCrashed((self.it2), tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkState():
                         self.m.x = cor[0]
                         self.m.y = cor[1]
@@ -731,11 +717,8 @@ class Core(Log.Log):
                     if not self.g.checkCrashed((self.it2),
                                                tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkState():
                         if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.pasteList), True):
-                            self.m.x = cor[0]
-                            self.m.y = cor[1]
+                            pyautogui.write(self.defaultWallet2)
                             time.sleep(self.t2)
-                            pc.copy(self.defaultWallet)
-                            self.m.mouseAction(self.t1)
                         elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
                             self.m.x = cor[0]
                             self.m.y = cor[1]
@@ -778,7 +761,7 @@ class Core(Log.Log):
                 sys.exit(0)
 
     def on_press(self, key):
-        if key == Key.space:
+        if key == Key.delete:
             self.running = not self.running
             self.log.save("Main:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                           "Hij neemt even  pauze (running) %r",
@@ -794,15 +777,6 @@ class Core(Log.Log):
                 print("Shutting down !")
             gc.collect()
             sys.exit(0)
-
-    def check_conditions(self, it1, it2, window_region, g):
-        return {
-            "crashed": g.checkCrashed(it2, tuple(window_region)),
-            "black": g.checkBlack(),
-            "state": g.checkState(),
-            "pin": g.checkPin(it1),
-            "image_match": g.compareImage(it1),
-        }
 
     def __del__(self):
         stop = threading.Event()

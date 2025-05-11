@@ -9,9 +9,9 @@ from inspect import currentframe, getframeinfo
 
 import pandas as pd
 
-import Database
-import Core
-
+from inc.Database import Database
+from inc.Core import Core
+from inc.Log import Log
 from itertools import combinations
 
 class GenDB():
@@ -37,7 +37,7 @@ class GenDB():
     tables = {}
 
     def __init__(self, host, user, password, database, port, excelfile, col, length24, destroy):
-        self.log = Core.Core.log
+        self.log = Log.Log(Core.Core.verbose)
         self.host = host
         self.user = user
         self.password = password

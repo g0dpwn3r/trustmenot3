@@ -16,3 +16,5 @@ pywin32
 varname
 cython
 Xlib
+pygetwindow
+pywin32

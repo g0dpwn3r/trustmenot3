@@ -5,7 +5,8 @@ import os
 
 from inspect import currentframe, getframeinfo
 
-import Core
+from inc.Core import Core
+from inc.Log import Log
 
 class Mouse():
 
@@ -15,7 +16,7 @@ class Mouse():
     y = 0
 
     def __init__(self):
-        self.log = Core.Core.log
+        self.log = Log.Log(Core.Core.verbose)
 
     def mouseAction(self, t1):
         mouse.move(self.x, self.y, t1)

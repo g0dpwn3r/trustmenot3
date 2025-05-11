@@ -11,19 +11,22 @@ import win32gui
 import logging
 import os
 
-import Core
+import pygetwindow as gw
 
 from inspect import currentframe, getframeinfo
 from Xlib import display
 from PIL import Image
-
+from pathlib import Path
 import numpy as np
 
-def detectText(img, mode):
-    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    img = 255 - cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
-    data = pytesseract.image_to_string(img, config=mode)
-    img = None
+from inc.Core import Core
+from inc.Log import Log
+
+def detectText(img):
+    img = Image.fromarray(img)
+    if img.mode == "F":
+        img = img.convert('RGB')
+    data = pytesseract.image_to_string(img, config="--psm 11")
     return data
 
 class Graphics():
@@ -37,17 +40,20 @@ class Graphics():
     width = 0
     length = 0
 
+    sctRegion = ()
     fullscreen = ()
     window_region = ()
     window_portrait = ()
     error_region = ()
     check_coins = ()
     check_wallet_name = ()
+    prefix = ""
     cash = ""
     window_title = "Bluestacks App Player 2"
 
     def __init__(self, window_region, error_region, check_coins, check_wallet_name, window_portrait, window_title):
-        self.log = Core.Core.log
+        self.prefixpath()
+        self.log = Log.Log(Core.Core.verbose)
         self.window_region = window_region
         self.get_box = window_region
         self.window_region = tuple(window_region)
@@ -86,6 +92,7 @@ class Graphics():
                 return self.calculateWindowDisplacement(ex_window_width, ex_window_length)
             else:
                 return False
+        return None
 
     def calculateWindowDisplacement(self, ex_window_width, ex_window_length):
         #venster wordt groter
@@ -113,44 +120,66 @@ class Graphics():
             self.log.save("Graphics:", logging.INFO, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                          "Taking test schreenshot for you", None
                          , None)
-            test = sct.grab(tuple(region))
-            mss.tools.to_png(test.rgb, test.size, output=name)
-            test = None
+            self.setRegionPlaceholder(region)
+            test = sct.grab(self.sctRegion)
+            img = Image.frombytes('RGB', (test.width, test.height), test.rgb)
+            save_path = self.prefix / "img"
+            save_path.mkdir(parents=True, exist_ok=True)
+            img.save(save_path / name, "TIFF")
 
     def checkImage(self):
         with mss.mss() as sct:
-            self.im = np.array(sct.grab(self.window_region))
+            self.setRegionPlaceholder(self.window_region)
+            self.im = np.array(sct.grab(self.sctRegion))
+            self.im = np.dot(self.im[...,:3], [0.2989, 0.5870, 0.1140])
+            _, self.im = cv2.threshold(self.im, 150, 255, cv2.THRESH_BINARY)
             self.log.save("Graphics:", logging.WARNING, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                          "Checking Image !", None
                          , None)
-            self.testSchreenshot('check_image.png', self.window_region)
+            self.testSchreenshot('check_image.tiff', self.window_region)
 
     def compareImage(self, it):
         with mss.mss() as sct:
-            imcomp = np.array(sct.grab(self.window_region))
-        self.testSchreenshot('compare_image.png', self.window_region)
+            self.setRegionPlaceholder(self.window_region)
+            imcomp = np.array(sct.grab(self.sctRegion))
+            imcomp = np.dot(imcomp[...,:3], [0.2989, 0.5870, 0.1140])
+            imcomp = cv2.resize(imcomp, (self.im.shape[1], self.im.shape[0]), fx=0.5, fy=0.5, interpolation=cv2.INTER_LINEAR)
+            _, imcomp = cv2.threshold(imcomp, 150, 255, cv2.THRESH_BINARY)
+        self.testSchreenshot('compare_image.tiff', self.window_region)
         err = np.sum((self.im.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(self.im.shape[0] * self.im.shape[1])
-        data = detectText(imcomp, '--psm 11')
-        self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De tresholdwaarde voor compare is (compareImage) (err) %d, (threshold) %d, (condition 1) %r",
-                     (int(err), int(it), "Import Multi-Coin Wallet" not in data), None)
+        data = detectText(imcomp)
+        self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De tresholdwaarde voor compare is (compareImage) (err) %d, (threshold) %d, (condition 1) %r, (condition 2) %r",
+                     (int(err), int(it), "Import Multi-Coin Wallet" not in data, err > it), None)
+        if err <= 0:
+            return False
         if "Import Multi-Coin Wallet" not in data:
-            if err < it >= 500 and err != 0:
-                return False
-            else:
+            if err > it:
                 return True
+            else:
+                return False
         else:
             return False
 
+    def setRegionPlaceholder(self, window):
+        self.sctRegion = (window[0], window[1], window[2], window[3])
+
+
     def checkPin(self, it):
         time.sleep(2)
-        pin = np.array(Image.open("img/pin.png").convert("RGBA"))
+        pin = np.array(Image.open((self.prefix / "img/pin.tiff").resolve()).convert("RGBA"))
+        pin = np.dot(pin[...,:3], [0.2989, 0.5870, 0.1140])
         with mss.mss() as sct:
-            imcomp = np.array(sct.grab(self.window_portrait))
+            self.setRegionPlaceholder(self.window_region)
+            imcomp = np.array(sct.grab(self.sctRegion))
+            imcomp = np.dot(imcomp[...,:3], [0.2989, 0.5870, 0.1140])
+            imcomp = cv2.resize(imcomp, (pin.shape[1], pin.shape[0]), fx=0.5, fy=0.5, interpolation=cv2.INTER_LINEAR)
+            _, imcomp = cv2.threshold(imcomp, 150, 255, cv2.THRESH_BINARY)
+
         err = np.sum((pin.astype("float") - imcomp.astype("float")) ** 2)
         err /= float(pin.shape[0] * pin.shape[1])
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "De threshold voor waarde (checkPin:) is (err) %d, (it) %d, (condition) %r", (err, it, (err < it)), None)
-        if err < it:
+        if err > it:
             return True
         else:
             return False
@@ -213,41 +242,58 @@ class Graphics():
 
     def checkAboard(self):
         with mss.mss() as sct:
-            imcomp = np.array(sct.grab(self.error_region))
-            self.testSchreenshot('check_aboard.png', self.error_region)
-        data = detectText(imcomp, '--psm 11')
+            self.setRegionPlaceholder(self.error_region)
+            imcomp = np.array(sct.grab(self.sctRegion))
+            imcomp = np.dot(imcomp[...,:3], [0.2989, 0.5870, 0.1140])
+            _, imcomp = cv2.threshold(imcomp, 150, 255, cv2.THRESH_BINARY)
+            self.testSchreenshot('check_aboard.tiff', self.error_region)
+        data = detectText(imcomp)
         return data
 
-    def checkCrashed(self, it, region):
-        chrashed = np.array(Image.open("img/chrashed.png").convert("RGBA"))
-        chrashed_port = np.array(Image.open("img/chrashed_port.png").convert("RGBA"))
-        self.testSchreenshot('checkproblem.png', self.window_region)
-        with mss.mss() as sct:
-           imcomp = np.array(sct.grab(region))
+    def prefixpath(self):
+        self.prefix = Path(os.path.dirname(os.path.abspath(__file__)))
+        self.prefix = Path(self.prefix).resolve().parent
 
+    def checkCrashed(self, it, region):
+        chrashed = np.array(Image.open((self.prefix / "img/chrashed.tiff").resolve()).convert("RGBA"))
+        chrashed = np.dot(chrashed[...,:3], [0.2989, 0.5870, 0.1140])
+        chrashed_port = np.array(Image.open((self.prefix / "img/chrashed_port.tiff").resolve()).convert("RGBA"))
+        chrashed_port = np.dot(chrashed_port[...,:3], [0.2989, 0.5870, 0.1140])
+        self.testSchreenshot('checkproblem.tiff', self.window_region)
+        with mss.mss() as sct:
+            self.setRegionPlaceholder(region)
+            imcomp = np.array(sct.grab(self.sctRegion))
+            imtext = sct.grab(self.sctRegion)
+            data = detectText(imcomp)
+            imcomp = np.dot(imcomp[...,:3], [0.2989, 0.5870, 0.1140])
         if self.checkLandscape():
+            imcomp = cv2.resize(imcomp, (chrashed.shape[1], chrashed.shape[0]), fx=0.5, fy=0.5, interpolation=cv2.INTER_LINEAR)
+            _, imcomp = cv2.threshold(imcomp, 150, 255, cv2.THRESH_BINARY)
             err1 = np.sum((chrashed.astype("float") - imcomp.astype("float")) ** 2)
             err1 /= float(chrashed.shape[0] * chrashed.shape[1])
         else:
+            _, imcomp = cv2.threshold(imcomp, 150, 255, cv2.THRESH_BINARY)
             err1 = np.sum((chrashed_port.astype("float") - imcomp.astype("float")) ** 2)
             err1 /= float(chrashed_port.shape[0] * chrashed_port.shape[1])
-        data = detectText(imcomp, '--psm 11')
-        imcomp = None
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "The thresholds for CheckCrashed; (err1) %d, (it) %d, (condition 1) %r, (condition 2) %r", (err1, it, (err1 < it), ("Import Multi-Coin Wallet" not in data)), None)
+        if err1 < 0:
+            return False
         if "Import Multi-Coin Wallet" not in data:
-            if err1 > it < 0 and err1 != 0:
+            if err1 > it:
                 return True
             else:
                 return False
         else:
-            return False
+            return True
 
 
     def checkState(self):
         with mss.mss() as sct:
-           imcomp = np.array(sct.grab(self.window_region))
-        self.testSchreenshot('teststate.png', self.window_region)
-        data = detectText(imcomp, '--psm 11')
+            self.setRegionPlaceholder(self.window_region)
+            imcomp = np.array(sct.grab(self.sctRegion))
+            imcomp = np.dot(imcomp[...,:3], [0.2989, 0.5870, 0.1140])
+        self.testSchreenshot('teststate.tiff', self.window_region)
+        data = detectText(imcomp)
         imcomp = None
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "CheckState (condition) %r", ["Import Multi-Coin Wallet" in data], None)
         if "Import Multi-Coin Wallet" in data or "Importing wallet" in data:
@@ -258,10 +304,14 @@ class Graphics():
     def checkBlack(self):
         with mss.mss() as sct:
             if self.checkLandscape():
-                im = sct.grab(self.window_region)
+                self.setRegionPlaceholder(self.window_region)
+                im = np.array(sct.grab(self.sctRegion))
+                im = cv2.resize(im, (self.window_region[2], self.window_region[3]), fx=0.5, fy=0.5, interpolation=cv2.INTER_LINEAR)
+                im = cv2.resize(im, (self.window_portrait[2], self.window_portrait[3]), fx=0.5, fy=0.5, interpolation=cv2.INTER_LINEAR)
+                im = np.dot(im[..., :3], [0.2989, 0.5870, 0.1140])
             else:
-                im = sct.grab(self.window_portrait)
-            im = Image.frombytes("RGB", im.size, im.bgra, "raw", "BGRX")
+                self.setRegionPlaceholder(self.window_portrait)
+                im = cv2.cvtColor(sct.grab(self.sctRegion), cv2.COLOR_BGR2GRAY)
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno, "This is the black value %s", str(np.mean(im)), None)
         if np.mean(im) < 250:
             return False
@@ -270,15 +320,19 @@ class Graphics():
 
     def checkError(self):
         with mss.mss() as sct:
-            imcomp = np.array(sct.grab(self.error_region))
-            self.testSchreenshot('check_error.png', self.error_region)
-        data = detectText(imcomp, '--psm 11')
+            self.setRegionPlaceholder(self.error_region)
+            imcomp = np.array(sct.grab(self.sctRegion))
+            imcomp = np.dot(imcomp[...,:3], [0.2989, 0.5870, 0.1140])
+            self.testSchreenshot('check_error.tiff', self.error_region)
+        data = detectText(imcomp)
         return data
 
     def checkCoins(self):
         with mss.mss() as sct:
-            self.im = np.array(sct.grab(self.check_coins))
-        data = detectText(self.im, '--psm 11')
+            self.setRegionPlaceholder(self.check_coins)
+            self.im = np.array(sct.grab(self.sctRegion))
+            self.im = np.dot(self.im[...,:3], [0.2989, 0.5870, 0.1140])
+        data = detectText(self.im)
         try:
             ret = math.trunc(float(data.replace('$', '')))
             self.log.save("Core:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
@@ -289,26 +343,25 @@ class Graphics():
 
     def checkwalletName(self):
         with mss.mss() as sct:
-            self.im = np.array(sct.grab(self.check_wallet_name))
+            self.setRegionPlaceholder(self.check_wallet_name)
+            self.im = np.array(sct.grab(self.sctRegion))
+            self.im = np.dot(self.im[...,:3], [0.2989, 0.5870, 0.1140])
         pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-        data = pytesseract.image_to_string(self.im)
+        data = detectText(self.im)
         self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                      "checkWalletName: (data) %s", str(data), None)
         return str(data)
 
     def checkBluestacks(self, it):
-        crashed = np.array(Image.open("img/bluestacks_error.png").convert("RGBA"))
-        with mss.mss() as sct:
-            bluestacks = np.array(sct.grab(self.window_region))
-            self.testSchreenshot('bluestacks.png', self.window_region)
-        err = np.sum((crashed.astype("float") - bluestacks.astype("float")) ** 2)
-        err /= float(crashed.shape[0] * crashed.shape[1])
-
-        self.log.save("Graphics:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                    "checkBluestacks; (err) %.2f, (it) %d, (condition) %r",
-                     (err, it, (err < it and "BlueStacks" not in detectText(bluestacks, '--psm 1'))), None, None)
-        if err < it:
-            return True
+        foreground_window = win32gui.GetWindowText(win32gui.GetForegroundWindow())
+        bluestacks_windows = [w for w in gw.getWindowsWithTitle('BlueStacks App Player')]
+        self.log.save("Graphics:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
+                      "Bluestacks is running: %r", (bluestacks_windows == True and foreground_window == True and "Bluestacks App Player" in foreground_window), None)
+        if bluestacks_windows:
+            if foreground_window and "BlueStacks App Player" in foreground_window:
+                return True
+            else:
+                return False
         else:
             return False
 
@@ -329,6 +382,8 @@ if __name__ == '__main__':
     error_region = ""
     check_coins = ""
     check_wallet_name = ""
+    windows_portrait = ""
+    window_title = "BlueStacks"
 
     if config.read(file):
         config.read(file)
@@ -344,16 +399,15 @@ if __name__ == '__main__':
                         check_coins = v
                     elif k == 'check_wallet_name':
                         check_wallet_name = v
+                    elif k == 'window_portrait':
+                        window_portrait = v
+                    elif k == 'window_title':
+                        window_title = v
                     else:
                         print("Corupted config file !")
 
-    g = Graphics(window_region, error_region, check_coins, check_wallet_name)
-    with mss.mss() as sct:
-        monitor = sct.monitors[1]
+    g = Graphics(window_region, error_region, check_coins, check_wallet_name, windows_portrait, window_title)
+    print(g.prefix)
+    g.prefix = Path(g.prefix).resolve().parent
+    g.checkCrashed(165000, window_region)
 
-    left = monitor['left']
-    top = monitor['top']
-    width = monitor['width']
-    height = monitor['height']
-
-    g.testSchreenshot(args.screenshotname, window_region)
