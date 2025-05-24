@@ -19,7 +19,7 @@ from PIL import Image
 from pathlib import Path
 import numpy as np
 
-from inc.Core import Core
+
 from inc.Log import Log
 
 def detectText(img):
@@ -51,9 +51,9 @@ class Graphics():
     cash = ""
     window_title = "Bluestacks App Player 2"
 
-    def __init__(self, window_region, error_region, check_coins, check_wallet_name, window_portrait, window_title):
+    def __init__(self, window_region, error_region, check_coins, check_wallet_name, window_portrait, window_title, verbose=False):
         self.prefixpath()
-        self.log = Log.Log(Core.Core.verbose)
+        self.log = Log(verbose)
         self.window_region = window_region
         self.get_box = window_region
         self.window_region = tuple(window_region)

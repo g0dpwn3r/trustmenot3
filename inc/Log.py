@@ -1,9 +1,11 @@
 import logging
 import sys
 import time
-from inc.Core import Core
 from inspect import currentframe, getframeinfo
 import os
+
+from inc. Database import Database
+
 
 class Log(logging.StreamHandler):
 
@@ -19,13 +21,13 @@ class Log(logging.StreamHandler):
     flushamount = 5
     loglist = []
 
-    def __init__(self, verbose):
+    def __init__(self, db, verbose = False, flushamount=5):
         super().__init__(stream=sys.stderr)
-        self.db = Core.Core.db
-        self.verbose = Core.Core.verbose
-        self.flushamount = Core.Core.flushamount
+        self.db = db
+        self.verbose = verbose
+        self.flushamount = flushamount
         self.logger = logging.getLogger(__name__)
-        logging.basicConfig(level=logging.INFO)
+        logging.basicConfig(filename="debug.log", level=logging.INFO)
         if self.verbose:
             self.logger.setLevel(logging.INFO)
         else:
@@ -56,7 +58,7 @@ class Log(logging.StreamHandler):
 
     def flush(self) -> bool:
         if len(self.loglist) == self.flushamount:
-            self.db.save_log(self.loglist)
+            Database.save_log(self.loglist)
             self.loglist = []
             self.flushamount = 0
             self.close()

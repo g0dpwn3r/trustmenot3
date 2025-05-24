@@ -10,7 +10,6 @@ from inspect import currentframe, getframeinfo
 import pandas as pd
 
 from inc.Database import Database
-from inc.Core import Core
 from inc.Log import Log
 from itertools import combinations
 
@@ -36,8 +35,8 @@ class GenDB():
     woorden = []
     tables = {}
 
-    def __init__(self, host, user, password, database, port, excelfile, col, length24, destroy):
-        self.log = Log.Log(Core.Core.verbose)
+    def __init__(self, host, user, password, database, port, excelfile, col, length24, destroy, verbose=False):
+        self.log = Log(verbose)
         self.host = host
         self.user = user
         self.password = password
@@ -45,7 +44,7 @@ class GenDB():
         self.port = port
         self.excelfile = excelfile
         self.col = col
-        self.verbose = Core.Core.verbose
+        self.verbose = verbose
         self.length24 = length24
         self.destroy = destroy
         self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password, port=self.port)
@@ -205,7 +204,7 @@ if __name__ == '__main__':
     parser.add_argument('-D', '--destroy', required=False, action="store_true", help="Delete Database !")
 
     args = parser.parse_args()
-    GenDB.db = Database.Database(args.host, args.user, args.password, args.database, args.port)
+    GenDB.db = Database(args.host, args.user, args.password, args.database, args.port, args.verbose)
     GenDB(args.host, args.user, args.password, args.database, args.port, args.excelfile, args.excol, args.resume, args.length24, args.destroy)
 
 

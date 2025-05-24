@@ -4,10 +4,10 @@ import pyautogui
 
 from inspect import currentframe, getframeinfo
 
-import Log
-import Core
+from inc.Core import Core
+from inc.Log import Log
 
-class Window(Log.Log):
+class Window(Log):
 
     log = None
     window_region = []
@@ -15,7 +15,7 @@ class Window(Log.Log):
     window = []
 
     def __init__(self, window_region, window_portrait):
-        super().__init__(Core.Core.db, Core.Core.verbose, Core.Core.flush)
+        super().__init__(Core.db, Core.verbose, Core.flush)
         self.window_region = window_region
         self.window_portrait = window_portrait
         windows = pyautogui.getAllWindows()

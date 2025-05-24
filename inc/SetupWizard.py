@@ -6,7 +6,7 @@ import time
 
 
 import pyautogui
-import Core
+from inc.Mouse import Mouse
 import win32gui
 
 from pynput import mouse
@@ -46,9 +46,10 @@ class SetupWizard:
     okError = 1000
 
 
-    def __init__(self, config, window_title):
+    def __init__(self, config, window_title, verbose=True):
         if not self.exiting:
-            self.m = Core.Core.m
+            print("setupwizard")
+            self.m = Mouse(verbose=True)
             self.window_title = window_title
             print("Delete app data and close app data window")
             self.max = 7
@@ -179,4 +180,4 @@ if __name__ == '__main__':
                         help="Het pad naar de cordinaten bestand gemaakt met setup_wizard.py")
     parser.add_argument('-wT', '--windowtitle', required=True, type=str)
     args = parser.parse_args()
-    SetupWizard(args.configfile, args.windowtitle)
+    SetupWizard(args.configfile, args.windowtitle, True)

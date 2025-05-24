@@ -2,7 +2,6 @@ import threading
 import logging
 import logging.config
 
-from inc.Core import Core
 from inc.Log import Log
 
 class ThreadLogger(logging.Filter):
@@ -12,9 +11,9 @@ class ThreadLogger(logging.Filter):
     objfilter = None
     name = ""
 
-    def __init__(self, name):
+    def __init__(self, name, verbose=False):
         super().__init__(name)
-        self.log = Log.Log(Core.Core.verbose)
+        self.log = Log(verbose)
         self.name = name
 
     def filter(self, record: logging.LogRecord) -> bool:
@@ -22,7 +21,7 @@ class ThreadLogger(logging.Filter):
 
     def start(self, thread_name):
         self.log.setLevel(logging.ERROR)
-        self.log.setFormatter(Log.Log.formatter)
+        self.log.setFormatter(Log.formatter)
         self.log.addFilter(self)
         self.logger = logging.getLogger()
         self.logger.addHandler(self.log)

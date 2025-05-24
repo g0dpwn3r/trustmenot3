@@ -1,12 +1,10 @@
 import mysql.connector
+from mysql.connector import Error
 import logging
 import os
 from inspect import currentframe, getframeinfo
 
-from inc.Core import Core
-from inc.Log import Log
-
-class Database():
+class Database:
 
     mysql = None
     cursor = None
@@ -19,16 +17,27 @@ class Database():
     count = 0
     result = []
 
-    def __init__(self, host, user, password, database, port):
-        self.log = Log.Log(Core.Core.verbose)
+    def __init__(self, host, user, password, database, port, verbose):
+        self.log = logging.getLogger(__name__)
         self.host = host
+        self.verbose = verbose
         self.user = user
         self.password = password
         self.database = database
         self.port = port
-        self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password, port=self.port)
-        self.cursor = self.mysql.cursor()
-        self.cursor.execute("USE {};".format(self.database))
+        try:
+
+            print(type(self.password))
+            self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password, port=self.port)
+            self.cursor = self.mysql.cursor()
+            self.cursor.execute("USE {};".format(self.database))
+        except Error as e:
+            print(f"[DB INIT ERROR] MySQL Error: {e}")
+            raise
+        except Exception as e:
+            print(f"[DB INIT ERROR] General Error: {e}")
+            raise
+
 
 
     def get_data_row(self, id):

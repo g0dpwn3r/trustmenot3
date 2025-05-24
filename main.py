@@ -63,7 +63,7 @@ def main():
 
     args = parser.parse_args()
     gc.collect()
-    Core.Core(args)
+    Core(args)
 
 if __name__ == '__main__':
     profiler = cProfile.Profile()

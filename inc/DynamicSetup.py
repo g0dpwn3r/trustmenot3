@@ -1,13 +1,11 @@
 import configparser
 
-import sys
 import argparse
 import time
 
 
 import pyautogui
-from Core import Core
-import Mouse
+from inc.Core import Core
 import pyperclip as pc
 
 from pynput import mouse

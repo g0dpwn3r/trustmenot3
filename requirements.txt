@@ -18,3 +18,4 @@ cython
 Xlib
 pygetwindow
 pywin32
+pyinstaller

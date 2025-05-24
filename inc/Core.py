@@ -25,7 +25,7 @@ from pynput import keyboard
 from pynput.keyboard import Key
 
 
-class Core(Log.Log):
+class Core(Log):
     data = None
     db = None
     xl = None
@@ -93,8 +93,8 @@ class Core(Log.Log):
     flushamount = 500
 
     def __init__(self, args):
-        super(Core, self).__init__(args.verbose)
-        Core.log = self.log = Log.Log(args.verbose)
+        super(Core, self).__init__(args.verbose, args.flush)
+        Core.log = self.log = Log(args.verbose, args.flush)
         self.dataType = args.datatype
         self.host = args.host
         self.password = args.password
@@ -119,24 +119,19 @@ class Core(Log.Log):
         Core.verbose = self.verbose = args.verbose
         self.configfile = args.configfile
         Core.flushamount = self.flushamount = args.flush
-
         if self.ft and not self.direct:
-            self.setup = SetupWizard.SetupWizard(self.configfile, self.window_title)
-
-        Core.db = self.db = Database.Database(args.host, args.user, args.password, args.database, args.port)
-
+            self.setup = SetupWizard(self.configfile, self.window_title, self.verbose)
+        Core.db = self.db = Database(args.host, args.user, args.password, args.database, args.port, args.verbose)
         if self.GenDB:
-            self.thread = threading.Thread(target=GenDB.GenDB, args=(
+            self.thread = threading.Thread(target=GenDB, args=(
                 args.host, args.user, args.password, args.database, args.port, args.excelfile, args.excelcol, self.length24, self.Ndb))
-            self.threadlog = ThreadLogger.ThreadLogger(self.thread.name)
+            self.threadlog = ThreadLogger(self.thread.name, self.verbose)
             self.thread.daemon = True
             self.thread.start()
             self.threadlog.start(self.thread.name)
             if self.Ndb and self.newphone and not self.direct:
                 self.countdown(self.tndb)
-
-        self.m = Mouse.Mouse()
-
+        self.m = Mouse(self.verbose)
         time.sleep(self.t2)
 
         if args.thres1:
@@ -160,8 +155,7 @@ class Core(Log.Log):
                       "Kan config file niet laden (configfile) %s", (self.configfile), None)
         if self.secure:
             del (self.corList[1])
-
-        self.g = Graphics.Graphics(self.window_region, self.error_region, self.check_coins, self.check_wallet_name, self.window_portrait, self.window_title)
+        self.g = Graphics(self.window_region, self.error_region, self.check_coins, self.check_wallet_name, self.window_portrait, self.window_title, self.verbose)
         self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "Graphics initialized"
                   "(window_region)"
@@ -181,7 +175,7 @@ class Core(Log.Log):
                                                        self.g.check_wallet_name[2], self.g.check_wallet_name[3]), None,
                   None)
         with keyboard.Listener(on_press=self.on_press) as k:
-            self.xl = Excel.Excel(args.excelfile, args.excelcol)
+            self.xl = Excel(args.excelfile, args.excelcol)
             if self.dataType == "mysql":
                 if args.countdown:
                     self.countdown(self.cnum)
@@ -472,7 +466,6 @@ class Core(Log.Log):
             self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                       "Van alle %d zinnen zijn er %d goed", (self.db.count[0], len(walletInfo)), None)
             for w in walletInfo:
-                print(w)
                 self.save("Core:", logging.WARNING, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                           "De volgende wallet is gevallen\n "
                           "(walletID): %d\n"
@@ -483,7 +476,7 @@ class Core(Log.Log):
         self.save("Core:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "Er is een nieuwe wallet gevonden", None, None)
         time.sleep(self.t2 + 5)
-        if self.pin and self.g.checkPin(self.it1 - 3500):
+        if self.pin and self.g.checkPin(self.it1):
             self.enterPin()
         for cor in self.startList:
             if self.exiting:
@@ -604,7 +597,6 @@ class Core(Log.Log):
             self.delete_app_data()
 
         self.g.testSchreenshot('chrashed_port.tiff', self.window_portrait)
-        print("DEBUG corList[2] =", self.appList[1], "type:", type(self.appList[1]))
         if not self.g.checkLandscape():
             self.m.x = self.appList[1][0] - (self.appList[1][0] / 100) * 30
         else:
@@ -614,7 +606,7 @@ class Core(Log.Log):
 
         if not self.newphone:
 
-            if self.g.checkPin(self.it1 - 3500):
+            if self.g.checkPin(self.it1):
                 self.enterPin()
             else:
                 if not self.g.checkLandscape():
@@ -630,11 +622,11 @@ class Core(Log.Log):
         time.sleep(5)
         self.g.testSchreenshot('pin.tiff', self.window_portrait)
         self.g.checkImage()
-        if self.g.checkPin(self.it1 - 3500):
+        if self.g.checkPin(self.it1):
             self.enterPin()
             time.sleep(self.t2)
         self.g.checkImage()
-        if self.g.checkPin(self.it1 - 3500):
+        if self.g.checkPin(self.it1):
             self.enterPin()
             time.sleep(self.t2)
         time.sleep(self.t2 + 5)
@@ -665,7 +657,7 @@ class Core(Log.Log):
                                   "Startloop: CehckChrashed = %s, Checkbalck = %s, checkState = %s",
                                   (not self.g.checkCrashed((self.it2), tuple(self.window_region)), not self.g.checkBlack(), self.g.checkState()), None)
                         self.g.checkImage()
-                        if not self.g.checkCrashed((self.it2 + 75000), tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkState():
+                        if not self.g.checkCrashed((self.it2), tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkState():
                             self.g.checkImage()
                             self.m.x = cor[0]
                             self.m.y = cor[1]
