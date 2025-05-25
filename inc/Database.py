@@ -26,8 +26,6 @@ class Database:
         self.database = database
         self.port = port
         try:
-
-            print(type(self.password))
             self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password, port=self.port)
             self.cursor = self.mysql.cursor()
             self.cursor.execute("USE {};".format(self.database))

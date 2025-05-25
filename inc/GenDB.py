@@ -35,7 +35,7 @@ class GenDB():
     woorden = []
     tables = {}
 
-    def __init__(self, host, user, password, database, port, excelfile, col, length24, destroy, verbose=False):
+    def __init__(self, host, user, password, database, port, excelfile, col, length24, destroy, verbose):
         self.log = Log(verbose)
         self.host = host
         self.user = user

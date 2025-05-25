@@ -6,7 +6,7 @@ import os
 from inspect import currentframe, getframeinfo
 
 from inc.Log import Log
-
+from inc.Database import Database
 class Mouse:
 
     m = None
@@ -14,8 +14,8 @@ class Mouse:
     x = 0
     y = 0
 
-    def __init__(self, verbose):
-        self.log = Log(verbose)
+    def __init__(self, db, verbose):
+        self.log = Log(db, verbose, 100)
 
     def mouseAction(self, t1):
         mouse.move(self.x, self.y, t1)

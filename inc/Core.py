@@ -93,8 +93,8 @@ class Core(Log):
     flushamount = 500
 
     def __init__(self, args):
-        super(Core, self).__init__(args.verbose, args.flush)
-        Core.log = self.log = Log(args.verbose, args.flush)
+        super(Core, self).__init__(Database, args.verbose, args.flush)
+        Core.log = self.log = Log(Database, args.verbose, args.flush)
         self.dataType = args.datatype
         self.host = args.host
         self.password = args.password
@@ -131,7 +131,7 @@ class Core(Log):
             self.threadlog.start(self.thread.name)
             if self.Ndb and self.newphone and not self.direct:
                 self.countdown(self.tndb)
-        self.m = Mouse(self.verbose)
+        self.m = Mouse(self.db, self.verbose)
         time.sleep(self.t2)
 
         if args.thres1:
@@ -629,7 +629,7 @@ class Core(Log):
         if self.g.checkPin(self.it1):
             self.enterPin()
             time.sleep(self.t2)
-        time.sleep(self.t2 + 5)
+        time.sleep(self.t2)
         if self.newphone or "Welcome aboard" in self.g.checkAboard():
             self.m.x = self.confirmList[0]
             self.m.y = self.confirmList[1]
@@ -648,7 +648,7 @@ class Core(Log):
                         self.g.checkImage()
                         self.m.x = cor[0]
                         self.m.y = cor[1]
-                        time.sleep(self.t2 + 2)
+                        time.sleep(self.t2)
                         self.m.mouseAction(self.t2)
 
 

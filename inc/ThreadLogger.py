@@ -11,7 +11,7 @@ class ThreadLogger(logging.Filter):
     objfilter = None
     name = ""
 
-    def __init__(self, name, verbose=False):
+    def __init__(self, name, verbose):
         super().__init__(name)
         self.log = Log(verbose)
         self.name = name

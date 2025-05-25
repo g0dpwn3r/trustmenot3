@@ -21,13 +21,13 @@ class Log(logging.StreamHandler):
     flushamount = 5
     loglist = []
 
-    def __init__(self, db, verbose = False, flushamount=5):
+    def __init__(self, db, verbose, flushamount):
         super().__init__(stream=sys.stderr)
         self.db = db
         self.verbose = verbose
         self.flushamount = flushamount
         self.logger = logging.getLogger(__name__)
-        logging.basicConfig(filename="debug.log", level=logging.INFO)
+        logging.basicConfig(level=logging.INFO)
         if self.verbose:
             self.logger.setLevel(logging.INFO)
         else:
@@ -58,9 +58,8 @@ class Log(logging.StreamHandler):
 
     def flush(self) -> bool:
         if len(self.loglist) == self.flushamount:
-            Database.save_log(self.loglist)
+            Database.save_log(self.db, self.loglist)
             self.loglist = []
-            self.flushamount = 0
             self.close()
         return False
 
