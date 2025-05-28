@@ -35,7 +35,7 @@ class GenDB():
     woorden = []
     tables = {}
 
-    def __init__(self, host, user, password, database, port, excelfile, col, length24, destroy, verbose):
+    def __init__(self, host, user, password, database, port, excelfile, col, length24, destroy, db, verbose):
         self.host = host
         self.user = user
         self.password = password
@@ -47,7 +47,7 @@ class GenDB():
         self.length24 = length24
         self.destroy = destroy
         self.mysql = mysql.connector.connect(host=self.host, user=self.user, password=self.password, port=self.port)
-        self.log = Log(self.mysql, verbose, 5)
+        self.log = Log(db, verbose, 5)
         self.cursor = self.mysql.cursor(buffered=True)
 
         self.startime = time.time()
