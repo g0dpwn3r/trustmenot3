@@ -155,7 +155,7 @@ class Core(Log):
                       "Kan config file niet laden (configfile) %s", (self.configfile), None)
         if self.secure:
             del (self.corList[1])
-        self.g = Graphics(self.window_region, self.error_region, self.check_coins, self.check_wallet_name, self.window_portrait, self.window_title, self.verbose)
+        self.g = Graphics(self.window_region, self.error_region, self.check_coins, self.check_wallet_name, self.window_portrait, self.window_title, self.db, self.verbose)
         self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                   "Graphics initialized"
                   "(window_region)"
