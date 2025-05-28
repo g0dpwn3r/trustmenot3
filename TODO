@@ -1,9 +1,9 @@
-Check wallets in datbase trigger function try
 Dynamic setup set stepnumber with input
 Fix pauze in init *
 Fix Dat direct mode niet werkt met -Np en -F *
 Multi winow support Testen
-New wallet BNB niet selecteren *
-memory leaking issue plaatjes*
 Interurpt check
 Verplaats venster fix
+FIX TIMING
+fix loging database
+fix bluestacks icon click

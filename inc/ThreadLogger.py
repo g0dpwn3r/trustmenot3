@@ -3,6 +3,7 @@ import logging
 import logging.config
 
 from inc.Log import Log
+from inc.Database import Database
 
 class ThreadLogger(logging.Filter):
 
@@ -13,7 +14,7 @@ class ThreadLogger(logging.Filter):
 
     def __init__(self, name, verbose):
         super().__init__(name)
-        self.log = Log(verbose)
+        self.log = Log(Database, verbose, 5)
         self.name = name
 
     def filter(self, record: logging.LogRecord) -> bool:

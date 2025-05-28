@@ -8,6 +8,7 @@ import cv2
 import time
 import mss
 import win32gui
+import sys
 import logging
 import os
 
@@ -65,6 +66,18 @@ class Graphics():
         self.window_portrait = tuple(window_portrait)
         pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
         self.getFullscreen()
+
+    def get_resource_path(self, relative_path):
+        """
+        Get the absolute path to a resource, handling both development and PyInstaller bundled environments.
+        """
+        try:
+            # PyInstaller creates a temp folder and stores path in _MEIPASS
+            base_path = sys._MEIPASS
+        except Exception:
+            base_path = os.path.abspath("img")
+
+        return os.path.join(base_path, relative_path)
 
     def detectDisplayFckery(self):
         hwnd = win32gui.FindWindow(None, self.window_title)
@@ -124,7 +137,7 @@ class Graphics():
             self.setRegionPlaceholder(region)
             test = sct.grab(self.sctRegion)
             img = Image.frombytes('RGB', (test.width, test.height), test.rgb)
-            save_path = self.prefix / "img"
+            save_path = Path(self.get_resource_path("img"))
             save_path.mkdir(parents=True, exist_ok=True)
             img.save(save_path / name, "TIFF")
 
@@ -168,7 +181,7 @@ class Graphics():
 
     def checkPin(self, it):
         time.sleep(2)
-        pin = np.array(Image.open((self.prefix / "img/pin.tiff").resolve()).convert("RGBA"))
+        pin = np.array(Image.open(Path(self.get_resource_path("img") + "/pin.tiff").resolve()).convert("RGBA"))
         pin = np.dot(pin[...,:3], [0.2989, 0.5870, 0.1140])
         with mss.mss() as sct:
             self.setRegionPlaceholder(self.window_region)
@@ -256,9 +269,9 @@ class Graphics():
         self.prefix = Path(self.prefix).resolve().parent
 
     def checkCrashed(self, it, region):
-        chrashed = np.array(Image.open((self.prefix / "img/chrashed.tiff").resolve()).convert("RGBA"))
+        chrashed = np.array(Image.open(Path(self.get_resource_path("img") + "/chrashed.tiff").resolve()).convert("RGBA"))
         chrashed = np.dot(chrashed[...,:3], [0.2989, 0.5870, 0.1140])
-        chrashed_port = np.array(Image.open((self.prefix / "img/chrashed_port.tiff").resolve()).convert("RGBA"))
+        chrashed_port = np.array(Image.open(Path(self.get_resource_path("img") + "/chrashed_port.tiff").resolve()).convert("RGBA"))
         chrashed_port = np.dot(chrashed_port[...,:3], [0.2989, 0.5870, 0.1140])
         self.testSchreenshot('checkproblem.tiff', self.window_region)
         with mss.mss() as sct:

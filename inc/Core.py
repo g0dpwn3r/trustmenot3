@@ -124,7 +124,7 @@ class Core(Log):
         Core.db = self.db = Database(args.host, args.user, args.password, args.database, args.port, args.verbose)
         if self.GenDB:
             self.thread = threading.Thread(target=GenDB, args=(
-                args.host, args.user, args.password, args.database, args.port, args.excelfile, args.excelcol, self.length24, self.Ndb))
+                args.host, args.user, args.password, args.database, args.port, args.excelfile, args.excelcol, self.length24, self.Ndb, self.verbose), daemon=True)
             self.threadlog = ThreadLogger(self.thread.name, self.verbose)
             self.thread.daemon = True
             self.thread.start()
@@ -709,7 +709,7 @@ class Core(Log):
                     if not self.g.checkCrashed((self.it2),
                                                tuple(self.window_region)) and not self.g.checkBlack() and self.g.checkState():
                         if functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.pasteList), True):
-                            pyautogui.write(self.defaultWallet2)
+                            pyautogui.write(self.defaultWallet)
                             time.sleep(self.t2)
                         elif functools.reduce(lambda x, y: x and y, map(lambda p, q: p == q, cor, self.okList), True):
                             self.m.x = cor[0]
