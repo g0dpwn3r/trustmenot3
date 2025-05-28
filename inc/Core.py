@@ -177,6 +177,8 @@ class Core(Log):
         with keyboard.Listener(on_press=self.on_press) as k:
             self.xl = Excel(args.excelfile, args.excelcol)
             if self.dataType == "mysql":
+                self.db.get_wallet_info()
+                self.db.get_data_count()
                 if args.countdown:
                     self.countdown(self.cnum)
                     self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
@@ -190,7 +192,7 @@ class Core(Log):
                               "Starting app (direct) %r", [args.direct], None, None)
                     self.startApp()
 
-                self.db.get_data_count()
+
                 self.save("Core:", logging.DEBUG, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
                           "Counting data", None, None)
                 self.g.checkImage()

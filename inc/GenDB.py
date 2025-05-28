@@ -151,18 +151,14 @@ class GenDB():
         random.shuffle(self.woorden)
         sql = "INSERT INTO woorden(data) VALUES(%s)"
         self.cursor.executemany(sql, self.woorden)
-        try:
-            self.mysql.commit()
-            self.log.save("Regenerator:", logging.CRITICAL, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                         "Tabel woorden of worden gecommit", None, None)
-        except self.mysql.errors.InternalError as e:
-            self.log.save("Regenerator:", logging.ERROR, os.path.basename(__file__), getframeinfo(currentframe()).lineno,
-                         "Mysql error (%s)", e, self.mysql.errors.InternalError)
+        self.mysql.commit()
+
 
     def combi(self, combi, sql, check_sql):
         for y in combinations(self.zinnen, combi):
             val = ' '.join(map(str, y))
             self.cursor.execute(check_sql, (val,))
+            self.mysql.commit()
             check_val = self.cursor.fetchone()
             if check_val[0] == 0:
                 self.cursor.execute(sql, (val, ))

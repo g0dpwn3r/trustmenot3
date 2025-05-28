@@ -64,7 +64,6 @@ class Database:
     def get_sent_id_24(self, data):
         self.cursor.execute("SELECT l_zinnenID FROM l_zinnen WHERE data = %s LIMIT 1", (data,))
         self.result = int(self.cursor.fetchone()[0])
-
         return self.result
 
     def save_wallet(self, walletName, walletAmount, zinnenID):
@@ -73,8 +72,10 @@ class Database:
         self.mysql.commit()
 
     def get_data_count(self):
-        self.cursor.execute("SELECT COUNT(zinnenID) FROM zinnen")
-        self.count = self.cursor.fetchone()
+        self.cursor.execute("SELECT * FROM zinnen")
+        self.count = self.cursor.fetchall()
+        return self.count
+
 
     def get_wallet_info(self):
         self.cursor.execute("SELECT * FROM wallets")
@@ -82,10 +83,10 @@ class Database:
         return self.result
 
     def save_log(self, loglist):
-        self.cursor.executemany(
-            "INSERT INTO log (asctime, created, relativecreated, threadname, thread, msecs, name, level, pathname, filename, module, funcname, processname, process, lineno, message) VALUE(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-            loglist)
         try:
+            self.cursor.executemany(
+                "INSERT INTO log (asctime, created, relativecreated, threadname, thread, msecs, name, level, pathname, filename, module, funcname, processname, process, lineno, message) VALUE(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                loglist)
             self.mysql.commit()
         except self.mysql.errors.InternalError as e:
             print(f"Error in mysql %s", e)
